@@ -1,14 +1,25 @@
 import Interior from '../Interior'
 import Order from './Order'
+import { getCatalog } from '@/lib/catalog'
+import { getSession } from '@/lib/session'
+import { listAddresses } from '@/lib/addresses'
+
 export const metadata = {
   title: 'Order a 3D Print — OnlyPrints',
   description:
-    'Preview an STL, compare print materials and get an estimated price in your browser.',
+    'Preview an STL, compare print materials, get an instant estimate and place a print order.',
 }
-export default function OrderPage() {
+
+export default async function OrderPage() {
+  const session = await getSession() // reads cookies, so this page renders per request
+  const [catalog, savedAddresses] = await Promise.all([
+    getCatalog(),
+    session ? listAddresses(session.user.id) : [],
+  ])
+  const viewer = session && { name: session.user.name, email: session.user.email }
   return (
     <Interior current="order">
-      <Order />
+      <Order catalog={catalog} viewer={viewer} savedAddresses={savedAddresses} />
     </Interior>
   )
 }
