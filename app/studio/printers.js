@@ -39,9 +39,11 @@ function lightCabinet(p) {
   for (const x of [-150, 150]) {
     for (const z of [-165, 136]) contact(p, x, 0, z, 123, 112, 0.95)
   }
-  const led = new T.PointLight(0xe5f3ff, 24500, 400, 2)
-  led.position.set(0, 394, 119)
+  // Chamber LED bar under the lid, lighting the print through the glass.
+  const led = new T.PointLight(0xfff0dc, 60000, 290, 2)
+  led.position.set(0, 380, 100)
   p.add(led)
+  box(p, finish(0xfff6ea, 0, 0.4, { emissive: 0xfff1de, emissiveIntensity: 6 }), 0, 404, 112, 190, 3, 7).castShadow = false
   display(p, 95.97, 67.1, 194.93, -Math.PI / 6, 101, 57)
 }
 
@@ -59,7 +61,10 @@ function display(p, x, y, z, angle, width, height, mono = false) {
     c.fillStyle = mono ? '#fff' : '#3ee497'
     c.fillRect(15, 114, 142, 12)
   })
-  panel(p, map, x, y, z, width, height).rotation.x = angle
+  const screen = panel(p, map, x, y, z, width, height)
+  screen.rotation.x = angle
+  // Push the backlit screens above the bloom threshold.
+  screen.material.color.setScalar(1.9)
 }
 
 function feedStand(p) {

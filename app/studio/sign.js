@@ -89,10 +89,10 @@ export function createSign(scene, svg) {
     bounce.position.z += 126
   }
   function setLight(day) {
-    glow.material.opacity = day ? 0.52 : 1
-    service.material.color.set(day ? 0x282322 : 0xf6ede5)
-    letters.emissiveIntensity = day ? 1.6 : 2.35
-    bounce.intensity = day ? 100000 : 250000
+    glow.material.opacity = day ? 0.3 : 0.42
+    service.material.color.set(day ? 0xf1e8de : 0xf6ede5)
+    letters.emissiveIntensity = day ? 0.55 : 1.25
+    bounce.intensity = day ? 40000 : 110000
   }
   return { layout, setLight }
 }

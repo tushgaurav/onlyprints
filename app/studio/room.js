@@ -1,11 +1,12 @@
+import * as T from 'three'
 import {
   box,
+  mesh,
   cylinder,
   group,
   wire,
   finish,
   artwork,
-  panel,
   contact,
   batch,
   ink,
@@ -26,33 +27,21 @@ function grain(c, w, h, amount) {
   }
   c.putImageData(pixels, 0, 0)
 }
+// Unlit plaster albedo: soft trowel mottling and grain, no baked lighting.
 function plaster(c, w, h) {
-  const g = c.createRadialGradient(1670, 765, 300, 1750, 730, 1920)
-  g.addColorStop(0, '#dfdcd5')
-  g.addColorStop(0.55, '#c7c3ba')
-  g.addColorStop(1, '#837e74')
-  c.fillStyle = g
+  c.fillStyle = '#c9c4bb'
   c.fillRect(0, 0, w, h)
-  c.save()
-  c.filter = 'blur(8px)'
-  c.transform(1, -0.6, 0, 1, 440, 1020)
-  c.fillStyle = 'rgba(255,249,227,.52)'
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) c.fillRect(i * 411, 410 * j, 353, 366)
-  c.restore()
-  c.save()
-  c.filter = 'blur(21px)'
-  c.fillStyle = '#49382660'
-  c.fillRect(970, 790, 460, 77)
-  c.fillRect(2942, 574, 564, 398)
-  c.fillStyle = '#49382646'
-  c.fillRect(682, 1060, 2660, 720)
-  c.restore()
-  const shade = c.createLinearGradient(0, 891, 0, 1540)
-  shade.addColorStop(0, '#49351f00')
-  shade.addColorStop(1, '#1a1714d6')
-  c.fillStyle = shade
-  c.fillRect(0, 0, w, h)
-  grain(c, c.canvas.width, c.canvas.height, 11)
+  let seed = 91
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  c.filter = 'blur(40px)'
+  for (let i = 0; i < 90; i++) {
+    c.fillStyle = rand() > 0.5 ? '#b8b2a71c' : '#d8d3ca1c'
+    c.beginPath()
+    c.ellipse(rand() * w, rand() * h, 80 + rand() * 260, 50 + rand() * 140, rand() * 3, 0, 7)
+    c.fill()
+  }
+  c.filter = 'none'
+  grain(c, w, h, 9)
 }
 function wood(c, w, h) {
   c.fillStyle = '#a1805f'
@@ -64,21 +53,17 @@ function wood(c, w, h) {
   grain(c, w, h, 12)
 }
 export function room(scene) {
-  const back = artwork(2048, 1024, (c) => {
-    c.scale(0.5, 0.5)
-    plaster(c, 4096, 2048)
-  })
-  const wall = panel(scene, back, 0, 300, -740, 6000, 3000)
-  const wash = artwork(1024, 256, (c, w, h) => {
-    c.scale(w, h)
-    const g = c.createRadialGradient(0.5, 0.5, 0.04, 0.5, 0.5, 0.5)
-    g.addColorStop(0, '#ffb37e63')
-    g.addColorStop(0.6, '#ec97522c')
-    g.addColorStop(1, '#ed894700')
-    c.fillStyle = g
-    c.fillRect(0, 0, 1, 1)
-  })
-  panel(scene, wash, 0, 40, -729, 3340, 930, true)
+  const back = artwork(2048, 1024, plaster)
+  back.wrapS = back.wrapT = T.RepeatWrapping
+  const wall = mesh(
+    scene,
+    new T.PlaneGeometry(6000, 3000),
+    finish(0x5d626b, 0, 0.93, { map: back }),
+    0,
+    300,
+    -740,
+  )
+  wall.castShadow = false
   const p = group(scene)
   const timber = finish(0xffffff, 0.03, 0.48, { map: artwork(1024, 512, wood) })
   box(p, timber, 0, -24, 0, 2640, 48, 884, 6)
@@ -127,8 +112,14 @@ export function room(scene) {
       }
     grain(c, w, h, 12)
   })
-  const board = panel(rack, peg, 1450, 616, -697, 790, 505)
-  board.material.color.set(0x85848a)
+  mesh(
+    rack,
+    new T.PlaneGeometry(790, 505),
+    finish(0x9c9ba0, 0.2, 0.62, { map: peg }),
+    1450,
+    616,
+    -697,
+  ).castShadow = false
   box(rack, 0x595854, 1468, 437, -640, 733, 18, 118, 3)
   for (let i = 0; i < 7; i++) {
     const x = 1140 + i * 45
