@@ -1,6 +1,14 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Button from './Button'
 import Icon from './Icon'
+
+// The form's values as one comparable string, to tell whether anything changed.
+function snapshot(dialog) {
+  const form = dialog?.querySelector('form')
+  if (!form) return null
+  return JSON.stringify([...new FormData(form)].map(([k, v]) => [k, typeof v === 'string' ? v : v.name]))
+}
 
 // Side sheet for editing one record, over the list it belongs to.
 // A native modal <dialog>: focus is trapped, the page behind is inert, and focus
@@ -11,8 +19,34 @@ import Icon from './Icon'
 // <Drawer open={open} onClose={() => setOpen(false)} title="Edit PLA">…</Drawer>
 // Keep the children mounted while closing so the slide-out shows the same content.
 // Put data-autofocus on the field that should take focus when it opens.
+// Dismissing it (Escape, backdrop, close button) after a field has changed asks
+// before discarding; closing it from code (onClose after a save) never asks.
 export default function Drawer({ open, onClose, title, meta, children }) {
   const ref = useRef(null)
+  const baseline = useRef(null)
+  const keepRef = useRef(null)
+  const [confirming, setConfirming] = useState(false)
+
+  function dismiss() {
+    const dialog = ref.current
+    if (baseline.current != null && snapshot(dialog) !== baseline.current) {
+      setConfirming(true)
+      requestAnimationFrame(() => keepRef.current?.focus())
+      return
+    }
+    onClose()
+  }
+  function keepEditing() {
+    setConfirming(false)
+    ref.current?.querySelector('form [name]')?.focus()
+  }
+
+  // A new record or row starts a new baseline.
+  useEffect(() => {
+    if (!open) return
+    setConfirming(false)
+    baseline.current = snapshot(ref.current)
+  }, [open, title])
 
   useEffect(() => {
     const dialog = ref.current
@@ -42,9 +76,12 @@ export default function Drawer({ open, onClose, title, meta, children }) {
       className="drawer"
       aria-labelledby="drawer-title"
       onCancel={(event) => {
-        // Escape: close at once, no animation.
+        // Escape: close at once, no animation. While asking, Escape keeps editing.
         event.preventDefault()
-        event.currentTarget.close()
+        if (confirming) return keepEditing()
+        const dialog = event.currentTarget
+        if (baseline.current != null && snapshot(dialog) !== baseline.current) return dismiss()
+        dialog.close()
         onClose()
       }}
       onClick={(event) => {
@@ -52,7 +89,7 @@ export default function Drawer({ open, onClose, title, meta, children }) {
         if (event.target !== event.currentTarget) return
         const r = event.currentTarget.getBoundingClientRect()
         const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom
-        if (!inside) onClose()
+        if (!inside) dismiss()
       }}
     >
       <div className="drawer-head">
@@ -62,10 +99,31 @@ export default function Drawer({ open, onClose, title, meta, children }) {
           </h2>
           {meta && <p className="drawer-meta">{meta}</p>}
         </div>
-        <button type="button" className="drawer-close" aria-label="Close" onClick={onClose}>
+        <button type="button" className="drawer-close" aria-label="Close" onClick={dismiss}>
           <Icon name="close" />
         </button>
       </div>
+      {confirming && (
+        <div className="drawer-discard" role="alertdialog" aria-labelledby="drawer-discard-text">
+          <p id="drawer-discard-text">Discard your unsaved changes?</p>
+          <div>
+            <Button type="button" size="sm" variant="ghost" ref={keepRef} onClick={keepEditing}>
+              Keep editing
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="danger"
+              onClick={() => {
+                setConfirming(false)
+                onClose()
+              }}
+            >
+              Discard
+            </Button>
+          </div>
+        </div>
+      )}
       {children}
     </dialog>
   )
