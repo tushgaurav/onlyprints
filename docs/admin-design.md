@@ -30,7 +30,7 @@ under "Primitives" and not invent new ones.
 | Rule     | `#e4e3dd` | Hairlines and control borders. |
 | Signal   | `#f45b22` | Brand orange. Means "needs you": waiting orders, focus rings, the active station. Text uses the darker `#b8400c` (5.6:1). |
 
-Status tags derive from these plus two subject colours, each tinted for a
+Status tags derive from these plus two subject colors, each tinted for a
 background with dark text on top (all at least 5.8:1):
 
 | Status    | Treatment | Why |
@@ -101,7 +101,7 @@ The status pipeline drawn as a line with five stations: Placed, Confirmed, Print
 Shipped, Delivered. On the overview it's the queue board: each station shows its count in
 condensed numerals, how long the oldest job has waited there, and is a link to that slice
 of the orders list. On an order it shrinks to a progress line showing where this job is, and
-the next-step button sits right under it. The same five words, the same tag colours, appear
+the next-step button sits right under it. The same five words, the same tag colors, appear
 in every table and filter, so the line teaches the vocabulary.
 
 Everything else stays quiet so this carries the personality.
@@ -127,9 +127,9 @@ Everything else stays quiet so this carries the personality.
 | Ink-black sidebar, paper content | Reads as every admin template, and leans on the near-black-plus-one-accent default. | Sidebar sits on the paper; the page is a white inset sheet. Ink is saved for primary buttons and the "printing" tag. |
 | Four KPI cards: Revenue, Orders, Needs review, Customers | The big-number-tile cliché, and "revenue" is untrue (no payment taken). | A written one-line status summary, the production line, and a small "order value" strip with a 14-day bar chart. |
 | Monospace for order references | Listed tell (mono for small data labels). | Inter with tabular figures and slashed zero. |
-| Rounded rainbow pills, one colour per status | Generic and noisy: six hues competing. | Label-shaped tags (5px radius, like a printed sticker); colour only where it means something: orange = waiting on you, ink = on a machine, kraft = with the courier. |
+| Rounded rainbow pills, one color per status | Generic and noisy: six hues competing. | Label-shaped tags (5px radius, like a printed sticker); color only where it means something: orange = waiting on you, ink = on a machine, kraft = with the courier. |
 | All-caps tracked section labels | Template chrome. | Sentence-case headings in condensed Archivo. |
-| Every section in an identical rounded card with a soft shadow | The SaaS card kit. | One sheet, hairline-separated sections; panels only on the job sheet and forms. Radii follow hierarchy: sheet 14, panel 10, control 8, tag 5. |
+| Every section in an identical rounded card with a soft shadow | The SaaS card kit. | One sheet, hairline-separated sections; panes only on the job sheet and forms. Radii follow hierarchy: sheet 14, pane 10, control 8, tag 5. |
 | "View all →", "Placed · 3 items · ₹500" | Arrow suffix and middle-dot metadata. | Plain link text; metadata in labelled cells or separate lines. |
 | Drawer nav on mobile | Two taps for four destinations. | Scrollable tab row. |
 
@@ -138,17 +138,17 @@ Everything else stays quiet so this carries the personality.
 | Thing | Motion | Values |
 | ----- | ------ | ------ |
 | Buttons, tabs, row links | Press scale | `transform: scale(0.97)`, 120ms `--ease-out` |
-| Hover (rows, nav, buttons) | Colour only, gated by `(hover: hover)` | 120ms `ease` |
+| Hover (rows, nav, buttons) | Color only, gated by `(hover: hover)` | 120ms `ease` |
 | Toast enter | From below, `@starting-style` | translateY(12px) + opacity, 260ms `--ease-out` |
 | Toast exit | Faster than enter | opacity + translateY(6px), 160ms |
 | User menu | Scales from its trigger (bottom-left), not centre | scale(0.97) + opacity, 150ms |
-| Status tag after a change | Colour crossfade | background/color 200ms `ease` |
+| Status tag after a change | Color crossfade | background/color 200ms `ease` |
 | Production line progress | Moves on screen | transform 320ms `--ease-in-out` |
 | Keyboard shortcuts (`/`, arrows) | None | Never animate keyboard actions |
 
 `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
 Under `prefers-reduced-motion: reduce` every transform transition is removed; opacity and
-colour fades stay.
+color fades stay.
 
 Feedback model for status changes: the tag and the production line update optimistically
 the moment the button is pressed (`useOptimistic`), the button shows a pending spinner and is
@@ -167,7 +167,7 @@ and every rule is scoped under `.admin`, so nothing leaks into the storefront.
 ### Tokens (CSS custom properties on `.admin`)
 
 `--paper --sheet --ink --graphite --rule --rule-strong --signal --signal-text --wash`
-(row hover), `--radius-sheet/panel/control/tag`, `--ease-out --ease-in-out`,
+(row hover), `--danger --danger-wash`, `--radius-sheet/panel/control/tag`, `--ease-out --ease-in-out`,
 `--font-display` (Archivo condensed), `--font-text` (Inter).
 
 ### Components and classes
@@ -176,11 +176,11 @@ and every rule is scoped under `.admin`, so nothing leaks into the storefront.
 | ---- | --- |
 | Page title, meta line, actions, back link | `<PageHeader title meta actions back={{ href, label }} />` from `ui/PageHeader.js` |
 | Section inside the sheet | `<Section title action>` from `ui/Section.js` (hairline-topped, no box) |
-| Boxed group | `.panel` (with optional `.panel-head`) |
+| Boxed group | `.pane` (with optional `.pane-head` and `.pane-title`) |
 | Buttons | `<Button variant="primary\|secondary\|ghost\|danger" size="sm" pending>` from `ui/Button.js`, or `.btn .btn-primary` on a `<Link>` / `<a>` |
 | Status tag | `<StatusTag status />` from `ui/StatusTag.js`; generic `.tag .tag-signal\|ink\|kraft\|sage\|outline` |
-| Table | `<table className="table">`, `th.num`/`td.num` right-aligned tabular, `.row-link` on the primary link stretches it across the row; wrap in `<TableNav>` for arrow-key navigation |
-| Empty / no-results | `<EmptyState title action>` |
+| Table | `<table className="table">` inside `.table-wrap` (rows bleed 12px for the hover wash; rules stop at the text gutter), `th.num`/`td.num` right-aligned tabular, `.row-link` on the primary link stretches it across the row; wrap in `<TableNav>` for arrow-key navigation |
+| Empty / no-results | `<EmptyState title action>` (`.empty-state`) |
 | Toast | `import { toast } from './ui/toast'` then `toast('Saved')`, `toast.error('…')`. `<Toaster />` is mounted once in the layout. |
 
 ### Forms (`ui/Field.js`, `ui/inputs.js`)
@@ -194,19 +194,29 @@ and every rule is scoped under `.admin`, so nothing leaks into the storefront.
 <Field label="Layer height"><Select name="quality">…</Select></Field>
 <Field label="Notes"><Textarea name="notes" rows={3} /></Field>
 <Switch name="active" defaultChecked label="Offered on the order page" />
-<Field label="Colour"><ColorInput name="hex" defaultValue="#f9f9f7" /></Field>
+<Field label="Color"><ColorInput name="hex" defaultValue="#f9f9f7" /></Field>
 ```
 
 - `Field` gives the control its `id`, `aria-describedby` (hint and error) and `aria-invalid`,
-  and renders the error in Signal text below the control. Hints sit under the label.
+  and renders the error (`.field-err`, in `--danger` red) below the control. Hints sit under the label.
 - `NumberInput` keeps the number left and the unit as a non-editable suffix inside the same
   box (tabular figures). `prefix` works the same way on the left (₹).
 - `Switch` is a real `<input type="checkbox" role="switch">`, so it posts with the form and
   works without JS.
-- `ColorInput` is a swatch (the native colour picker behind it) plus a hex text field kept in
+- `ColorInput` is a swatch (the native color picker behind it) plus a hex text field kept in
   sync; it posts the hex under `name`.
-- `FormActions` lays out a right-aligned row of buttons with a status message slot.
+- `FormActions` (`.form-footer`) lays out a right-aligned row of buttons with a status message slot.
 - Use `useActionState` for saves: pass `pending` to `<Button pending>`, call `toast()` with
   the past tense of the button's verb ("Save material" → "Material saved").
 
 A live sample of every primitive is at `/admin/kit` (admin-only, not in the nav).
+
+### Naming: avoid storefront collisions
+
+`app/globals.css` is global and styles bare names such as `.bar`, `.empty`, `.panel`,
+`.progress`, `.timeline`, `.swatch`, `.page-head`, `.section-head`, `.form-actions`,
+`.field-error` and `.text-link`, plus element rules for `p`, `li`, `h2` and `button`. Admin
+classes deliberately use other names (`.chart-bar`, `.empty-state`, `.pane`, `.job-progress`,
+`.events`, `.filament`, `.page-header`, `.section-header`, `.form-footer`, `.field-err`,
+`.link`), and `ui.css` resets the element rules inside `.admin` with `:where()` so they stay
+easy to override. Check `globals.css` before adding a new generic class name.
