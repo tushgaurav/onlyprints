@@ -1,0 +1,243 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: 'Inter Variable', Arial, sans-serif;
+  color: #faf9f7;
+  background: #232428;
+}
+.studio {
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+.studio::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 40%, #110d091f 73%, #02030873),
+    linear-gradient(#13101738, transparent 22%, transparent 70%, #100a044d);
+  z-index: -1;
+}
+.studio canvas {
+  z-index: -2;
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pinch-zoom;
+}
+.studio h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+button {
+  font: inherit;
+  color: inherit;
+  letter-spacing: -0.025em;
+  font-weight: 520;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+button {
+  border: none;
+  padding: 0;
+  background: none;
+  min-height: 40px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+  border-radius: 10px;
+}
+button:focus-visible {
+  outline: 2px solid #ff7841;
+  outline-offset: 2px;
+}
+button:hover {
+  background: #ffffff17;
+}
+.bar,
+.controls {
+  background: #17181be8;
+  box-shadow:
+    0 8px 24px #0a070532,
+    inset 0 0 0 1px #ffffff26;
+  backdrop-filter: blur(18px);
+}
+.bar,
+.controls {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 6px;
+  white-space: nowrap;
+}
+.bar {
+  top: max(env(safe-area-inset-top), 3.1vh);
+  width: min(1160px, 89vw);
+  justify-content: space-between;
+  padding: 9px 10px;
+  border-radius: 16px;
+}
+.bar .home {
+  padding: 0 9px;
+}
+.bar .home img {
+  width: clamp(100px, 27vw, 140px);
+  height: auto;
+}
+.controls {
+  bottom: max(4.5vh, env(safe-area-inset-bottom));
+  border-radius: 30px;
+  padding: 4px;
+  background: #17181bd9;
+}
+.controls button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+.controls span {
+  font-weight: 530;
+  letter-spacing: -0.025em;
+  text-align: center;
+  font-size: 14px;
+  width: 110px;
+}
+.controls i {
+  height: 20px;
+  width: 1px;
+  background: #ffffff40;
+  margin: 0 4px;
+}
+h2 {
+  font-size: 26px;
+  letter-spacing: -0.055em;
+  font-weight: 570;
+  margin: 0 26px 20px 0;
+}
+p,
+li {
+  line-height: 1.55;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+p {
+  color: #c6c5c5;
+}
+ol {
+  padding-left: 22px;
+  margin: 24px 0;
+}
+li {
+  margin: 10px 0;
+  padding-left: 4px;
+}
+li::marker {
+  color: #ff8957;
+}
+.studio:not([data-status='ready']) {
+  background: url('/studio.jpg') center/cover no-repeat;
+}
+.studio:not([data-status='ready']) canvas {
+  visibility: hidden;
+}
+@media (max-aspect-ratio: 94/100) {
+  .studio:not([data-status='ready']) {
+    background-image: url('/portrait.jpg');
+  }
+}
+@media (max-height: 500px) {
+  .bar {
+    top: 2%;
+    padding: 3px;
+  }
+  .bar button {
+    min-height: 33px;
+  }
+  .controls {
+    bottom: 2%;
+    padding: 2px;
+  }
+  .controls button {
+    min-height: 34px;
+    height: 34px;
+  }
+}
+.bar a {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  text-decoration: none;
+  letter-spacing: -0.025em;
+  color: white;
+  font-weight: 520;
+  border-radius: 10px;
+}
+.bar a:hover {
+  background: #ffffff17;
+}
+.bar .order-link {
+  background: #ff682e;
+  color: #1e120c;
+  font-weight: 650;
+  padding-inline: 20px;
+}
+.bar .order-link:hover {
+  background: #ff8b56;
+}
+a:focus-visible {
+  outline: 2px solid #ff6934;
+  outline-offset: 3px;
+}
+.bar nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1.5vw, 24px);
+}
+@media (max-width: 960px) {
+  .bar {
+    width: 92vw;
+  }
+}
+@media (max-width: 540px) {
+  .bar {
+    padding: 6px;
+  }
+  .bar .home {
+    padding-inline: 6px;
+  }
+  .bar a {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .bar .order-link {
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 359px) {
+  .controls button {
+    width: 36px;
+  }
+  .controls span {
+    width: 98px;
+    font-size: 13px;
+  }
+}

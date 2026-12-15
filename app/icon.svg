@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="OnlyPrints">
+  <g fill="#fa5519">
+    <path fill-rule="evenodd" d="M20 3Q24 1 28 3L44 11Q48 13 44 15L28 23Q24 25 20 23L4 15Q0 13 4 11ZM24 9L16 13L24 17L32 13Z"/>
+    <path id="layer" d="M2 19L20 28Q24 30 28 28L46 19V23Q46 25 44 26L28 34Q24 36 20 34L4 26Q2 25 2 23Z"/>
+    <use href="#layer" y="11"/>
+  </g>
+</svg>
