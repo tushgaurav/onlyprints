@@ -8,8 +8,9 @@ the start of a shift and needs to know what's waiting, what's on the printer and
 what goes out today.
 
 This file is the plan the redesign was built from, plus the reference for the
-primitives. Task 3 (catalog and pricing editor) should build with what's listed
-under "Primitives" and not invent new ones.
+primitives. New pages should build with what's listed under "Primitives".
+The catalog editor (section 5) added a drawer and a few form patterns; they're
+listed there and are the ones to reuse for future record editors.
 
 ## 1. Design plan
 
@@ -145,6 +146,10 @@ Everything else stays quiet so this carries the personality.
 | Status tag after a change | Color crossfade | background/color 200ms `ease` |
 | Production line progress | Moves on screen | transform 320ms `--ease-in-out` |
 | Keyboard shortcuts (`/`, arrows) | None | Never animate keyboard actions |
+| Drawer open | Slides in from the right edge, backdrop fades | translateX(100%) → 0, 280ms `cubic-bezier(0.32, 0.72, 0, 1)` |
+| Drawer close (button, backdrop, after save) | Faster than open | 200ms, same curve |
+| Drawer close (Escape) | None | Keyboard action, closes instantly |
+| Reorder (up/down arrows) | None; the row swaps in place | Optimistic, focus stays on the pressed arrow |
 
 `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
 Under `prefers-reduced-motion: reduce` every transform transition is removed; opacity and
@@ -220,3 +225,60 @@ classes deliberately use other names (`.chart-bar`, `.empty-state`, `.pane`, `.j
 `.events`, `.filament`, `.page-header`, `.section-header`, `.form-footer`, `.field-err`,
 `.link`), and `ui.css` resets the element rules inside `.admin` with `:where()` so they stay
 easy to override. Check `globals.css` before adding a new generic class name.
+
+## 5. Catalog editor patterns
+
+`/admin/catalog` edits everything the order page offers. It's four tabs
+(Materials, Colors, Layer heights, Pricing and rules); the first three are
+tables of records, each opened in a drawer, and the last is one long form.
+
+### The memorable element: the reference print
+
+Every price input sits next to a small table that prices the same sample model
+(the twist vase from `public/twist-vase.stl`, parsed once on the server) under
+"Now" and "After saving", with the difference in words (+₹42, −₹82, No change)
+and changed cells washed in Signal. A 1 / 5 / 10 prints segmented control
+shows how setup and the free-shipping threshold play out. On the pricing tab it
+is a sticky side column; on narrow screens the sticky save bar carries a
+one-line version ("Sample vase in PLA: ₹300 → ₹270"). It answers the question
+an operator actually has when changing a number: what will a customer pay?
+
+### Primitives added
+
+| Need | Use |
+| ---- | --- |
+| Edit one record over its list | `<Drawer open onClose title meta>` from `ui/Drawer.js`. Native `<dialog>` with `showModal()`, so focus is trapped and returns to the opener. Put `data-autofocus` on the field that should get focus (the name field for new records); edits start on the close button. Keep children mounted while it closes. Layout classes: `.drawer-form`, `.drawer-body`, `.drawer-foot`, `.drawer-note`. Full-width below 640px. |
+| Tabs that switch in place | `.tabs` with `role="tablist"` and `<button role="tab" aria-selected>`; arrow keys, Home and End move between tabs. Keep the URL in sync with `history.replaceState` (`?tab=`), not navigation. Link tabs (`<a aria-current>`) still work. |
+| Pick several from a short list | `.choices` fieldset with `.choice-grid` of `.choice` labels, each wrapping a real checkbox; posts as repeated fields. Used for "Colors" on a material and "Stocked for" on a color. |
+| Pick one of a few views | `.segmented` (radio buttons styled as a joined control). |
+| Two or four short fields on a row | `.form-grid-2`, `.form-grid-4` (collapse to 1 and 2 columns below 640px). |
+| A switch that can carry an error | Wrap `Switch` with the error text below it (see `CheckedSwitch` in `catalog/forms.js`) instead of an empty-label `Field`. |
+
+### Behaviour
+
+- **Saves** go through `useCatalogForm` (`catalog/useCatalogForm.js`): a
+  `useActionState` wrapper that submits from `onSubmit` with `preventDefault`
+  and `startTransition`. React resets a `<form action>` after every submit,
+  which would wipe the operator's input on a validation error; submitting this
+  way keeps it. Field errors come back as `fieldErrors` and clear as soon as that
+  field is edited. A network failure shows "Couldn't reach the server" instead
+  of throwing.
+- **Server actions** (`catalog/actions.js`) call `assertAdmin()` first, then the
+  validated write in `lib/catalog-admin.js`, then `updateTag('catalog')`.
+  Validation errors are thrown as `CatalogError` and returned, never thrown to
+  the client.
+- **Delete** is two presses on the same button ("Delete material", then
+  "Confirm delete"; it disarms after 4 seconds). Anything an order uses has no
+  delete button; the footer says why and points to the "Offered" switch.
+- **Hidden rows** stay in the table with a `Hidden` outline tag, so nothing
+  disappears from the admin when it's taken off the storefront.
+- **Unsaved changes** on the pricing form: the sticky bar says so, with the
+  sample quote, and "Discard changes" resets the form.
+
+### Toast vocabulary
+
+Material added / Material saved / Material deleted, Color added / Color saved /
+Color deleted, Layer height added / Layer height saved / Layer height deleted,
+Pricing saved ("The order page uses the new values now."). Save errors stay
+inline in the form. A failed reorder, which has no form, reverts the row and
+shows an error toast ("Couldn't change the order").

@@ -27,6 +27,7 @@ estimates, customer accounts, guest checkout and an admin dashboard. Next.js 16
 | `npm run db:generate` | Generate a migration in `drizzle/` after editing the schema |
 | `npm run db:migrate`  | Apply migrations to the Turso database                    |
 | `npm run db:seed`     | Seed catalog, settings, admin, demo customers and orders  |
+| `npm run db:seed -- --reset-catalog` | Put the catalog and pricing back to the seeded values |
 | `npm run db:studio`   | Browse the database with Drizzle Studio                   |
 
 ## Accounts
@@ -35,13 +36,42 @@ estimates, customer accounts, guest checkout and an admin dashboard. Next.js 16
   `/admin`. Non-admins get a 404 there.
 - **Demo customers:** `demo@onlyprints.test` and `rohan@onlyprints.test`, password
   `demo-customer-123` (or `DEMO_CUSTOMER_PASSWORD`). They have saved addresses and
-  orders. Seeded orders use references `OP-5EED0001` to `OP-5EED0007`. Guest
+  orders. Seeded orders use references `OP-5EED0001` to `OP-5EED0018`. Guest
   orders can be tracked at `/orders/track` with the reference and checkout email,
   for example `OP-5EED0002` with `ananya@example.com`.
 
 Email verification and password reset are off because there's no mail provider
 yet (see `lib/auth.js`). Payment isn't collected: orders are saved and the shop
 confirms the price before printing.
+
+## Managing the catalog
+
+Everything a customer chooses from on `/order` is edited at `/admin/catalog`:
+
+- **Materials:** name, short description, price per gram, an optional
+  compare-at price (shown struck through), density, which colors it comes in,
+  order, and whether it's offered. The drawer shows what a reference print
+  (the sample twist vase) costs now and after saving.
+- **Colors:** name, hex (picker or pasted), translucent, which materials stock
+  it, order, offered. The swatch preview uses the same check-mark contrast rule
+  as the order page.
+- **Layer heights:** name, height in mm, price multiplier, which one is
+  preselected, order, offered.
+- **Pricing and rules:** setup fee, shipping and the free-shipping threshold,
+  infill range, step and default, maximum quantity and upload size, plus two
+  pieces of order-page text: a notice banner (holidays, delays) and the note
+  under the checkout button.
+
+Rules the server enforces: prices are positive, names are unique, an offered
+material needs at least one offered color, and anything used by an order can't
+be deleted, only hidden. Orders store their own price snapshot, so edits only
+affect new orders. The first offered material and its first color are
+preselected on the order page, so reorder to change the default.
+
+Every save calls `updateTag('catalog')`, so the order page shows the change on
+the next load. `npm run db:seed -- --reset-catalog` writes the database
+directly and can't reach a running app's cache: save anything in
+`/admin/catalog` afterwards (or clear `.next/cache` and restart) to see it.
 
 ## Architecture
 
@@ -54,6 +84,10 @@ confirms the price before printing.
   (uncached, used at checkout) return a plain object of active materials, colors,
   qualities and settings. After editing catalog tables, call
   `updateTag('catalog')` in the server action.
+- `lib/catalog-admin.js`: server-only reads and validated writes for the
+  catalog editor (all rows including hidden ones, order-usage counts). It throws
+  `CatalogError` with per-field messages; `app/admin/catalog/actions.js` wraps
+  each write with `assertAdmin()` and `updateTag('catalog')`.
 - `lib/pricing.js`: pure pricing math shared by the browser estimate and the
   server. `lib/stl.js`: pure STL parser (binary and ASCII) used by both, so the
   server re-measures every upload.
