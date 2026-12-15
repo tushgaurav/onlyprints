@@ -6,17 +6,20 @@ import { room } from './room'
 import { printer } from './printers'
 import { loadPrinters } from './models'
 import { computer } from './computer'
+import { createLights } from './lights'
+import { createPost } from './post'
 
 export async function createStudio(canvas, select, svg, signal) {
+  // Antialiasing happens in the multisampled HDR scene target instead.
   const context = canvas.getContext('webgl2', {
-    antialias: true,
+    antialias: false,
     alpha: false,
     powerPreference: 'high-performance',
   })
   if (!context) throw new Error('WebGL 2 unavailable')
   const models = await loadPrinters(signal)
   signal.throwIfAborted()
-  const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false })
+  const renderer = new T.WebGLRenderer({ canvas, context, antialias: false, alpha: false })
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.04
   renderer.shadowMap.enabled = true
@@ -33,36 +36,15 @@ export async function createStudio(canvas, select, svg, signal) {
   scene.environmentIntensity = 0.29
   generator.dispose()
   source.dispose()
-  const sun = new T.DirectionalLight(0xffefd9, 3.1)
-  sun.position.set(-2660, 1830, 830)
-  sun.castShadow = true
-  Object.assign(sun.shadow.camera, {
-    left: -1850,
-    right: 1850,
-    top: 1350,
-    bottom: -1350,
-    near: 10,
-    far: 5800,
-  })
-  sun.shadow.mapSize.set(2048, 2048)
-  sun.shadow.normalBias = 1.4
-  sun.shadow.bias = -0.00015
-  sun.shadow.radius = 8
-  const sky = new T.HemisphereLight(0xe8edf7, 0x766354, 0.44)
-  const rim = new T.DirectionalLight(0xafd9ff, 1.4)
-  rim.position.set(150, 550, -830)
-  scene.add(sun, sky, rim)
+  const rig = createLights(scene)
+  const post = createPost(renderer)
   const wall = room(scene)
   const sign = createSign(scene, svg)
-  const dayWall = new T.Color(0xb7b0a7),
-    nightWall = new T.Color(0x3c404d)
   function light(day) {
-    wall.material.color.copy(nightWall).lerp(dayWall, day)
-    sky.intensity = 0.35 + 0.11 * day
-    sun.intensity = 1.52 + 1.58 * day
-    rim.intensity = 1.05 - 0.8 * day
-    scene.environmentIntensity = 0.21 + 0.08 * day
+    rig.set(day)
     sign.setLight(day)
+    post.uniforms.day.value = day ? 1 : 0
+    renderer.toneMappingExposure = day ? 1 : 1.12
   }
   light(false)
   const stations = [
@@ -129,6 +111,8 @@ export async function createStudio(canvas, select, svg, signal) {
       Math.min(window.devicePixelRatio, ratioLimit, Math.sqrt(3500000 / (w * h))),
     )
     renderer.setSize(w, h, false)
+    const size = renderer.getDrawingBufferSize(new T.Vector2())
+    post.setSize(size.x, size.y)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     viewWidth = 2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * camera.aspect
@@ -147,12 +131,18 @@ export async function createStudio(canvas, select, svg, signal) {
     ray.setFromCamera(pointer, camera)
     return stations.indexOf(ray.intersectObjects(targets, false)[0]?.object.parent) + 1
   }
+  // Rack focus to the machine under the pointer, or to the selected station.
+  let hovered = 0,
+    focusDistance = 2400,
+    aperture = 0
+  const subject = new T.Vector3()
   function move(e) {
     pointer.set((e.clientX / canvas.clientWidth) * 2 - 1, 1 - (2 * e.clientY) / canvas.clientHeight)
     hover = true
   }
   function leave() {
     pointer.set(0, 0)
+    hovered = 0
     pressed = null
     dirty = true
   }
@@ -227,11 +217,20 @@ export async function createStudio(canvas, select, svg, signal) {
         renderer.shadowMap.needsUpdate = true
         lastShadow = now
       }
-      renderer.render(scene, camera)
+      const target = stations[(view || hovered) - 1]
+      if (target) subject.set(target.position.x, view ? aim.y : 240, target.position.z)
+      else subject.copy(focus)
+      const blend = reduced || !frame ? 1 : 1 - Math.exp(-dt * 4)
+      focusDistance += (camera.position.distanceTo(subject) - focusDistance) * blend
+      aperture += ((view ? 15 : hovered ? 10 : 6) - aperture) * blend
+      post.uniforms.focus.value = focusDistance
+      post.uniforms.aperture.value = aperture
+      post.render(scene, camera, reduced ? 0 : now / 1000)
       dirty = false
     }
     if (hover) {
-      canvas.style.cursor = hit() ? 'pointer' : view ? 'zoom-out' : ''
+      hovered = hit()
+      canvas.style.cursor = hovered ? 'pointer' : view ? 'zoom-out' : ''
       hover = false
     }
     frame = requestAnimationFrame(draw)
@@ -262,7 +261,7 @@ export async function createStudio(canvas, select, svg, signal) {
         }
       })
       env.dispose()
-      sun.shadow.dispose()
+      post.dispose()
       renderer.dispose()
     },
   }

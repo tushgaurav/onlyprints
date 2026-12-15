@@ -1,3 +1,4 @@
+import * as T from 'three'
 import {
   box,
   cylinder,
@@ -140,7 +141,12 @@ export function computer(p) {
   box(p, silver, 0, 118, -70, 63, 224, 29, 6)
   box(p, ink, 0, 271, -5, 596, 347, 23, 9)
   box(p, rubber, 0, 271, 6, 591, 342, 5, 3)
-  panel(p, artwork(1600, 900, slicer), 0, 275, 9, 578, 325)
+  panel(p, artwork(1600, 900, slicer), 0, 275, 9, 578, 325).material.color.setScalar(1.35)
+  // Screen spill over the keyboard, mat and nearby machines.
+  const glow = new T.RectAreaLight(0xd6dcf2, 3.2, 560, 310)
+  glow.position.set(0, 275, 14)
+  glow.rotation.y = Math.PI
+  p.add(glow)
   cylinder(p, 0xe2eefa, 263, 104, 9, 1.3, 1, 'z')
   wire(p, ink, 4, [49, 213, -15], [55, 41, -63], [136, 6, -89], [186, 4, -470])
   box(p, 0x333436, 0, 3, 238, 598, 5, 240, 5)

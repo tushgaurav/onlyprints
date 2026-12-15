@@ -18,9 +18,8 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse at 50% 45%, transparent 40%, #110d091f 73%, #02030873),
-    linear-gradient(#13101738, transparent 22%, transparent 70%, #100a044d);
+  /* The lens pass handles the vignette; this only keeps the bars legible. */
+  background: linear-gradient(#13101730, transparent 20%, transparent 78%, #100a0430);
   z-index: -1;
 }
 .studio canvas {
