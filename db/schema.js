@@ -1,0 +1,307 @@
+import { sql } from 'drizzle-orm'
+import {
+  blob,
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
+import { statuses as orderStatuses } from '../lib/status.js'
+
+// Millisecond timestamps, matching the columns Better Auth generates for SQLite.
+const now = sql`(cast(unixepoch('subsecond') * 1000 as integer))`
+const createdAt = () => integer('created_at', { mode: 'timestamp_ms' }).default(now).notNull()
+const updatedAt = () =>
+  integer('updated_at', { mode: 'timestamp_ms' })
+    .default(now)
+    .$onUpdate(() => new Date())
+    .notNull()
+const flag = (name, value) => integer(name, { mode: 'boolean' }).default(value).notNull()
+
+// ── Better Auth (email + password, admin plugin) ────────────────────────────
+// Keys must match Better Auth's field names; column names are ours.
+
+export const user = sqliteTable('user', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  emailVerified: flag('email_verified', false),
+  image: text('image'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+  // admin plugin
+  role: text('role').default('user'),
+  banned: flag('banned', false),
+  banReason: text('ban_reason'),
+  banExpires: integer('ban_expires', { mode: 'timestamp_ms' }),
+})
+
+export const session = sqliteTable(
+  'session',
+  {
+    id: text('id').primaryKey(),
+    expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+    token: text('token').notNull().unique(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    impersonatedBy: text('impersonated_by'),
+  },
+  (t) => [index('session_user_idx').on(t.userId)],
+)
+
+export const account = sqliteTable(
+  'account',
+  {
+    id: text('id').primaryKey(),
+    accountId: text('account_id').notNull(),
+    providerId: text('provider_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    idToken: text('id_token'),
+    accessTokenExpiresAt: integer('access_token_expires_at', { mode: 'timestamp_ms' }),
+    refreshTokenExpiresAt: integer('refresh_token_expires_at', { mode: 'timestamp_ms' }),
+    scope: text('scope'),
+    password: text('password'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('account_user_idx').on(t.userId)],
+)
+
+export const verification = sqliteTable(
+  'verification',
+  {
+    id: text('id').primaryKey(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('verification_identifier_idx').on(t.identifier)],
+)
+
+// ── Catalog ─────────────────────────────────────────────────────────────────
+// Prices are INR. Rates may be fractional; order totals are whole rupees.
+
+export const materials = sqliteTable('materials', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  description: text('description').notNull().default(''),
+  density: real('density').notNull(), // g/cm³
+  ratePerGram: real('rate_per_gram').notNull(),
+  compareAtRate: real('compare_at_rate'), // shown struck through when set
+  active: flag('active', true),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})
+
+export const colors = sqliteTable('colors', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+  hex: text('hex').notNull(),
+  translucent: flag('translucent', false),
+  active: flag('active', true),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})
+
+// Which colors are stocked for each material.
+export const materialColors = sqliteTable(
+  'material_colors',
+  {
+    materialId: integer('material_id')
+      .notNull()
+      .references(() => materials.id, { onDelete: 'cascade' }),
+    colorId: integer('color_id')
+      .notNull()
+      .references(() => colors.id, { onDelete: 'cascade' }),
+    sortOrder: integer('sort_order').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.materialId, t.colorId] })],
+)
+
+export const qualities = sqliteTable('qualities', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+  layerHeight: real('layer_height').notNull(), // mm
+  priceMultiplier: real('price_multiplier').notNull().default(1),
+  isDefault: flag('is_default', false),
+  active: flag('active', true),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})
+
+// Single row (id = 1) of shop-wide pricing and order limits.
+export const settings = sqliteTable('settings', {
+  id: integer('id').primaryKey(),
+  currency: text('currency').notNull().default('INR'),
+  setupFee: integer('setup_fee').notNull().default(50), // per model
+  shippingFee: integer('shipping_fee').notNull().default(0), // flat, per order
+  freeShippingThreshold: integer('free_shipping_threshold'), // subtotal at which shipping is free
+  minInfill: integer('min_infill').notNull().default(0),
+  maxInfill: integer('max_infill').notNull().default(100),
+  infillStep: integer('infill_step').notNull().default(5),
+  defaultInfill: integer('default_infill').notNull().default(20),
+  maxQuantity: integer('max_quantity').notNull().default(99),
+  maxUploadMb: integer('max_upload_mb').notNull().default(25),
+  updatedAt: updatedAt(),
+})
+
+// ── Files (STL uploads) ─────────────────────────────────────────────────────
+// Bytes live in file_chunks for now; lib/storage.js hides this so it can move to S3/R2.
+
+export const files = sqliteTable('files', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  contentType: text('content_type').notNull().default('model/stl'),
+  size: integer('size').notNull(),
+  sha256: text('sha256').notNull(),
+  storage: text('storage').notNull().default('db'),
+  chunkCount: integer('chunk_count').notNull(),
+  createdAt: createdAt(),
+})
+
+export const fileChunks = sqliteTable(
+  'file_chunks',
+  {
+    fileId: text('file_id')
+      .notNull()
+      .references(() => files.id, { onDelete: 'cascade' }),
+    idx: integer('idx').notNull(),
+    data: blob('data', { mode: 'buffer' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.fileId, t.idx] })],
+)
+
+// ── Customers & orders ──────────────────────────────────────────────────────
+
+export const addresses = sqliteTable(
+  'addresses',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    label: text('label').notNull().default(''),
+    fullName: text('full_name').notNull(),
+    phone: text('phone').notNull(),
+    line1: text('line1').notNull(),
+    line2: text('line2').notNull().default(''),
+    city: text('city').notNull(),
+    state: text('state').notNull(),
+    pin: text('pin').notNull(),
+    country: text('country').notNull().default('India'),
+    isDefault: flag('is_default', false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('addresses_user_idx').on(t.userId)],
+)
+
+export const orders = sqliteTable(
+  'orders',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    reference: text('reference').notNull(),
+    userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+    status: text('status', { enum: orderStatuses }).notNull().default('placed'),
+    // Contact (guest or signed-in customer at time of order)
+    email: text('email').notNull(),
+    name: text('name').notNull(),
+    phone: text('phone').notNull(),
+    // Shipping address snapshot
+    shipFullName: text('ship_full_name').notNull(),
+    shipPhone: text('ship_phone').notNull(),
+    shipLine1: text('ship_line1').notNull(),
+    shipLine2: text('ship_line2').notNull().default(''),
+    shipCity: text('ship_city').notNull(),
+    shipState: text('ship_state').notNull(),
+    shipPin: text('ship_pin').notNull(),
+    shipCountry: text('ship_country').notNull().default('India'),
+    // Money, whole rupees
+    currency: text('currency').notNull().default('INR'),
+    subtotal: integer('subtotal').notNull(),
+    setupFee: integer('setup_fee').notNull(),
+    shipping: integer('shipping').notNull(),
+    total: integer('total').notNull(),
+    notes: text('notes').notNull().default(''),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('orders_reference_idx').on(t.reference),
+    index('orders_user_idx').on(t.userId),
+    index('orders_email_idx').on(t.email),
+    index('orders_status_idx').on(t.status),
+    index('orders_created_idx').on(t.createdAt),
+  ],
+)
+
+// One row per model. Names and rates are snapshots so catalog edits never rewrite history.
+export const orderItems = sqliteTable(
+  'order_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    orderId: integer('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    fileId: text('file_id').references(() => files.id, { onDelete: 'set null' }),
+    fileName: text('file_name').notNull(),
+    materialId: integer('material_id').references(() => materials.id, { onDelete: 'set null' }),
+    materialName: text('material_name').notNull(),
+    density: real('density').notNull(),
+    ratePerGram: real('rate_per_gram').notNull(),
+    colorId: integer('color_id').references(() => colors.id, { onDelete: 'set null' }),
+    colorName: text('color_name').notNull(),
+    colorHex: text('color_hex').notNull(),
+    qualityId: integer('quality_id').references(() => qualities.id, { onDelete: 'set null' }),
+    qualityName: text('quality_name').notNull(),
+    layerHeight: real('layer_height').notNull(),
+    priceMultiplier: real('price_multiplier').notNull().default(1),
+    infill: integer('infill').notNull(),
+    quantity: integer('quantity').notNull(),
+    grams: integer('grams').notNull(), // per print
+    lineTotal: integer('line_total').notNull(),
+    volume: real('volume').notNull(), // mm³
+    area: real('area').notNull(), // mm²
+    sizeX: real('size_x').notNull(), // mm
+    sizeY: real('size_y').notNull(),
+    sizeZ: real('size_z').notNull(),
+    triangles: integer('triangles').notNull(),
+  },
+  (t) => [index('order_items_order_idx').on(t.orderId)],
+)
+
+export const orderEvents = sqliteTable(
+  'order_events',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    orderId: integer('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    fromStatus: text('from_status', { enum: orderStatuses }),
+    toStatus: text('to_status', { enum: orderStatuses }).notNull(),
+    note: text('note').notNull().default(''),
+    actorType: text('actor_type', { enum: ['customer', 'admin', 'system'] }).notNull(),
+    actorId: text('actor_id'),
+    actorName: text('actor_name').notNull().default(''),
+    createdAt: createdAt(),
+  },
+  (t) => [index('order_events_order_idx').on(t.orderId)],
+)
