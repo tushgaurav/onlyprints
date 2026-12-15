@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation'
 import { Arrow } from '../Interior'
 import { readModel } from './mesh'
 import Preview from './Preview'
-import { estimate, infillOptions, money } from '@/lib/pricing'
+import { defaultInfill, defaultQuality, estimate, infillOptions, money } from '@/lib/pricing'
+import { inkOn } from '@/lib/swatch'
 import {
   PIN_PATTERN,
   formatPhone,
@@ -33,13 +34,6 @@ function Check() {
       <path d="m3 9 4 4 8-8" />
     </svg>
   )
-}
-
-// Dark text on light swatches, white on dark ones.
-function inkFor(hex) {
-  const n = parseInt(hex.slice(1), 16)
-  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255]
-  return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? '#111' : 'white'
 }
 
 const steps = ['Upload', 'Configure', 'Review']
@@ -148,7 +142,7 @@ function Upload({ load, busy, sample, error, model, maxMb }) {
   )
 }
 
-function PriceBreakdown({ line, price, label = 'Estimated Total' }) {
+function PriceBreakdown({ line, price, label = 'Estimated Total', freeFrom }) {
   return (
     <>
       <p className="row">
@@ -159,12 +153,17 @@ function PriceBreakdown({ line, price, label = 'Estimated Total' }) {
         </span>
         <span>{money(price.lineTotal)}</span>
       </p>
+      {price.setupFee > 0 && (
+        <p className="row">
+          <span>Setup &amp; Printer Time</span>
+          <span>{money(price.setupFee)}</span>
+        </p>
+      )}
       <p className="row">
-        <span>Setup &amp; Printer Time</span>
-        <span>{money(price.setupFee)}</span>
-      </p>
-      <p className="row">
-        <span>Shipping</span>
+        <span>
+          Shipping
+          {price.shipping > 0 && freeFrom != null && <small> · Free over {money(freeFrom)}</small>}
+        </span>
         <span>{price.shipping ? money(price.shipping) : 'Free'}</span>
       </p>
       <div className="row">
@@ -175,7 +174,7 @@ function PriceBreakdown({ line, price, label = 'Estimated Total' }) {
   )
 }
 
-function Summary({ line, price, label }) {
+function Summary({ line, price, label, freeFrom }) {
   return (
     <div className="summary">
       <div className="row">
@@ -190,7 +189,7 @@ function Summary({ line, price, label }) {
           {line.quality} · {line.layerHeight.toFixed(2)} mm
         </span>
       </div>
-      <PriceBreakdown line={line} price={price} label={label} />
+      <PriceBreakdown line={line} price={price} label={label} freeFrom={freeFrom} />
     </div>
   )
 }
@@ -290,19 +289,34 @@ function InlineSignIn({ onDone }) {
   )
 }
 
+// Everything comes from the catalog the shop edits in /admin/catalog: the first
+// offered material and its first color, the preselected layer height, and the
+// default infill snapped onto the infill list.
 function initialSettings(catalog) {
   const material = catalog.materials[0]
-  const white = catalog.colors.find((c) => c.name === 'White')
-  const quality =
-    catalog.qualities.find((q) => q.isDefault) ||
-    catalog.qualities[Math.floor(catalog.qualities.length / 2)]
   return {
     materialId: material?.id,
-    colorId: white && material?.colorIds.includes(white.id) ? white.id : material?.colorIds[0],
-    qualityId: quality?.id,
+    colorId: material?.colorIds[0],
+    qualityId: defaultQuality(catalog.qualities)?.id,
     quantity: 1,
-    infill: catalog.settings.defaultInfill,
+    infill: defaultInfill(catalog.settings),
   }
+}
+
+// Keep a selection valid against the current catalog (it can change under an
+// open page after a refresh): fall back to the defaults for anything withdrawn.
+function resolve(catalog, settings, initial) {
+  const material =
+    catalog.materials.find((m) => m.id === settings.materialId) ||
+    catalog.materials.find((m) => m.id === initial.materialId)
+  const colorId = material?.colorIds.includes(settings.colorId) ? settings.colorId : material?.colorIds[0]
+  const quality =
+    catalog.qualities.find((q) => q.id === settings.qualityId) ||
+    catalog.qualities.find((q) => q.id === initial.qualityId)
+  const options = infillOptions(catalog.settings)
+  const infill = options.includes(settings.infill) ? settings.infill : initial.infill
+  const quantity = Math.min(Math.max(1, settings.quantity), catalog.settings.maxQuantity)
+  return { material, colorId, quality, infill, quantity }
 }
 
 export default function Order({ catalog, viewer, savedAddresses = [] }) {
@@ -328,10 +342,8 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     () => Object.fromEntries(catalog.colors.map((c) => [c.id, c])),
     [catalog.colors],
   )
-  const material = catalog.materials.find((m) => m.id === settings.materialId)
-  const quality = catalog.qualities.find((q) => q.id === settings.qualityId)
-  const color = colorsById[settings.colorId]
-  const { quantity, infill } = settings
+  const { material, quality, colorId, quantity, infill } = resolve(catalog, settings, initial)
+  const color = colorsById[colorId]
   const selection = material && quality && { material, quality, quantity, infill }
   const price = model && selection && estimate(model, selection, shop)
   const line = selection && {
@@ -448,6 +460,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       )
       const res = await fetch('/api/orders', { method: 'POST', body })
       const data = await res.json().catch(() => ({}))
+      if (res.status === 409) router.refresh() // the catalog changed: pick up what's offered now
       if (!res.ok) {
         setFieldErrors(data.fieldErrors || {})
         setError(data.error || 'We couldn’t place your order. Please try again.')
@@ -503,6 +516,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
         <div className="order-heading">
           <h1>Order a Print</h1>
         </div>
+        {shop.orderNotice && <p className="order-notice">{shop.orderNotice}</p>}
         <p>Ordering is paused while we update our materials. Please check back soon.</p>
       </div>
     )
@@ -515,6 +529,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
         </h1>
         {stage < 3 && <Progress stage={stage} jump={jump} />}
       </div>
+      {shop.orderNotice && stage < 3 && <p className="order-notice">{shop.orderNotice}</p>}
       <div className="workbench">
         <Preview
           model={model || sample || null}
@@ -550,7 +565,10 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
               </div>
               <fieldset>
                 <legend>Material</legend>
-                <div className="materials">
+                <div
+                  className="materials"
+                  style={{ '--columns': Math.min(catalog.materials.length === 4 ? 2 : 3, catalog.materials.length) }}
+                >
                   {catalog.materials.map((m) => (
                     <button
                       key={m.id}
@@ -558,9 +576,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                       onClick={() =>
                         change({
                           materialId: m.id,
-                          colorId: m.colorIds.includes(settings.colorId)
-                            ? settings.colorId
-                            : m.colorIds[0],
+                          colorId: m.colorIds.includes(colorId) ? colorId : m.colorIds[0],
                         })
                       }
                     >
@@ -572,7 +588,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                     </button>
                   ))}
                 </div>
-                <p>{material.description}</p>
+                {material.description && <p>{material.description}</p>}
               </fieldset>
               <div className="print-row finish-row">
                 <fieldset>
@@ -587,12 +603,12 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                           key={id}
                           aria-label={c.name}
                           title={c.name}
-                          className={c.translucent ? 'milky' : undefined}
-                          aria-pressed={settings.colorId === id}
-                          style={{ '--paint': c.hex, color: inkFor(c.hex) }}
+                          className={c.translucent ? 'translucent' : undefined}
+                          aria-pressed={colorId === id}
+                          style={{ '--paint': c.hex, color: inkOn(c.hex) }}
                           onClick={() => change({ colorId: id })}
                         >
-                          {settings.colorId === id && <Check />}
+                          {colorId === id && <Check />}
                         </button>
                       )
                     })}
@@ -616,7 +632,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                 <label>
                   Layer Height
                   <select
-                    value={settings.qualityId}
+                    value={quality.id}
                     onChange={(e) => change({ qualityId: Number(e.target.value) })}
                   >
                     {catalog.qualities.map((q) => (
@@ -648,7 +664,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                 </div>
               </div>
               <div className="estimate" aria-live="polite">
-                <PriceBreakdown line={line} price={price} />
+                <PriceBreakdown line={line} price={price} freeFrom={shop.freeShippingThreshold} />
               </div>
               <button className="primary full" onClick={() => jump(2)}>
                 Review Order <Arrow />
@@ -664,7 +680,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                   Edit Settings
                 </button>
               </div>
-              <Summary line={line} price={price} />
+              <Summary line={line} price={price} freeFrom={shop.freeShippingThreshold} />
               {viewer ? (
                 <p className="checkout-account">
                   Signed in as <strong>{viewer.email}</strong>. This order will appear in{' '}
@@ -790,10 +806,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                   value={notes}
                   onChange={setNotes}
                 />
-                <p className="notice">
-                  No payment is taken now. We’ll check your model and confirm the final price
-                  before printing. You pay on confirmation.
-                </p>
+                {shop.checkoutNote && <p className="notice">{shop.checkoutNote}</p>}
                 {error && (
                   <p className="failure" role="alert">
                     {error}
