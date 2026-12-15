@@ -1,8 +1,12 @@
 // Idempotent seed: catalog, settings, admin user, demo customers and demo orders.
 // Run with `npm run db:seed` (loads .env.local). Safe to run repeatedly: existing
 // rows are left alone, so catalog edits made in the admin survive a re-seed.
+//
+// `npm run db:seed -- --reset-catalog` puts the catalog and pricing back to the
+// values below: seeded rows are restored, rows added in the admin are deleted
+// (or hidden, if orders use them). Orders are never touched.
 import { readFileSync } from 'node:fs'
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, notInArray } from 'drizzle-orm'
 import { hashPassword, verifyPassword } from 'better-auth/crypto'
 import { createDb } from '../db/client.js'
 import {
@@ -19,6 +23,7 @@ import {
   qualities,
   settings,
   user,
+  CHECKOUT_NOTE,
 } from '../db/schema.js'
 import { parseStl } from '../lib/stl.js'
 import { priceLine, totals } from '../lib/pricing.js'
@@ -69,22 +74,25 @@ const qualitySeed = [
   { name: 'Fine', layerHeight: 0.12 },
 ]
 
+const settingsSeed = {
+  currency: 'INR',
+  setupFee: 50,
+  shippingFee: 0,
+  freeShippingThreshold: null,
+  minInfill: 0,
+  maxInfill: 100,
+  infillStep: 5,
+  defaultInfill: 20,
+  maxQuantity: 99,
+  maxUploadMb: 25,
+  orderNotice: '',
+  checkoutNote: CHECKOUT_NOTE,
+}
+
 async function seedCatalog() {
   await db
     .insert(settings)
-    .values({
-      id: 1,
-      currency: 'INR',
-      setupFee: 50,
-      shippingFee: 0,
-      freeShippingThreshold: null,
-      minInfill: 0,
-      maxInfill: 100,
-      infillStep: 5,
-      defaultInfill: 20,
-      maxQuantity: 99,
-      maxUploadMb: 25,
-    })
+    .values({ id: 1, ...settingsSeed })
     .onConflictDoNothing()
   await db
     .insert(colors)
@@ -117,6 +125,45 @@ async function seedCatalog() {
   )
   await db.insert(materialColors).values(links).onConflictDoNothing()
   log('catalog ready')
+}
+
+// Restore the seeded catalog exactly (see the note at the top).
+async function resetCatalog() {
+  const used = async (column) =>
+    new Set((await db.selectDistinct({ id: column }).from(orderItems)).map((r) => r.id).filter(Boolean))
+  // Rows the seed doesn't know: delete, or hide when orders point at them.
+  async function prune(table, keyColumn, keys, usedIds, extra = {}) {
+    const extras = await db.select({ id: table.id }).from(table).where(notInArray(keyColumn, keys))
+    for (const { id } of extras) {
+      if (usedIds.has(id)) await db.update(table).set({ active: false, sortOrder: 1000 + id, ...extra }).where(eq(table.id, id))
+      else await db.delete(table).where(eq(table.id, id))
+    }
+    if (extras.length) log(`removed or hid ${extras.length} extra ${table === colors ? 'colors' : table === materials ? 'materials' : 'layer heights'}`)
+  }
+  await prune(materials, materials.slug, materialSeed.map((m) => m.slug), await used(orderItems.materialId))
+  await prune(colors, colors.name, colorSeed.map((c) => c.name), await used(orderItems.colorId))
+  await prune(qualities, qualities.name, qualitySeed.map((q) => q.name), await used(orderItems.qualityId), { isDefault: false })
+
+  await db
+    .insert(settings)
+    .values({ id: 1, ...settingsSeed })
+    .onConflictDoUpdate({ target: settings.id, set: settingsSeed })
+  for (const [i, c] of colorSeed.entries()) {
+    const values = { hex: c.hex, translucent: Boolean(c.translucent), active: true, sortOrder: i }
+    await db.insert(colors).values({ name: c.name, ...values }).onConflictDoUpdate({ target: colors.name, set: values })
+  }
+  for (const [i, { colors: _, ...m }] of materialSeed.entries()) {
+    const values = { ...m, compareAtRate: m.compareAtRate ?? null, active: true, sortOrder: i }
+    await db.insert(materials).values(values).onConflictDoUpdate({ target: materials.slug, set: values })
+  }
+  for (const [i, q] of qualitySeed.entries()) {
+    const values = { layerHeight: q.layerHeight, priceMultiplier: 1, isDefault: Boolean(q.isDefault), active: true, sortOrder: i }
+    await db.insert(qualities).values({ name: q.name, ...values }).onConflictDoUpdate({ target: qualities.name, set: values })
+  }
+  const seeded = await db.select({ id: materials.id }).from(materials).where(inArray(materials.slug, materialSeed.map((m) => m.slug)))
+  await db.delete(materialColors).where(inArray(materialColors.materialId, seeded.map((m) => m.id)))
+  log('catalog reset to seeded values')
+  log('a running app keeps its cached catalog until a save in /admin/catalog (or restart after clearing .next/cache)')
 }
 
 // ── Users ───────────────────────────────────────────────────────────────────
@@ -475,6 +522,7 @@ async function main() {
   if (ADMIN_PASSWORD.length < 8) throw new Error('ADMIN_PASSWORD must be at least 8 characters')
   const demoPassword = process.env.DEMO_CUSTOMER_PASSWORD || 'demo-customer-123'
 
+  if (process.argv.includes('--reset-catalog')) await resetCatalog()
   await seedCatalog()
   const adminId = await ensureUser({
     email: ADMIN_EMAIL,

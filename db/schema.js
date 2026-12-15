@@ -19,6 +19,9 @@ const updatedAt = () =>
     .default(now)
     .$onUpdate(() => new Date())
     .notNull()
+// Default for settings.checkout_note (also used by the seed and as a fallback).
+export const CHECKOUT_NOTE =
+  'No payment is taken now. We’ll check your model and confirm the final price before printing. You pay on confirmation.'
 const flag = (name, value) => integer(name, { mode: 'boolean' }).default(value).notNull()
 
 // ── Better Auth (email + password, admin plugin) ────────────────────────────
@@ -160,6 +163,9 @@ export const settings = sqliteTable('settings', {
   defaultInfill: integer('default_infill').notNull().default(20),
   maxQuantity: integer('max_quantity').notNull().default(99),
   maxUploadMb: integer('max_upload_mb').notNull().default(25),
+  // Storefront copy the shop can change without a deploy.
+  orderNotice: text('order_notice').notNull().default(''), // banner on the order page; empty hides it
+  checkoutNote: text('checkout_note').notNull().default(CHECKOUT_NOTE),
   updatedAt: updatedAt(),
 })
 
