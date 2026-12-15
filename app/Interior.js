@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import AccountLink from './AccountLink'
 import './interior.css'
 
 export function Arrow() {
@@ -29,6 +30,7 @@ export default function Interior({ current, children }) {
           <Link href="/about" aria-current={current === 'about' ? 'page' : undefined}>
             About Us
           </Link>
+          <AccountLink current={current} />
           <Link
             href="/order"
             className="order-nav"
