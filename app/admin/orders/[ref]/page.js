@@ -5,6 +5,8 @@ import { getOrder } from '@/lib/orders'
 import { getUserSummary } from '@/lib/admin-data'
 import { formatPhone } from '@/lib/validate'
 import { statusLabels } from '@/lib/status'
+import { siteName } from '@/lib/model-links'
+import { inkOn } from '@/lib/swatch'
 import PageHeader from '../../ui/PageHeader'
 import Section from '../../ui/Section'
 import Icon from '../../ui/Icon'
@@ -21,19 +23,48 @@ export async function generateMetadata({ params }) {
 
 const actorLabel = { customer: 'by the customer', admin: 'by', system: 'automatically' }
 
+// A link the customer pasted instead of uploading: shown in full so the shop
+// can see where it leads before opening it.
+const linkText = (url) => url.replace(/^https:\/\/(www\.)?/, '')
+
+// Where a linked model's 3D view would be: the customer sent a page, not a file.
+function LinkedModel({ item }) {
+  return (
+    <figure className="model model-linked">
+      <span className="model-linked-disc" style={{ '--paint': item.colorHex, color: inkOn(item.colorHex) }} aria-hidden="true">
+        <Icon name="link" size={22} />
+      </span>
+      <figcaption>Linked from {siteName(item.sourceUrl)}</figcaption>
+    </figure>
+  )
+}
+
 function JobItem({ item }) {
+  const linked = Boolean(item.sourceUrl)
   const total = item.grams * item.quantity
   return (
     <article className="job-item">
-      <ModelView fileId={item.fileId} color={item.colorHex} name={item.fileName} />
+      {linked ? (
+        <LinkedModel item={item} />
+      ) : (
+        <ModelView fileId={item.fileId} color={item.colorHex} name={item.fileName} />
+      )}
       <div className="job-body">
         <div className="job-file">
           <h3>{item.fileName}</h3>
-          <p className="muted">
-            <span className="figure">{dims(item)} mm</span>
-            <span className="figure">{cm3(item.volume)} cm³</span>
-            <span className="figure">{item.triangles.toLocaleString('en-IN')} triangles</span>
-          </p>
+          {linked ? (
+            <p className="muted">
+              <a className="link job-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer nofollow">
+                {linkText(item.sourceUrl)}
+              </a>
+            </p>
+          ) : (
+            <p className="muted">
+              <span className="figure">{dims(item)} mm</span>
+              <span className="figure">{cm3(item.volume)} cm³</span>
+              <span className="figure">{item.triangles.toLocaleString('en-IN')} triangles</span>
+            </p>
+          )}
         </div>
         <dl className="spec">
           <div>
@@ -64,23 +95,41 @@ function JobItem({ item }) {
           </div>
           <div>
             <dt>Filament</dt>
-            <dd>
-              <span className="figure">{total.toLocaleString('en-IN')} g</span>
-              {item.quantity > 1 && <small className="figure">{item.grams} g each</small>}
-            </dd>
+            {linked ? (
+              <dd>
+                <small>Weigh after download</small>
+              </dd>
+            ) : (
+              <dd>
+                <span className="figure">{total.toLocaleString('en-IN')} g</span>
+                {item.quantity > 1 && <small className="figure">{item.grams} g each</small>}
+              </dd>
+            )}
           </div>
         </dl>
         <div className="job-foot">
           <p className="muted figure">
             {money(item.ratePerGram)}/g
             {item.priceMultiplier !== 1 && ` × ${item.priceMultiplier} for ${item.qualityName.toLowerCase()}`}
-            {', '}line total <strong>{money(item.lineTotal)}</strong>
+            {', '}line total <strong>{linked ? 'to quote' : money(item.lineTotal)}</strong>
           </p>
-          {item.fileId && (
-            <a className={buttonClass({ size: 'sm' })} href={`/api/admin/files/${item.fileId}`} download>
-              <Icon name="download" size={14} />
-              Download STL
+          {linked ? (
+            <a
+              className={buttonClass({ size: 'sm' })}
+              href={item.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >
+              <Icon name="external" size={14} />
+              Open on {siteName(item.sourceUrl)}
             </a>
+          ) : (
+            item.fileId && (
+              <a className={buttonClass({ size: 'sm' })} href={`/api/admin/files/${item.fileId}`} download>
+                <Icon name="download" size={14} />
+                Download STL
+              </a>
+            )
           )}
         </div>
       </div>
@@ -120,6 +169,9 @@ export default async function AdminOrder({ params }) {
   const reached = {}
   for (const e of order.events) reached[e.toStatus] = new Date(e.createdAt).getTime()
   const models = order.items.length
+  // Linked models have no price until the shop downloads and quotes them.
+  const linked = order.items.filter((item) => item.sourceUrl).length
+  const quoteOnly = linked === models
   return (
     <StatusScope status={order.status}>
       <PageHeader
@@ -138,7 +190,7 @@ export default async function AdminOrder({ params }) {
             <span>
               Placed <time dateTime={isoTime(order.createdAt)}>{formatDateTime(order.createdAt)}</time>
             </span>
-            <span className="figure">{money(order.total)}</span>
+            <span className="figure">{quoteOnly ? 'To quote' : money(order.total)}</span>
           </>
         }
         actions={
@@ -228,12 +280,23 @@ export default async function AdminOrder({ params }) {
                 <dt>Shipping</dt>
                 <dd>{order.shipping ? money(order.shipping) : 'Free'}</dd>
               </div>
+              {linked > 0 && (
+                <div>
+                  <dt>{linked === 1 ? 'Linked model' : `Linked models, ${linked}`}</dt>
+                  <dd>To quote</dd>
+                </div>
+              )}
               <div className="price-total">
                 <dt>Total</dt>
-                <dd>{money(order.total)}</dd>
+                <dd>{quoteOnly ? 'To quote' : money(order.total)}</dd>
               </div>
             </dl>
-            <p className="price-note">Not yet paid. Confirm the price with the customer before printing.</p>
+            <p className="price-note">
+              Not yet paid.{' '}
+              {linked > 0
+                ? `Download and price the linked ${linked === 1 ? 'model' : 'models'}, then confirm the total with the customer before printing.`
+                : 'Confirm the price with the customer before printing.'}
+            </p>
           </section>
         </aside>
       </div>

@@ -28,7 +28,8 @@ export default async function AccountPage() {
                   <span>Placed {formatDay(order.createdAt)}</span>
                 </div>
                 <StatusBadge status={order.status} />
-                <b>{money(order.total)}</b>
+                {/* An order of only linked models has no price until the shop calls. */}
+                <b>{order.linked && !order.subtotal ? 'Priced on call' : money(order.total)}</b>
               </Link>
             </li>
           ))}

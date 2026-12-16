@@ -260,6 +260,9 @@ export const orders = sqliteTable(
 )
 
 // One row per model. Names and rates are snapshots so catalog edits never rewrite history.
+// A model is an uploaded STL (fileId) or a link to a model page on a site like
+// Printables (sourceUrl). A linked model hasn't been downloaded or measured, so
+// its grams, price and measurements stay null until the shop quotes it.
 export const orderItems = sqliteTable(
   'order_items',
   {
@@ -268,7 +271,8 @@ export const orderItems = sqliteTable(
       .notNull()
       .references(() => orders.id, { onDelete: 'cascade' }),
     fileId: text('file_id').references(() => files.id, { onDelete: 'set null' }),
-    fileName: text('file_name').notNull(),
+    sourceUrl: text('source_url'), // set for linked models
+    fileName: text('file_name').notNull(), // a linked model's name, read from its link
     materialId: integer('material_id').references(() => materials.id, { onDelete: 'set null' }),
     materialName: text('material_name').notNull(),
     density: real('density').notNull(),
@@ -282,14 +286,15 @@ export const orderItems = sqliteTable(
     priceMultiplier: real('price_multiplier').notNull().default(1),
     infill: integer('infill').notNull(),
     quantity: integer('quantity').notNull(),
-    grams: integer('grams').notNull(), // per print
-    lineTotal: integer('line_total').notNull(),
-    volume: real('volume').notNull(), // mm³
-    area: real('area').notNull(), // mm²
-    sizeX: real('size_x').notNull(), // mm
-    sizeY: real('size_y').notNull(),
-    sizeZ: real('size_z').notNull(),
-    triangles: integer('triangles').notNull(),
+    // Null for linked models (see above).
+    grams: integer('grams'), // per print
+    lineTotal: integer('line_total'),
+    volume: real('volume'), // mm³
+    area: real('area'), // mm²
+    sizeX: real('size_x'), // mm
+    sizeY: real('size_y'),
+    sizeZ: real('size_z'),
+    triangles: integer('triangles'),
   },
   (t) => [index('order_items_order_idx').on(t.orderId)],
 )

@@ -15,6 +15,13 @@
       "when": 1797361858788,
       "tag": "0001_storefront_copy",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797422648473,
+      "tag": "0002_model_links",
+      "breakpoints": true
     }
   ]
 }
