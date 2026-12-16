@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Arrow } from '../Interior'
 import { Tentative } from '../OrderView'
 import { readModel } from './mesh'
+import { uploadFiles, UploadError } from './upload'
 import Preview from './Preview'
 import {
   MAX_MODELS,
@@ -740,13 +741,16 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
   const [stage, setStage] = useState(0),
     [sample, setSample] = useState(null)
   // The models in this order, each with its own print settings:
-  // [{ id, name, model, link, settings }]. An uploaded STL has `model` (from
-  // readModel); a linked model has `link` (from parseModelLink) instead.
+  // [{ id, name, model, link, settings, upload }]. An STL has `model` (from
+  // readModel), and `upload` (its upload id) once it's uploaded; a linked model
+  // has `link` (from parseModelLink) instead.
   const [items, setItems] = useState([]),
     [activeId, setActiveId] = useState(null)
   const nextId = useRef(0)
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('')
+  // While placing the order: the share of the files uploaded so far, 0–1.
+  const [uploading, setUploading] = useState(null)
   const [contact, setContact] = useState({ name: viewer?.name || '', email: '', phone: '' })
   const [address, setAddress] = useState({})
   const [addressId, setAddressId] = useState(null)
@@ -943,15 +947,30 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     }
     setBusy(true)
     try {
-      // One `file` field per uploaded model, in order; items[i] holds the
-      // settings for the i-th model, and its link if it's a linked model.
-      const body = new FormData()
-      for (const part of parts) if (part.model) body.append('file', part.model.file, part.name)
-      body.append(
-        'order',
-        JSON.stringify({
+      // Upload the STLs straight to storage first. Files uploaded by an earlier
+      // attempt keep their upload, so fixing a detail doesn't upload them again.
+      const uploads = new Map(parts.filter((part) => part.upload).map((part) => [part.id, part.upload]))
+      const pending = parts.filter((part) => part.model && !part.upload)
+      if (pending.length) {
+        setUploading(0)
+        const ids = await uploadFiles(
+          pending.map((part) => part.model.file),
+          setUploading,
+        )
+        pending.forEach((part, i) => uploads.set(part.id, ids[i]))
+        setItems((list) =>
+          list.map((item) => (uploads.has(item.id) ? { ...item, upload: uploads.get(item.id) } : item)),
+        )
+        setUploading(null)
+      }
+      // items[i] holds the settings for the i-th model, plus its upload id and
+      // file name, or its link if it's a linked model.
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           items: parts.map((part) => ({
-            ...(part.link && { link: part.link.url }),
+            ...(part.link ? { link: part.link.url } : { upload: uploads.get(part.id), name: part.name }),
             materialId: part.material.id,
             colorId: part.colorId,
             qualityId: part.quality.id,
@@ -965,10 +984,11 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
           addressLabel: address.label,
           notes,
         }),
-      )
-      const res = await fetch('/api/orders', { method: 'POST', body })
+      })
       const data = await res.json().catch(() => ({}))
       if (res.status === 409) router.refresh() // the catalog changed: pick up what's offered now
+      // An upload is gone (it expired): upload every file again next time.
+      if (res.status === 410) setItems((list) => list.map(({ upload, ...item }) => item))
       if (!res.ok) {
         setFieldErrors(data.fieldErrors || {})
         setError(data.error || 'We couldn’t place your order. Please try again.')
@@ -981,10 +1001,15 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       })
       if (viewer) router.refresh()
       jump(3)
-    } catch {
-      setError('We couldn’t reach the shop. Check your connection and try again.')
+    } catch (err) {
+      setError(
+        err instanceof UploadError
+          ? err.message
+          : 'We couldn’t reach the shop. Check your connection and try again.',
+      )
     } finally {
       setBusy(false)
+      setUploading(null)
     }
   }
 
@@ -1374,7 +1399,9 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                   </p>
                 )}
                 <button className="primary full" type="submit" disabled={busy}>
-                  {busy ? (
+                  {uploading !== null ? (
+                    `Uploading Files… ${Math.floor(uploading * 100)}%`
+                  ) : busy ? (
                     'Placing Order…'
                   ) : priced ? (
                     <span>

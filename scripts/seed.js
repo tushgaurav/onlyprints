@@ -13,7 +13,6 @@ import {
   account,
   addresses,
   colors,
-  fileChunks,
   files,
   materialColors,
   materials,
@@ -25,6 +24,7 @@ import {
   user,
   CHECKOUT_NOTE,
 } from '../db/schema.js'
+import { createS3, modelKey, putObject } from '../lib/s3.js'
 import { parseStl } from '../lib/stl.js'
 import { priceLine, totals } from '../lib/pricing.js'
 
@@ -261,18 +261,23 @@ const models = {
   stand: { id: 'demo-hex-pen-stand', name: 'hex-pen-stand.stl', bytes: prism(6, 38, 95) },
 }
 
+// Created on first use, so re-seeding a database that has the demo files
+// already doesn't need S3 settings.
+let s3
 async function ensureFile({ id, name, bytes }) {
   const [existing] = await db.select({ id: files.id }).from(files).where(eq(files.id, id))
   if (existing) return
-  const size = 512 * 1024
-  const chunkCount = Math.max(1, Math.ceil(bytes.byteLength / size))
   const digest = Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex')
-  await db.insert(files).values({ id, name, size: bytes.byteLength, sha256: digest, chunkCount })
-  for (let idx = 0; idx < chunkCount; idx++) {
-    const data = Buffer.from(bytes.subarray(idx * size, (idx + 1) * size))
-    await db.insert(fileChunks).values({ fileId: id, idx, data })
-  }
-  log(`stored ${name}`)
+  await putObject((s3 ??= createS3()), modelKey(id), bytes, 'model/stl')
+  await db.insert(files).values({
+    id,
+    name,
+    size: bytes.byteLength,
+    sha256: digest,
+    storage: 's3',
+    chunkCount: 0,
+  })
+  log(`stored ${name} in S3`)
 }
 
 // ── Demo orders ─────────────────────────────────────────────────────────────

@@ -170,7 +170,9 @@ export const settings = sqliteTable('settings', {
 })
 
 // ── Files (STL uploads) ─────────────────────────────────────────────────────
-// Bytes live in file_chunks for now; lib/storage.js hides this so it can move to S3/R2.
+// Bytes live in S3 at models/<id> (lib/s3.js, lib/storage.js). Files uploaded
+// before that have storage 'db' and their bytes in file_chunks, until
+// `npm run files:to-s3` moves them; then file_chunks can be dropped.
 
 export const files = sqliteTable('files', {
   id: text('id').primaryKey(),
@@ -178,8 +180,8 @@ export const files = sqliteTable('files', {
   contentType: text('content_type').notNull().default('model/stl'),
   size: integer('size').notNull(),
   sha256: text('sha256').notNull(),
-  storage: text('storage').notNull().default('db'),
-  chunkCount: integer('chunk_count').notNull(),
+  storage: text('storage').notNull().default('db'), // 's3' for every new file
+  chunkCount: integer('chunk_count').notNull(), // 0 for files in S3
   createdAt: createdAt(),
 })
 

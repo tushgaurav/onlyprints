@@ -21,11 +21,19 @@ checkout and an admin dashboard. Next.js 16
    - `BETTER_AUTH_SECRET` (generate with `openssl rand -base64 32`) and
      `BETTER_AUTH_URL` (`http://localhost:3000` locally).
    - `ADMIN_EMAIL`, `ADMIN_PASSWORD`: the admin account the seed creates.
+   - `S3_BUCKET`, `S3_REGION` and an access key (`S3_ACCESS_KEY_ID`,
+     `S3_SECRET_ACCESS_KEY`) for a private S3 bucket. Uploaded STLs are stored
+     there. The key needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`
+     and `s3:ListBucket` on the bucket (without `ListBucket`, S3 answers "access
+     denied" instead of "not found" for an expired upload). Set `S3_ENDPOINT`
+     to use R2 or MinIO instead of AWS.
    - Optional `DEMO_CUSTOMER_PASSWORD` for the seeded demo customers.
-3. Create the tables: `npm run db:migrate`
-4. Seed the catalog, admin and demo data: `npm run db:seed` (safe to re-run; it
+3. Let the site upload to the bucket: `npm run s3:setup -- http://localhost:3000`
+   (in production, pass the site's address too). See the script table below.
+4. Create the tables: `npm run db:migrate`
+5. Seed the catalog, admin and demo data: `npm run db:seed` (safe to re-run; it
    only fills in missing rows, so catalog edits survive).
-5. Start the app: `npm run dev` and open http://localhost:3000.
+6. Start the app: `npm run dev` and open http://localhost:3000.
 
 `.env.local` is gitignored. Never commit it.
 
@@ -38,6 +46,8 @@ checkout and an admin dashboard. Next.js 16
 | `npm run db:seed`     | Seed catalog, settings, admin, demo customers and orders  |
 | `npm run db:seed -- --reset-catalog` | Put the catalog and pricing back to the seeded values |
 | `npm run db:studio`   | Browse the database with Drizzle Studio                   |
+| `npm run s3:setup -- <site> …` | Allow those sites to upload to the bucket (CORS) and delete unordered uploads after a day. Needs bucket-config permissions the app's key may not have |
+| `npm run files:to-s3` | Move STLs stored in Turso by older versions to S3 (run once after deploying) |
 
 ## Accounts
 
@@ -99,7 +109,8 @@ directly and can't reach a running app's cache: save anything in
 - `db/schema.js`: Drizzle schema. Better Auth tables (`user`, `session`,
   `account`, `verification`), catalog (`materials`, `colors`, `material_colors`,
   `qualities`, single-row `settings`), `orders`, `order_items`, `order_events`,
-  `addresses`, and `files` + `file_chunks` for STL uploads. `db/index.js` is the
+  `addresses`, and `files` for STL uploads (`file_chunks` holds the bytes of
+  files from before the move to S3). `db/index.js` is the
   server-only client; `db/client.js` is shared with scripts.
 - `lib/catalog.js`: `getCatalog()` (cached, tag `catalog`) and `loadCatalog()`
   (uncached, used at checkout) return a plain object of active materials, colors,
@@ -112,17 +123,28 @@ directly and can't reach a running app's cache: save anything in
 - `lib/pricing.js`: pure pricing math shared by the browser estimate and the
   server. `lib/stl.js`: pure STL parser (binary and ASCII) used by both, so the
   server re-measures every upload.
-- `POST /api/orders` (`app/api/orders/route.js` → `lib/orders.js`): multipart
-  upload of one `file` field per STL plus order JSON whose `items[i]` holds the
-  print settings for the i-th model. An item with a `link` is a linked model;
-  every other item takes the next `file`. The server validates everything,
-  re-checks every link, re-parses every file, recomputes each price from the
-  catalog, stores the files and writes the order, one item per model and the
-  first status event in one transaction. If anything fails, the stored files
-  are deleted again. Linked items keep their link in `order_items.source_url`
-  and leave grams, price and measurements null.
-- `lib/storage.js`: `saveFile` / `readFile` keep STL bytes in Turso as 512 KB
-  chunks. Swap it for S3/R2 without touching callers.
+- Placing an order uploads the STLs straight from the browser to S3, so they
+  never pass through the app server (no request-size limits, at any host).
+  `POST /api/uploads` returns one signed PUT link per file
+  (`uploads/<upload id>`, valid 15 minutes, exactly the declared size, so S3
+  enforces the upload limit), and `app/order/upload.js` uploads to them with
+  progress. A retry after a failed order reuses the uploads.
+- `POST /api/orders` (`app/api/orders/route.js` → `lib/orders.js`): order JSON
+  whose `items[i]` holds the print settings for the i-th model and its upload
+  id, or its `link` for a linked model. The server validates everything,
+  re-checks every link, reads every upload back and re-parses it, recomputes
+  each price from the catalog, copies each upload to `models/<file id>` and
+  writes the order, one item per model and the first status event in one
+  transaction. If anything fails, the copies are deleted and the uploads kept
+  for the retry; a missing upload answers 410 and the page uploads again. After
+  the order, the uploads are deleted; the bucket's lifecycle rule
+  (`npm run s3:setup`) deletes any left behind. Linked items keep their link in
+  `order_items.source_url` and leave grams, price and measurements null.
+- `lib/storage.js`: `createUpload` / `readUpload` / `keepUpload` for the flow
+  above, `openFile` / `deleteFile` for stored models. Each file's name, size
+  and SHA-256 live in `files`, its bytes in S3. The bucket stays private:
+  `/api/admin/files/[id]` streams files to admins. `lib/s3.js` is the S3
+  client, shared with the seed, `s3:setup` and `files:to-s3` scripts.
 - `lib/session.js`: `getSession`, `requireUser`, `requireAdmin` (pages) and
   `assertAdmin` (server actions). Admin route handlers check the role
   themselves (`/api/admin/files/[id]` downloads STLs).
