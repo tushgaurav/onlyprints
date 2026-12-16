@@ -44,7 +44,7 @@ export default async function Kit() {
         <ToastDemo />
       </Section>
       <Section id="forms" title="Form controls" description="Labels, hints and errors come from Field.">
-        <form className="kit-form">
+        <form className="kit-form" method="post">
           <div className="form-grid">
             <Field label="Material name" hint="Shown on the order page.">
               <TextInput name="name" defaultValue="PETG" />

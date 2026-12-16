@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { authClient } from '@/lib/auth-client'
@@ -9,6 +9,10 @@ export default function AuthForm({ mode, next }) {
   const router = useRouter()
   const signup = mode === 'signup'
   const [values, setValues] = useState({ name: '', email: '', password: '' })
+  // Until React hydrates, the submit button stays disabled so the browser can't
+  // fall back to a native submit of the password.
+  const [ready, setReady] = useState(false)
+  useEffect(() => setReady(true), [])
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('')
   const set = (key) => (e) => setValues({ ...values, [key]: e.target.value })
@@ -50,7 +54,7 @@ export default function AuthForm({ mode, next }) {
           ? 'Save addresses, check out faster and follow every order.'
           : 'Welcome back. Sign in to see your orders and saved addresses.'}
       </p>
-      <form className="auth-form" onSubmit={submit}>
+      <form className="auth-form" method="post" onSubmit={submit}>
         {signup && (
           <label>
             Full Name
@@ -96,7 +100,7 @@ export default function AuthForm({ mode, next }) {
             {error}
           </p>
         )}
-        <button className="primary" disabled={busy}>
+        <button className="primary" disabled={busy || !ready}>
           {busy ? 'One Moment…' : signup ? 'Create Account' : 'Sign In'} <Arrow />
         </button>
       </form>
