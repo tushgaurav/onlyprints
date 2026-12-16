@@ -1,0 +1,470 @@
+/* Admin dashboard. Intentionally plain: every rule is scoped under .admin so the
+   whole look can be replaced without touching the storefront. */
+.admin {
+  --bg: #f4f4f1;
+  --panel: #fff;
+  --ink: #191a1c;
+  --soft: #6a6b69;
+  --line: #e2e2de;
+  --accent: #f45b22;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+.admin a {
+  color: inherit;
+}
+.admin h1,
+.admin h2,
+.admin p {
+  margin: 0;
+}
+.admin-side {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 22px 16px;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+}
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.admin-brand span {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: white;
+}
+.admin-nav {
+  display: grid;
+  gap: 2px;
+}
+.admin-nav a {
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--soft);
+  font-weight: 520;
+}
+.admin-nav a:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+.admin-nav a[aria-current] {
+  background: var(--bg);
+  color: var(--ink);
+}
+.admin-user {
+  margin-top: auto;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.admin-user span {
+  color: var(--soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.admin-user div {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+}
+.admin-user a,
+.admin .admin-link {
+  font-size: 13px;
+  color: var(--soft);
+  text-decoration: underline;
+  min-height: 0;
+  font-weight: 450;
+}
+.admin-main {
+  padding: 28px clamp(20px, 3vw, 40px) 60px;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  max-width: 1280px;
+}
+.admin-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.admin-head h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.admin-head span {
+  color: var(--soft);
+}
+.admin-head > div {
+  display: grid;
+  gap: 4px;
+}
+.admin-back {
+  color: var(--soft) !important;
+  text-decoration: none;
+  font-size: 13px;
+}
+.admin-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+}
+.admin-card h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.admin-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.admin-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.admin-columns.even {
+  grid-template-columns: 1fr 1fr;
+}
+.admin-stack {
+  display: grid;
+  gap: 18px;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 6px;
+}
+.stat span {
+  color: var(--soft);
+  font-size: 13px;
+}
+.stat strong {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.status-counts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.status-counts a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-decoration: none;
+}
+.admin .status {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 560;
+  background: #ecece8;
+  white-space: nowrap;
+}
+.admin .status-placed {
+  background: #fff1e8;
+  color: #b23c0a;
+}
+.admin .status-confirmed {
+  background: #eef0ff;
+  color: #3a43a6;
+}
+.admin .status-printing {
+  background: #fff6d8;
+  color: #8a5b00;
+}
+.admin .status-shipped {
+  background: #e7f3ff;
+  color: #145d9c;
+}
+.admin .status-delivered {
+  background: #e5f5ea;
+  color: #1d6b37;
+}
+.admin .status-cancelled {
+  color: #777;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.admin-table th {
+  text-align: left;
+  font-weight: 550;
+  color: var(--soft);
+  font-size: 12.5px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.admin-table tr:last-child td {
+  border-bottom: 0;
+}
+.admin-table small {
+  display: block;
+  color: var(--soft);
+  font-size: 12.5px;
+}
+.admin-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.admin-table td a {
+  font-weight: 560;
+}
+.admin-empty {
+  color: var(--soft);
+  padding: 12px 0;
+}
+.admin-filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.admin-filters input,
+.admin-filters select,
+.admin-form select,
+.admin-form textarea {
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: var(--panel);
+  font: inherit;
+  color: inherit;
+}
+.admin-filters input {
+  width: min(360px, 100%);
+}
+.admin-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-chips a {
+  padding: 5px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  text-decoration: none;
+  font-size: 13px;
+}
+.admin-chips a[aria-current] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.admin .admin-button {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.admin .admin-button.primary {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.admin .admin-button:disabled {
+  opacity: 0.6;
+}
+.admin-pager {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding-top: 14px;
+  color: var(--soft);
+}
+.admin-form {
+  display: grid;
+  gap: 12px;
+}
+.admin-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 520;
+}
+.admin-form textarea {
+  height: auto;
+  padding: 8px 10px;
+  resize: vertical;
+}
+.admin-error {
+  color: #ae310b;
+}
+.admin-ok {
+  color: #1d6b37;
+}
+.admin-dl {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 8px 12px;
+  margin: 0;
+}
+.admin-dl dt {
+  color: var(--soft);
+}
+.admin-dl dd {
+  margin: 0;
+}
+.admin-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.admin-notes {
+  white-space: pre-wrap;
+}
+.admin-download {
+  display: inline-block;
+  margin-top: 6px;
+  font-weight: 560;
+  color: var(--accent) !important;
+}
+.admin .address {
+  font-style: normal;
+  line-height: 1.55;
+}
+.admin .address strong {
+  display: block;
+}
+.admin .order-items,
+.admin .timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.admin .order-items li {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.admin .order-items p {
+  color: var(--soft);
+  font-size: 13px;
+}
+.admin .swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--paint);
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.admin .totals {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.admin .totals div {
+  display: flex;
+  justify-content: space-between;
+}
+.admin .totals dt {
+  color: var(--soft);
+}
+.admin .totals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.admin .totals .grand {
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+.admin .totals .grand dt {
+  color: var(--ink);
+}
+.admin .timeline li {
+  padding: 0 0 14px 16px;
+  border-left: 2px solid var(--line);
+}
+.admin .timeline li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.admin .timeline time,
+.admin .timeline small,
+.admin .timeline p {
+  color: var(--soft);
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .admin {
+    grid-template-columns: 1fr;
+  }
+  .admin-side {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .admin-nav {
+    display: flex;
+  }
+  .admin-user {
+    margin: 0;
+  }
+  .stat-grid,
+  .status-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-columns,
+  .admin-columns.even {
+    grid-template-columns: 1fr;
+  }
+}

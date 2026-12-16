@@ -1,0 +1,71 @@
+# OnlyPrints
+
+A 3D-printing shop: an interactive three.js studio, an STL order flow with instant
+estimates, customer accounts, guest checkout and an admin dashboard. Next.js 16
+(App Router, plain JavaScript), Turso (libSQL) with Drizzle ORM, and Better Auth.
+
+## Setup
+
+1. Install dependencies: `npm install` (Node 22+; scripts use `--env-file`).
+2. Copy `.env.example` to `.env.local` and fill in:
+   - `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`: your Turso database.
+   - `BETTER_AUTH_SECRET` (generate with `openssl rand -base64 32`) and
+     `BETTER_AUTH_URL` (`http://localhost:3000` locally).
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`: the admin account the seed creates.
+   - Optional `DEMO_CUSTOMER_PASSWORD` for the seeded demo customers.
+3. Create the tables: `npm run db:migrate`
+4. Seed the catalog, admin and demo data: `npm run db:seed` (safe to re-run; it
+   only fills in missing rows, so catalog edits survive).
+5. Start the app: `npm run dev` and open http://localhost:3000.
+
+`.env.local` is gitignored. Never commit it.
+
+### Database scripts
+
+| Script                | What it does                                              |
+| --------------------- | --------------------------------------------------------- |
+| `npm run db:generate` | Generate a migration in `drizzle/` after editing the schema |
+| `npm run db:migrate`  | Apply migrations to the Turso database                    |
+| `npm run db:seed`     | Seed catalog, settings, admin, demo customers and orders  |
+| `npm run db:studio`   | Browse the database with Drizzle Studio                   |
+
+## Accounts
+
+- **Admin:** sign in at `/signin` with `ADMIN_EMAIL` / `ADMIN_PASSWORD`, then open
+  `/admin`. Non-admins get a 404 there.
+- **Demo customers:** `demo@onlyprints.test` and `rohan@onlyprints.test`, password
+  `demo-customer-123` (or `DEMO_CUSTOMER_PASSWORD`). They have saved addresses and
+  orders. Seeded orders use references `OP-5EED0001` to `OP-5EED0007`. Guest
+  orders can be tracked at `/orders/track` with the reference and checkout email,
+  for example `OP-5EED0002` with `ananya@example.com`.
+
+Email verification and password reset are off because there's no mail provider
+yet (see `lib/auth.js`). Payment isn't collected: orders are saved and the shop
+confirms the price before printing.
+
+## Architecture
+
+- `db/schema.js`: Drizzle schema. Better Auth tables (`user`, `session`,
+  `account`, `verification`), catalog (`materials`, `colors`, `material_colors`,
+  `qualities`, single-row `settings`), `orders`, `order_items`, `order_events`,
+  `addresses`, and `files` + `file_chunks` for STL uploads. `db/index.js` is the
+  server-only client; `db/client.js` is shared with scripts.
+- `lib/catalog.js`: `getCatalog()` (cached, tag `catalog`) and `loadCatalog()`
+  (uncached, used at checkout) return a plain object of active materials, colors,
+  qualities and settings. After editing catalog tables, call
+  `updateTag('catalog')` in the server action.
+- `lib/pricing.js`: pure pricing math shared by the browser estimate and the
+  server. `lib/stl.js`: pure STL parser (binary and ASCII) used by both, so the
+  server re-measures every upload.
+- `POST /api/orders` (`app/api/orders/route.js` → `lib/orders.js`): multipart
+  upload of the STL plus order JSON. The server validates everything, re-parses
+  the file, recomputes the price from the catalog, stores the file and writes
+  the order, item and first status event.
+- `lib/storage.js`: `saveFile` / `readFile` keep STL bytes in Turso as 512 KB
+  chunks. Swap it for S3/R2 without touching callers.
+- `lib/session.js`: `getSession`, `requireUser`, `requireAdmin` (pages) and
+  `assertAdmin` (server actions). Admin route handlers check the role
+  themselves (`/api/admin/files/[id]` downloads STLs).
+- `app/admin/`: dashboard with its own layout and `admin.css`. Customer pages
+  (`/account`, `/orders/track`, `/signin`, `/signup`) use the storefront shell in
+  `app/Interior.js` and `app/interior.css`.

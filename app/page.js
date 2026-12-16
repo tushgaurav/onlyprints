@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import AccountLink from './AccountLink'
 import { useState, useRef, useEffect } from 'react'
 
 const names = ['Studio View', 'Creality K1', 'Ender-5 Pro', 'Slicer', 'Bambu Lab A1']
@@ -97,6 +98,7 @@ export default function Home() {
           <Link className="about-link" href="/about">
             About Us
           </Link>
+          <AccountLink className="about-link" />
           <Link className="order-link" href="/order">
             Order{' '}
             <svg

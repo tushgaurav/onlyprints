@@ -55,7 +55,7 @@ export default function About() {
               see.
             </p>
             <p>
-              Try the order demo with your own STL or our sample vase. You can compare finishes and
+              Upload your own STL or try our sample vase. You can compare finishes and
               prices before deciding what to print.
             </p>
             <Link className="primary" href="/order">
