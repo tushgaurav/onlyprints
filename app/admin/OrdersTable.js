@@ -1,44 +1,91 @@
 import Link from 'next/link'
-import { StatusBadge, formatDate } from '../OrderView'
-import { money } from '@/lib/pricing'
+import StatusTag from './ui/StatusTag'
+import TableNav from './ui/TableNav'
+import Icon from './ui/Icon'
+import { ago, formatDateTime, isoTime, money } from './ui/format'
 
-export default function OrdersTable({ rows }) {
-  if (!rows.length) return <p className="admin-empty">No orders match.</p>
+// The job a row stands for: first model's filament and how many prints.
+export function JobSummary({ items }) {
+  const [first, ...rest] = items
+  if (!first) return <span className="muted">No items</span>
   return (
-    <div className="table-wrap">
-      <table className="admin-table">
+    <span className="job-summary">
+      <span className="filament" style={{ '--paint': first.hex }} aria-hidden="true" />
+      <span>
+        {first.material} {first.color}
+        <span className="muted"> × {first.quantity}</span>
+        {rest.length > 0 && <span className="muted">, {rest.length} more</span>}
+      </span>
+    </span>
+  )
+}
+
+// Sortable header: a link that flips direction; aria-sort tells assistive tech.
+function SortHeader({ label, field, sort, href, className, firstDirection = '-' }) {
+  if (!href) return <th className={className}>{label}</th>
+  const active = sort === field || sort === '-' + field
+  const descending = sort === '-' + field
+  const next = active ? (descending ? field : '-' + field) : firstDirection === '-' ? '-' + field : field
+  return (
+    <th className={className} aria-sort={active ? (descending ? 'descending' : 'ascending') : undefined}>
+      <Link href={href({ sort: next, page: '' })} scroll={false}>
+        {label}
+        <Icon name={active ? (descending ? 'down' : 'up') : 'updown'} size={14} />
+      </Link>
+    </th>
+  )
+}
+
+// rows: from listOrders(). sort/href make the headers sortable (orders list only).
+export default function OrdersTable({ rows, now = Date.now(), sort, href, caption = 'Orders', hideCustomer }) {
+  return (
+    <TableNav>
+      <table className="table orders-table">
+        <caption className="visually-hidden">{caption}</caption>
         <thead>
           <tr>
-            <th>Reference</th>
-            <th>Placed</th>
-            <th>Customer</th>
-            <th>Items</th>
+            <th>Order</th>
+            {!hideCustomer && <SortHeader label="Customer" field="customer" sort={sort} href={href} firstDirection="+" />}
+            <th className="col-opt">Job</th>
             <th>Status</th>
-            <th className="num">Total</th>
+            <SortHeader label="Placed" field="placed" sort={sort} href={href} className="col-opt" />
+            <SortHeader label="Total" field="total" sort={sort} href={href} className="num" />
           </tr>
         </thead>
         <tbody>
           {rows.map((o) => (
             <tr key={o.id}>
-              <td>
-                <Link href={`/admin/orders/${o.reference}`}>{o.reference}</Link>
+              <td className="nowrap">
+                <Link className="row-link ref" href={`/admin/orders/${o.reference}`}>
+                  {o.reference}
+                </Link>
+                {hideCustomer && <span className="cell-sub">{o.city}</span>}
               </td>
-              <td>{formatDate(o.createdAt)}</td>
-              <td>
-                {o.name}
-                <small>
-                  {o.email} · {o.userId ? 'Account' : 'Guest'}
-                </small>
+              {!hideCustomer && (
+                <td>
+                  {o.name}
+                  <span className="cell-sub">
+                    {o.city}
+                    {!o.userId && ', guest'}
+                  </span>
+                </td>
+              )}
+              <td className="col-opt">
+                <JobSummary items={o.items} />
               </td>
-              <td>{o.items}</td>
               <td>
-                <StatusBadge status={o.status} />
+                <StatusTag status={o.status} />
+              </td>
+              <td className="col-opt nowrap">
+                <time dateTime={isoTime(o.createdAt)} title={formatDateTime(o.createdAt)}>
+                  {ago(o.createdAt, now)}
+                </time>
               </td>
               <td className="num">{money(o.total)}</td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </TableNav>
   )
 }

@@ -1,0 +1,222 @@
+# OnlyPrints Workshop: admin design system
+
+The admin is the back office of a small print shop: a queue of jobs moving from
+"placed" to "delivered", filament on spools, machines running, parcels going out.
+It should feel like the same company as the storefront (paper, ink, orange,
+Inter) with its own denser workshop-console character. The operator opens it at
+the start of a shift and needs to know what's waiting, what's on the printer and
+what goes out today.
+
+This file is the plan the redesign was built from, plus the reference for the
+primitives. Task 3 (catalog and pricing editor) should build with what's listed
+under "Primitives" and not invent new ones.
+
+## 1. Design plan
+
+### Subject, audience, job
+
+- **Subject:** a print shop's production queue.
+- **Audience:** one or two operators (the owner) on a laptop at the bench, sometimes on a phone.
+- **Primary job:** see what needs doing next, and move each job one step along the line.
+
+### Palette
+
+| Name     | Hex       | Role |
+| -------- | --------- | ---- |
+| Paper    | `#f7f7f4` | Canvas and sidebar. Shared with the storefront. |
+| Sheet    | `#ffffff` | The work surface every page sits on. |
+| Ink      | `#191a1c` | Text, primary buttons, the "on the printer" tag. |
+| Graphite | `#62635f` | Secondary text (6.0:1 on Sheet, 5.6:1 on Paper). |
+| Rule     | `#e4e3dd` | Hairlines and control borders. |
+| Signal   | `#f45b22` | Brand orange. Means "needs you": waiting orders, focus rings, the active station. Text uses the darker `#b8400c` (5.6:1). |
+
+Status tags derive from these plus two subject colors, each tinted for a
+background with dark text on top (all at least 5.8:1):
+
+| Status    | Treatment | Why |
+| --------- | --------- | --- |
+| Placed    | Signal tint `#fdece2`, text `#a23a0e` | Waiting for review. The only orange row. |
+| Confirmed | Outline in Rule, Ink text | Ready for a machine; nothing to see yet. |
+| Printing  | Solid Ink, white text, orange dot | On a machine right now; the strongest neutral. |
+| Shipped   | Kraft `#f2e9da`, text `#6b4a1c` | Parcel brown: it's in a box with the courier. |
+| Delivered | Sage `#e4efe2`, text `#2d5b33` | Done. Quiet green. |
+| Cancelled | Dashed Rule outline, Graphite text | Off the line. |
+
+### Type
+
+- **Inter Variable** (already self-hosted for the storefront) for everything you read: body,
+  tables, forms. 14px base, 12px for secondary. Figures are tabular wherever money or
+  quantities line up, and references (`OP-5EED0003`) use slashed zero so 0 and O differ.
+- **Archivo Variable, condensed (`font-stretch: 78%`), semibold** for page titles, section
+  headings and the counts on the production line. Condensed grotesques are what equipment
+  plates, spool labels and courier labels are set in; it gives the console its voice without
+  leaving the sans family the brand uses. Installed from `@fontsource-variable/archivo`
+  (width axis, `wdth.css`), loaded only by the admin layout.
+- Scale (Bringhurst's classic steps): 12, 14, 16, 21, 28, 36. Sentence case everywhere.
+  No all-caps labels, no eyebrows above headings.
+
+### Layout
+
+Paper canvas, a quiet sidebar on the paper, and one white **sheet** that holds the page,
+inset 8px with a 14px corner. Inside the sheet, sections are separated by space and
+hairlines; boxed panels are reserved for the few places that genuinely group things
+(the job sheet's blocks, forms).
+
+```
+desktop ≥ 900px
+┌────────────┬───────────────────────────────────────────────────────┐
+│ ◆ OnlyPrints│┌─────────────────────────────────────────────────────┐│
+│   Workshop  ││ Wednesday 16 December                               ││
+│             ││ Shift overview                                      ││
+│ ◎ Overview  ││ 2 orders waiting for review. 1 on the printer.      ││
+│ ▤ Orders  2 ││                                                     ││
+│ ◯ Customers ││ Placed ── Confirmed ── Printing ── Shipped ── Deliv. ││
+│ ◍ Catalog   ││   2          1           1           1         4    ││
+│             ││ ●━━━━━━━━━━━●━━━━━━━━━━━●━━━━━━━━━━━●━━━━━━━━━━●     ││
+│             ││ waiting 5h   3 days      5 days      11 days   30 d  ││
+│             ││                                                     ││
+│ View store  ││ Up next (oldest first)         │ Order value        ││
+│ [PA] Admin ▴││ OP-…07 Neha  TPU Grey ×2 [Confirm]│ Today / 7 / 30 d ││
+└────────────┘│ …                              │ ▁▃▁▅▂▇ 14 days     ││
+              └─────────────────────────────────────────────────────┘
+mobile < 900px
+┌──────────────────────────┐
+│ ◆ Workshop          [PA] │  top bar, user menu on the avatar
+│ Overview Orders Cust Cat │  nav as a tab row (4 items fit; no drawer)
+├──────────────────────────┤
+│ sheet, full width        │
+```
+
+Why a sidebar: the admin will grow (catalog, pricing, later machines), the sidebar holds a
+live count of waiting orders next to "Orders", and the bench laptop has width to spare.
+Tables still get ~1000px. On mobile four items fit in one row, so a tab row beats a drawer:
+one tap instead of two, nothing hidden.
+
+Alignment: everything left-aligned to the sheet's 32px gutter; numbers right-aligned in
+tables; money always tabular.
+
+### The memorable element: the production line
+
+The status pipeline drawn as a line with five stations: Placed, Confirmed, Printing,
+Shipped, Delivered. On the overview it's the queue board: each station shows its count in
+condensed numerals, how long the oldest job has waited there, and is a link to that slice
+of the orders list. On an order it shrinks to a progress line showing where this job is, and
+the next-step button sits right under it. The same five words, the same tag colors, appear
+in every table and filter, so the line teaches the vocabulary.
+
+Everything else stays quiet so this carries the personality.
+
+### Principles
+
+1. **Next step first.** Every job surface answers "what do I do with this now" with one
+   primary button named for the step: Confirm order, Start printing, Mark shipped, Mark
+   delivered. The toast echoes it in the past tense: Order confirmed, Printing started,
+   Marked shipped, Marked delivered.
+2. **Honest numbers.** No payment is taken online, so it's "order value", not revenue.
+   Cancelled orders are excluded and the label says so. The chart is 14 bars, one per day,
+   on a zero baseline, with a per-bar tooltip and a table fallback.
+3. **Density with air.** 14px text, 44px table rows, 32px gutters. Hairlines instead of boxes.
+4. **Motion only answers an action.** No load animations, no hover lifts.
+5. **Words from the shop floor.** Job, spec, layer, filament, courier, parcel. Sentence case,
+   active verbs, no middle-dot meta strings.
+
+## 2. Review against the generic defaults (and what changed)
+
+| First draft | Problem | Revised to |
+| ----------- | ------- | ---------- |
+| Ink-black sidebar, paper content | Reads as every admin template, and leans on the near-black-plus-one-accent default. | Sidebar sits on the paper; the page is a white inset sheet. Ink is saved for primary buttons and the "printing" tag. |
+| Four KPI cards: Revenue, Orders, Needs review, Customers | The big-number-tile cliché, and "revenue" is untrue (no payment taken). | A written one-line status summary, the production line, and a small "order value" strip with a 14-day bar chart. |
+| Monospace for order references | Listed tell (mono for small data labels). | Inter with tabular figures and slashed zero. |
+| Rounded rainbow pills, one color per status | Generic and noisy: six hues competing. | Label-shaped tags (5px radius, like a printed sticker); color only where it means something: orange = waiting on you, ink = on a machine, kraft = with the courier. |
+| All-caps tracked section labels | Template chrome. | Sentence-case headings in condensed Archivo. |
+| Every section in an identical rounded card with a soft shadow | The SaaS card kit. | One sheet, hairline-separated sections; panes only on the job sheet and forms. Radii follow hierarchy: sheet 14, pane 10, control 8, tag 5. |
+| "View all →", "Placed · 3 items · ₹500" | Arrow suffix and middle-dot metadata. | Plain link text; metadata in labelled cells or separate lines. |
+| Drawer nav on mobile | Two taps for four destinations. | Scrollable tab row. |
+
+## 3. Interaction and motion (Emil's rules applied)
+
+| Thing | Motion | Values |
+| ----- | ------ | ------ |
+| Buttons, tabs, row links | Press scale | `transform: scale(0.97)`, 120ms `--ease-out` |
+| Hover (rows, nav, buttons) | Color only, gated by `(hover: hover)` | 120ms `ease` |
+| Toast enter | From below, `@starting-style` | translateY(12px) + opacity, 260ms `--ease-out` |
+| Toast exit | Faster than enter | opacity + translateY(6px), 160ms |
+| User menu | Scales from its trigger (bottom-left), not centre | scale(0.97) + opacity, 150ms |
+| Status tag after a change | Color crossfade | background/color 200ms `ease` |
+| Production line progress | Moves on screen | transform 320ms `--ease-in-out` |
+| Keyboard shortcuts (`/`, arrows) | None | Never animate keyboard actions |
+
+`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
+Under `prefers-reduced-motion: reduce` every transform transition is removed; opacity and
+color fades stay.
+
+Feedback model for status changes: the tag and the production line update optimistically
+the moment the button is pressed (`useOptimistic`), the button shows a pending spinner and is
+disabled, and a toast confirms once the server has saved. On error the tag reverts and an
+error toast explains what happened.
+
+Keyboard: `/` focuses the search box on list pages; arrow keys (and `j`/`k`) move between
+rows of a table; Enter opens the row. Focus rings are a 2px Signal outline offset 2px.
+
+## 4. Primitives
+
+All live in `app/admin/ui/`. CSS is in `app/admin/ui/ui.css` (tokens and primitives) and
+`app/admin/admin.css` (shell and page layouts); both are imported by `app/admin/layout.js`
+and every rule is scoped under `.admin`, so nothing leaks into the storefront.
+
+### Tokens (CSS custom properties on `.admin`)
+
+`--paper --sheet --ink --graphite --rule --rule-strong --signal --signal-text --wash`
+(row hover), `--danger --danger-wash`, `--radius-sheet/panel/control/tag`, `--ease-out --ease-in-out`,
+`--font-display` (Archivo condensed), `--font-text` (Inter).
+
+### Components and classes
+
+| Need | Use |
+| ---- | --- |
+| Page title, meta line, actions, back link | `<PageHeader title meta actions back={{ href, label }} />` from `ui/PageHeader.js` |
+| Section inside the sheet | `<Section title action>` from `ui/Section.js` (hairline-topped, no box) |
+| Boxed group | `.pane` (with optional `.pane-head` and `.pane-title`) |
+| Buttons | `<Button variant="primary\|secondary\|ghost\|danger" size="sm" pending>` from `ui/Button.js`, or `.btn .btn-primary` on a `<Link>` / `<a>` |
+| Status tag | `<StatusTag status />` from `ui/StatusTag.js`; generic `.tag .tag-signal\|ink\|kraft\|sage\|outline` |
+| Table | `<table className="table">` inside `.table-wrap` (rows bleed 12px for the hover wash; rules stop at the text gutter), `th.num`/`td.num` right-aligned tabular, `.row-link` on the primary link stretches it across the row; wrap in `<TableNav>` for arrow-key navigation |
+| Empty / no-results | `<EmptyState title action>` (`.empty-state`) |
+| Toast | `import { toast } from './ui/toast'` then `toast('Saved')`, `toast.error('…')`. `<Toaster />` is mounted once in the layout. |
+
+### Forms (`ui/Field.js`, `ui/inputs.js`)
+
+```jsx
+<Field label="Rate" hint="Charged per gram of filament" error={errors.rate}>
+  <NumberInput name="rate" defaultValue={4} step="0.5" prefix="₹" unit="/ g" />
+</Field>
+<Field label="Density"><NumberInput name="density" unit="g/cm³" step="0.01" /></Field>
+<Field label="Name"><TextInput name="name" required /></Field>
+<Field label="Layer height"><Select name="quality">…</Select></Field>
+<Field label="Notes"><Textarea name="notes" rows={3} /></Field>
+<Switch name="active" defaultChecked label="Offered on the order page" />
+<Field label="Color"><ColorInput name="hex" defaultValue="#f9f9f7" /></Field>
+```
+
+- `Field` gives the control its `id`, `aria-describedby` (hint and error) and `aria-invalid`,
+  and renders the error (`.field-err`, in `--danger` red) below the control. Hints sit under the label.
+- `NumberInput` keeps the number left and the unit as a non-editable suffix inside the same
+  box (tabular figures). `prefix` works the same way on the left (₹).
+- `Switch` is a real `<input type="checkbox" role="switch">`, so it posts with the form and
+  works without JS.
+- `ColorInput` is a swatch (the native color picker behind it) plus a hex text field kept in
+  sync; it posts the hex under `name`.
+- `FormActions` (`.form-footer`) lays out a right-aligned row of buttons with a status message slot.
+- Use `useActionState` for saves: pass `pending` to `<Button pending>`, call `toast()` with
+  the past tense of the button's verb ("Save material" → "Material saved").
+
+A live sample of every primitive is at `/admin/kit` (admin-only, not in the nav).
+
+### Naming: avoid storefront collisions
+
+`app/globals.css` is global and styles bare names such as `.bar`, `.empty`, `.panel`,
+`.progress`, `.timeline`, `.swatch`, `.page-head`, `.section-head`, `.form-actions`,
+`.field-error` and `.text-link`, plus element rules for `p`, `li`, `h2` and `button`. Admin
+classes deliberately use other names (`.chart-bar`, `.empty-state`, `.pane`, `.job-progress`,
+`.events`, `.filament`, `.page-header`, `.section-header`, `.form-footer`, `.field-err`,
+`.link`), and `ui.css` resets the element rules inside `.admin` with `:where()` so they stay
+easy to override. Check `globals.css` before adding a new generic class name.
