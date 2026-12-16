@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/onlyprints-light.svg">
+    <img src="public/brand/onlyprints.svg" alt="OnlyPrints" width="234" height="48">
+  </picture>
+</p>
+
 # OnlyPrints
 
 A 3D-printing shop: an interactive three.js studio, an STL order flow with instant
