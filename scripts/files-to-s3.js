@@ -8,7 +8,7 @@
 import { eq } from 'drizzle-orm'
 import { createDb } from '../db/client.js'
 import { fileChunks, files } from '../db/schema.js'
-import { createS3, putObject } from '../lib/s3.js'
+import { createS3, modelKey, putObject } from '../lib/s3.js'
 import { readChunks } from '../lib/file-chunks.js'
 
 const { client, db } = createDb()
@@ -23,7 +23,7 @@ async function main() {
       const bytes = await readChunks(db, file)
       const digest = Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex')
       if (digest !== file.sha256) throw new Error('its bytes don’t match the recorded SHA-256')
-      await putObject(s3, file.id, bytes, file.contentType)
+      await putObject(s3, modelKey(file.id), bytes, file.contentType)
       await db.batch([
         db.update(files).set({ storage: 's3', chunkCount: 0 }).where(eq(files.id, file.id)),
         db.delete(fileChunks).where(eq(fileChunks.fileId, file.id)),

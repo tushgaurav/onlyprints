@@ -24,7 +24,7 @@ import {
   user,
   CHECKOUT_NOTE,
 } from '../db/schema.js'
-import { createS3, putObject } from '../lib/s3.js'
+import { createS3, modelKey, putObject } from '../lib/s3.js'
 import { parseStl } from '../lib/stl.js'
 import { priceLine, totals } from '../lib/pricing.js'
 
@@ -268,7 +268,7 @@ async function ensureFile({ id, name, bytes }) {
   const [existing] = await db.select({ id: files.id }).from(files).where(eq(files.id, id))
   if (existing) return
   const digest = Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex')
-  await putObject((s3 ??= createS3()), id, bytes, 'model/stl')
+  await putObject((s3 ??= createS3()), modelKey(id), bytes, 'model/stl')
   await db.insert(files).values({
     id,
     name,
