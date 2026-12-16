@@ -603,6 +603,45 @@
   margin-top: 7px;
   white-space: pre-line;
 }
+/* Prices stay tentative until the team confirms them on a call. */
+.tentative {
+  font-size: 0.6em;
+  line-height: 0;
+  margin-left: 0.08em;
+  font-weight: inherit;
+}
+.interior .footnote {
+  font-size: 12.5px;
+  margin-top: 6px;
+}
+.call-notice {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 1px solid #f9d9c8;
+  border-radius: 12px;
+  background: #fff7f2;
+}
+.call-notice svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--orange);
+}
+.call-notice strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.call-notice p {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.call-notice p b {
+  color: var(--ink);
+  font-weight: 560;
+  white-space: nowrap;
+}
 /* Shop notice set in /admin/catalog (holidays, delays). */
 .interior .order-notice {
   margin: -8px 0 18px;

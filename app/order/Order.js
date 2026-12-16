@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Arrow } from '../Interior'
+import { Tentative } from '../OrderView'
 import { readModel } from './mesh'
 import Preview from './Preview'
 import { defaultInfill, defaultQuality, estimate, infillOptions, money } from '@/lib/pricing'
@@ -33,6 +34,48 @@ function Check() {
     >
       <path d="m3 9 4 4 8-8" />
     </svg>
+  )
+}
+
+function Phone() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M21 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 4.2 2 2 0 0 1 3.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" />
+    </svg>
+  )
+}
+
+// Every order gets a call from the shop to settle shipping and the final price,
+// so the prices on this page are only estimates (the asterisks point here).
+function CallNotice({ phone }) {
+  return (
+    <div className="call-notice">
+      <Phone />
+      <div>
+        <strong>Expect a call from our team</strong>
+        <p>
+          Soon after you place your order, we’ll call you
+          {phone ? (
+            <>
+              {' '}
+              on <b>{phone}</b>
+            </>
+          ) : null}{' '}
+          to go over shipping charges and confirm the final price.
+        </p>
+        <p className="footnote">* Prices shown are tentative until we confirm them with you.</p>
+      </div>
+    </div>
   )
 }
 
@@ -168,7 +211,10 @@ function PriceBreakdown({ line, price, label = 'Estimated Total', freeFrom }) {
       </p>
       <div className="row">
         <strong>{label}</strong>
-        <b>{money(price.total)}</b>
+        <b>
+          {money(price.total)}
+          <Tentative />
+        </b>
       </div>
     </>
   )
@@ -469,6 +515,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       const { item } = data.order
       setReceipt({
         ...data.order,
+        phone: contact.phone.trim(),
         line: {
           material: item.material,
           color: item.color,
@@ -669,7 +716,10 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
               <button className="primary full" onClick={() => jump(2)}>
                 Review Order <Arrow />
               </button>
-              <p className="note">Estimated at {infill}% infill. Final price confirmed before printing.</p>
+              <p className="note">
+                * Tentative, estimated at {infill}% infill. Our team will call you to confirm
+                shipping and the final price.
+              </p>
             </>
           )}
           {stage === 2 && (
@@ -806,6 +856,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                   value={notes}
                   onChange={setNotes}
                 />
+                <CallNotice phone={contact.phone.trim()} />
                 {shop.checkoutNote && <p className="notice">{shop.checkoutNote}</p>}
                 {error && (
                   <p className="failure" role="alert">
@@ -813,7 +864,15 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                   </p>
                 )}
                 <button className="primary full" type="submit" disabled={busy}>
-                  {busy ? 'Placing Order…' : <>Place Order · {money(price.total)}</>} <Arrow />
+                  {busy ? (
+                    'Placing Order…'
+                  ) : (
+                    <span>
+                      Place Order · {money(price.total)}
+                      <Tentative />
+                    </span>
+                  )}{' '}
+                  <Arrow />
                 </button>
               </form>
             </>
@@ -833,9 +892,17 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                 label="Order Total"
               />
               <p>
-                We’ve saved your order and file. We’ll review the model and contact you at{' '}
-                {receipt.email} to confirm before printing. No payment has been taken.
+                We’ve saved your order and file. Our team will call you
+                {receipt.phone ? (
+                  <>
+                    {' '}
+                    on <strong>{receipt.phone}</strong>
+                  </>
+                ) : null}{' '}
+                soon to go over shipping charges and confirm the final price before printing. No
+                payment has been taken.
               </p>
+              <p className="footnote">* Prices are tentative until we confirm them on that call.</p>
               <Link
                 className="primary full"
                 href={

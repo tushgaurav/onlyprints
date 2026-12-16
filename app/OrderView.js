@@ -13,6 +13,19 @@ const dayFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZo
 export const formatDate = (value) => (value ? dateFormat.format(new Date(value)) : '')
 export const formatDay = (value) => (value ? dayFormat.format(new Date(value)) : '')
 
+// Marks a price the shop still has to confirm with the customer by phone.
+// Put a footnote starting with "*" nearby to explain it.
+export function Tentative() {
+  return (
+    <>
+      <sup className="tentative" aria-hidden="true">
+        *
+      </sup>
+      <span className="visually-hidden"> (tentative)</span>
+    </>
+  )
+}
+
 export function StatusBadge({ status }) {
   return <span className={'status status-' + status}>{statusLabels[status] || status}</span>
 }
@@ -67,7 +80,7 @@ export function Items({ items, fileLink }) {
   )
 }
 
-export function Totals({ order }) {
+export function Totals({ order, tentative = false }) {
   return (
     <dl className="totals">
       <div>
@@ -86,7 +99,10 @@ export function Totals({ order }) {
       </div>
       <div className="grand">
         <dt>Total</dt>
-        <dd>{money(order.total)}</dd>
+        <dd>
+          {money(order.total)}
+          {tentative && <Tentative />}
+        </dd>
       </div>
     </dl>
   )
@@ -113,6 +129,8 @@ export function ShippingAddress({ order }) {
 
 // Customer-facing order detail (account + guest tracking).
 export function CustomerOrder({ order }) {
+  // Until the team confirms the order on a call, the total is only an estimate.
+  const tentative = order.status === 'placed'
   return (
     <div className="order-detail">
       <div className="order-detail-head">
@@ -127,11 +145,19 @@ export function CustomerOrder({ order }) {
         <section className="panel">
           <h2>Items</h2>
           <Items items={order.items} />
-          <Totals order={order} />
-          <p className="note">
-            Placed {formatDate(order.createdAt)}. No payment has been taken yet: we’ll confirm the
-            final price with you before printing.
-          </p>
+          <Totals order={order} tentative={tentative} />
+          {tentative ? (
+            <p className="note">
+              Placed {formatDate(order.createdAt)}. No payment has been taken yet.
+              <br />* Prices are tentative. Our team will call you soon to go over shipping charges
+              and confirm the final price before printing.
+            </p>
+          ) : (
+            <p className="note">
+              Placed {formatDate(order.createdAt)}. No payment has been taken yet: we’ll confirm the
+              final price with you before printing.
+            </p>
+          )}
         </section>
         <div className="stack">
           <section className="panel">
