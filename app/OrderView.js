@@ -74,10 +74,12 @@ export function Totals({ order }) {
         <dt>Prints</dt>
         <dd>{money(order.subtotal)}</dd>
       </div>
-      <div>
-        <dt>Setup &amp; Printer Time</dt>
-        <dd>{money(order.setupFee)}</dd>
-      </div>
+      {order.setupFee > 0 && (
+        <div>
+          <dt>Setup &amp; Printer Time</dt>
+          <dd>{money(order.setupFee)}</dd>
+        </div>
+      )}
       <div>
         <dt>Shipping</dt>
         <dd>{order.shipping ? money(order.shipping) : 'Free'}</dd>

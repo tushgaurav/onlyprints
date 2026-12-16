@@ -1,33 +1,46 @@
 import Link from 'next/link'
+import '@fontsource-variable/archivo/wdth.css'
 import AdminNav from './AdminNav'
-import SignOutButton from '../SignOutButton'
+import UserMenu from './UserMenu'
+import Toaster from './ui/Toaster'
 import { requireAdmin } from '@/lib/session'
+import { waitingCount } from '@/lib/admin-data'
+import './ui/ui.css'
 import './admin.css'
 
-export const metadata = { title: 'Admin — OnlyPrints', robots: { index: false } }
+export const metadata = {
+  title: { default: 'Workshop · OnlyPrints', template: '%s · OnlyPrints Workshop' },
+  robots: { index: false },
+}
 
 // Guard #1 of several: every admin page, server action and route handler also
 // checks the role itself, because layouts don't wrap actions or route handlers.
 export default async function AdminLayout({ children }) {
   const session = await requireAdmin()
+  const waiting = await waitingCount()
+  const user = { name: session.user.name, email: session.user.email }
   return (
     <div className="admin">
-      <aside className="admin-side">
-        <Link href="/admin" className="admin-brand">
-          <img src="/brand/onlyprints.svg" alt="OnlyPrints" width="120" height="25" />
-          <span>Admin</span>
+      <a className="skip-link" href="#admin-main">
+        Skip to content
+      </a>
+      <aside className="shell-side">
+        <Link href="/admin" className="shell-brand" aria-label="OnlyPrints Workshop, overview">
+          <img src="/brand/onlyprints-mark.svg" alt="" width="26" height="26" />
+          <span>
+            <strong>OnlyPrints</strong>
+            <span>Workshop</span>
+          </span>
         </Link>
-        <AdminNav />
-        <div className="admin-user">
-          <strong>{session.user.name}</strong>
-          <span>{session.user.email}</span>
-          <div>
-            <Link href="/">View Store</Link>
-            <SignOutButton className="admin-link" />
-          </div>
+        <AdminNav waiting={waiting} />
+        <div className="shell-foot">
+          <UserMenu user={user} />
         </div>
       </aside>
-      <main className="admin-main">{children}</main>
+      <main className="sheet" id="admin-main" tabIndex={-1}>
+        {children}
+      </main>
+      <Toaster />
     </div>
   )
 }

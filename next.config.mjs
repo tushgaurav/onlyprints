@@ -1,1 +1,8 @@
-export default { devIndicators: false }
+// Extra hosts allowed to open the dev server, e.g. a LAN or Tailscale IP, so
+// the page's JavaScript loads there too. Comma-separated, set in .env.local.
+const devOrigins = (process.env.DEV_ORIGINS || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean)
+
+export default { devIndicators: false, allowedDevOrigins: devOrigins }

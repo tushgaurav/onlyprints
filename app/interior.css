@@ -436,7 +436,7 @@
 }
 .materials {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
   gap: 9px;
 }
 .materials button {
@@ -484,9 +484,16 @@
   background: linear-gradient(150deg, #ffffff21, transparent 45%, #0002), var(--paint);
   box-shadow: inset 0 0 0 1px #0001;
 }
-.swatches .milky {
-  background: linear-gradient(135deg, #e3dece, var(--paint) 38%, #fffef9 52%, #e2dccb 92%);
-  box-shadow: inset 0 0 0 1px #695c3929;
+/* Translucent filament: a glossy band over the color, derived from its hex. */
+.swatches .translucent {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--paint), #000 9%),
+    var(--paint) 38%,
+    color-mix(in srgb, var(--paint), #fff 70%) 52%,
+    color-mix(in srgb, var(--paint), #000 10%) 92%
+  );
+  box-shadow: inset 0 0 0 1px #00000024;
 }
 .swatches button[aria-pressed='true'] {
   outline: 1.5px solid var(--ink);
@@ -594,6 +601,19 @@
 .options .notice {
   font-size: 13px;
   margin-top: 7px;
+  white-space: pre-line;
+}
+/* Shop notice set in /admin/catalog (holidays, delays). */
+.interior .order-notice {
+  margin: -8px 0 18px;
+  padding: 12px 16px;
+  border: 1px solid #f7c3ad;
+  border-radius: 14px;
+  background: #fff3ec;
+  color: #8a300b;
+  font-size: 14px;
+  font-weight: 480;
+  white-space: pre-line;
 }
 .options form label {
   display: block;

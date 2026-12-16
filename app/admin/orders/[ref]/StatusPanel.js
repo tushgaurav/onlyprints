@@ -1,0 +1,145 @@
+'use client'
+import { useActionState, useEffect, useRef, useState } from 'react'
+import { updateStatusAction } from '../../actions'
+import { nextStatus, productionLine, statuses, statusActions, statusDone, statusLabels } from '@/lib/status'
+import Button from '../../ui/Button'
+import Field from '../../ui/Field'
+import { Select, Textarea } from '../../ui/inputs'
+import { toast } from '../../ui/toast'
+import { formatShortDay } from '../../ui/format'
+import { useJobStatus } from './StatusScope'
+
+const complete = {
+  delivered: 'This job is complete.',
+  cancelled: 'This order was cancelled. Choose a status below to reopen it.',
+}
+
+// The job's place on the production line plus the controls that move it.
+// reached: { status: timestamp } of the last time the order entered each status.
+export default function StatusPanel({ reference, reached }) {
+  const { status, shown, setShown } = useJobStatus()
+  const [other, setOther] = useState(status)
+  const [armed, setArmed] = useState(false)
+  const disarm = useRef(null)
+  useEffect(() => setOther(status), [status])
+  useEffect(() => () => clearTimeout(disarm.current), [])
+
+  const [, formAction, pending] = useActionState(async (previous, formData) => {
+    let chosen = String(formData.get('status') ?? '')
+    if (chosen === 'other') chosen = String(formData.get('otherStatus') ?? '')
+    formData.set('status', chosen)
+    const note = String(formData.get('note') ?? '').trim()
+    setArmed(false)
+    if (chosen === status && !note) {
+      toast.error(`Already ${statusLabels[status].toLowerCase()}`, {
+        description: 'Pick another status, or write a note to add one to the timeline.',
+      })
+      return previous
+    }
+    setShown(chosen)
+    let result
+    try {
+      result = await updateStatusAction(previous, formData)
+    } catch {
+      result = { error: 'Couldn’t reach the server. Check your connection and try again.' }
+    }
+    if (result?.error) {
+      toast.error(result.error, { description: reference })
+    } else {
+      toast(chosen === status ? 'Note added' : statusDone[chosen], {
+        description: note ? 'The customer sees your note on their order page.' : reference,
+      })
+    }
+    return result
+  }, {})
+
+  const next = nextStatus[status]
+  const index = productionLine.indexOf(shown)
+  const otherLabel = other === status ? 'Add note' : 'Set status'
+
+  function armCancel() {
+    setArmed(true)
+    clearTimeout(disarm.current)
+    disarm.current = setTimeout(() => setArmed(false), 4000)
+  }
+
+  return (
+    <section className="jobline pane" aria-label="Progress and status">
+      <ol
+        className="job-progress"
+        data-cancelled={shown === 'cancelled' || undefined}
+        style={{ '--progress': Math.max(0, index) / (productionLine.length - 1) }}
+      >
+        {productionLine.map((s, i) => (
+          <li
+            key={s}
+            className={`progress-step is-${s}`}
+            data-done={(index >= 0 && i <= index) || undefined}
+            aria-current={s === shown ? 'step' : undefined}
+          >
+            <span className="progress-node" aria-hidden="true" />
+            <span className="progress-name">{statusLabels[s]}</span>
+            <span className="progress-date">
+              {s === shown && s !== status ? 'Now' : i <= index && reached[s] ? formatShortDay(reached[s]) : '\u00a0'}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <form className="jobline-form" action={formAction}>
+        <input type="hidden" name="reference" value={reference} />
+        {complete[status] && <p className="jobline-done">{complete[status]}</p>}
+        <Field
+          label="Note to the customer"
+          optional
+          hint="Saved with the status change and shown on their order page. Courier name and tracking number belong here."
+        >
+          <Textarea name="note" rows={2} maxLength={500} placeholder="Shipped with Delhivery, AWB 1234567890" />
+        </Field>
+        <div className="jobline-actions">
+          {next && (
+            <Button variant="primary" name="status" value={next} pending={pending && shown === next}>
+              {statusActions[next]}
+            </Button>
+          )}
+          <div className="jobline-other">
+            <Select
+              name="otherStatus"
+              aria-label="Status"
+              value={other}
+              onChange={(e) => setOther(e.target.value)}
+            >
+              {statuses.map((s) => (
+                <option key={s} value={s}>
+                  {statusLabels[s]}
+                </option>
+              ))}
+            </Select>
+            <Button
+              variant="secondary"
+              name="status"
+              value="other"
+              pending={pending && shown !== next && shown !== 'cancelled'}
+            >
+              {otherLabel}
+            </Button>
+          </div>
+          {status !== 'cancelled' && status !== 'delivered' && (
+            <Button
+              variant="danger"
+              className="jobline-cancel"
+              type={armed ? 'submit' : 'button'}
+              name={armed ? 'status' : undefined}
+              value={armed ? 'cancelled' : undefined}
+              onClick={armed ? undefined : armCancel}
+              data-armed={armed || undefined}
+              pending={pending && shown === 'cancelled'}
+            >
+              {armed ? 'Confirm cancel' : statusActions.cancelled}
+            </Button>
+          )}
+        </div>
+      </form>
+    </section>
+  )
+}

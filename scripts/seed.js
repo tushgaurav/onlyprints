@@ -1,8 +1,12 @@
 // Idempotent seed: catalog, settings, admin user, demo customers and demo orders.
 // Run with `npm run db:seed` (loads .env.local). Safe to run repeatedly: existing
 // rows are left alone, so catalog edits made in the admin survive a re-seed.
+//
+// `npm run db:seed -- --reset-catalog` puts the catalog and pricing back to the
+// values below: seeded rows are restored, rows added in the admin are deleted
+// (or hidden, if orders use them). Orders are never touched.
 import { readFileSync } from 'node:fs'
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, notInArray } from 'drizzle-orm'
 import { hashPassword, verifyPassword } from 'better-auth/crypto'
 import { createDb } from '../db/client.js'
 import {
@@ -19,6 +23,7 @@ import {
   qualities,
   settings,
   user,
+  CHECKOUT_NOTE,
 } from '../db/schema.js'
 import { parseStl } from '../lib/stl.js'
 import { priceLine, totals } from '../lib/pricing.js'
@@ -69,22 +74,25 @@ const qualitySeed = [
   { name: 'Fine', layerHeight: 0.12 },
 ]
 
+const settingsSeed = {
+  currency: 'INR',
+  setupFee: 50,
+  shippingFee: 0,
+  freeShippingThreshold: null,
+  minInfill: 0,
+  maxInfill: 100,
+  infillStep: 5,
+  defaultInfill: 20,
+  maxQuantity: 99,
+  maxUploadMb: 25,
+  orderNotice: '',
+  checkoutNote: CHECKOUT_NOTE,
+}
+
 async function seedCatalog() {
   await db
     .insert(settings)
-    .values({
-      id: 1,
-      currency: 'INR',
-      setupFee: 50,
-      shippingFee: 0,
-      freeShippingThreshold: null,
-      minInfill: 0,
-      maxInfill: 100,
-      infillStep: 5,
-      defaultInfill: 20,
-      maxQuantity: 99,
-      maxUploadMb: 25,
-    })
+    .values({ id: 1, ...settingsSeed })
     .onConflictDoNothing()
   await db
     .insert(colors)
@@ -117,6 +125,45 @@ async function seedCatalog() {
   )
   await db.insert(materialColors).values(links).onConflictDoNothing()
   log('catalog ready')
+}
+
+// Restore the seeded catalog exactly (see the note at the top).
+async function resetCatalog() {
+  const used = async (column) =>
+    new Set((await db.selectDistinct({ id: column }).from(orderItems)).map((r) => r.id).filter(Boolean))
+  // Rows the seed doesn't know: delete, or hide when orders point at them.
+  async function prune(table, keyColumn, keys, usedIds, extra = {}) {
+    const extras = await db.select({ id: table.id }).from(table).where(notInArray(keyColumn, keys))
+    for (const { id } of extras) {
+      if (usedIds.has(id)) await db.update(table).set({ active: false, sortOrder: 1000 + id, ...extra }).where(eq(table.id, id))
+      else await db.delete(table).where(eq(table.id, id))
+    }
+    if (extras.length) log(`removed or hid ${extras.length} extra ${table === colors ? 'colors' : table === materials ? 'materials' : 'layer heights'}`)
+  }
+  await prune(materials, materials.slug, materialSeed.map((m) => m.slug), await used(orderItems.materialId))
+  await prune(colors, colors.name, colorSeed.map((c) => c.name), await used(orderItems.colorId))
+  await prune(qualities, qualities.name, qualitySeed.map((q) => q.name), await used(orderItems.qualityId), { isDefault: false })
+
+  await db
+    .insert(settings)
+    .values({ id: 1, ...settingsSeed })
+    .onConflictDoUpdate({ target: settings.id, set: settingsSeed })
+  for (const [i, c] of colorSeed.entries()) {
+    const values = { hex: c.hex, translucent: Boolean(c.translucent), active: true, sortOrder: i }
+    await db.insert(colors).values({ name: c.name, ...values }).onConflictDoUpdate({ target: colors.name, set: values })
+  }
+  for (const [i, { colors: _, ...m }] of materialSeed.entries()) {
+    const values = { ...m, compareAtRate: m.compareAtRate ?? null, active: true, sortOrder: i }
+    await db.insert(materials).values(values).onConflictDoUpdate({ target: materials.slug, set: values })
+  }
+  for (const [i, q] of qualitySeed.entries()) {
+    const values = { layerHeight: q.layerHeight, priceMultiplier: 1, isDefault: Boolean(q.isDefault), active: true, sortOrder: i }
+    await db.insert(qualities).values({ name: q.name, ...values }).onConflictDoUpdate({ target: qualities.name, set: values })
+  }
+  const seeded = await db.select({ id: materials.id }).from(materials).where(inArray(materials.slug, materialSeed.map((m) => m.slug)))
+  await db.delete(materialColors).where(inArray(materialColors.materialId, seeded.map((m) => m.id)))
+  log('catalog reset to seeded values')
+  log('a running app keeps its cached catalog until a save in /admin/catalog (or restart after clearing .next/cache)')
 }
 
 // ── Users ───────────────────────────────────────────────────────────────────
@@ -277,6 +324,49 @@ const sampleAddress = {
     state: 'Telangana',
     pin: '500033',
   },
+  aarav: {
+    label: 'Home',
+    fullName: 'Aarav Kapoor',
+    phone: '+919822334455',
+    line1: 'Flat 9, Silver Oak, Baner Road',
+    line2: 'Baner',
+    city: 'Pune',
+    state: 'Maharashtra',
+    pin: '411045',
+  },
+  meera: {
+    fullName: 'Meera Nair',
+    phone: '+919847001122',
+    line1: '21/440, Panampilly Nagar',
+    city: 'Kochi',
+    state: 'Kerala',
+    pin: '682036',
+  },
+  vikram: {
+    fullName: 'Vikram Singh',
+    phone: '+919829056789',
+    line1: 'B-42, Malviya Nagar',
+    city: 'Jaipur',
+    state: 'Rajasthan',
+    pin: '302017',
+  },
+  sana: {
+    fullName: 'Sana Qureshi',
+    phone: '+919839012345',
+    line1: '3/118, Vikas Nagar',
+    line2: 'Kursi Road',
+    city: 'Lucknow',
+    state: 'Uttar Pradesh',
+    pin: '226022',
+  },
+  arjun: {
+    fullName: 'Arjun Das',
+    phone: '+919831045678',
+    line1: '56A, Hindustan Park',
+    city: 'Kolkata',
+    state: 'West Bengal',
+    pin: '700029',
+  },
   neha: {
     fullName: 'Neha Gupta',
     phone: '+919811122233',
@@ -313,6 +403,18 @@ async function seedOrders(userIds, adminId) {
     { ref: 'OP-5EED0005', who: 'priyaWork', user: 'priya', model: 'stand', material: 'pla', color: 'White', quality: 'Standard', infill: 20, quantity: 1, status: 'placed', daysAgo: 1 },
     { ref: 'OP-5EED0006', who: 'neha', model: 'vase', material: 'pla', color: 'Black', quality: 'Draft', infill: 10, quantity: 1, status: 'cancelled', daysAgo: 8, note: 'Customer asked to cancel before printing.' },
     { ref: 'OP-5EED0007', who: 'neha', model: 'knob', material: 'tpu', color: 'Grey', quality: 'Fine', infill: 30, quantity: 2, status: 'placed', daysAgo: 0.2 },
+    // A month of history so the admin overview has a queue and a chart worth reading.
+    { ref: 'OP-5EED0008', who: 'aarav', user: 'aarav', model: 'stand', material: 'pla', color: 'Black', quality: 'Standard', infill: 20, quantity: 2, status: 'delivered', daysAgo: 18 },
+    { ref: 'OP-5EED0009', who: 'meera', model: 'cube', material: 'pla', color: 'White', quality: 'Fine', infill: 15, quantity: 6, status: 'delivered', daysAgo: 13 },
+    { ref: 'OP-5EED0010', who: 'vikram', model: 'mount', material: 'petg', color: 'White', quality: 'Standard', infill: 50, quantity: 2, status: 'delivered', daysAgo: 9 },
+    { ref: 'OP-5EED0011', who: 'sana', model: 'vase', material: 'pla', color: 'Milky White', quality: 'Standard', infill: 10, quantity: 1, status: 'shipped', daysAgo: 6 },
+    { ref: 'OP-5EED0012', who: 'aarav', user: 'aarav', model: 'knob', material: 'tpu', color: 'Black', quality: 'Standard', infill: 25, quantity: 4, status: 'printing', daysAgo: 2.5 },
+    { ref: 'OP-5EED0013', who: 'arjun', model: 'stand', material: 'petg', color: 'Black', quality: 'Draft', infill: 20, quantity: 1, status: 'confirmed', daysAgo: 1.6 },
+    { ref: 'OP-5EED0014', who: 'meera', model: 'knob', material: 'pla', color: 'White', quality: 'Fine', infill: 20, quantity: 3, status: 'placed', daysAgo: 0.6 },
+    { ref: 'OP-5EED0015', who: 'vikram', model: 'cube', material: 'tpu', color: 'Grey', quality: 'Standard', infill: 30, quantity: 2, status: 'delivered', daysAgo: 4 },
+    { ref: 'OP-5EED0016', who: 'rohan', user: 'rohan', model: 'vase', material: 'petg', color: 'White', quality: 'Fine', infill: 20, quantity: 1, status: 'delivered', daysAgo: 27 },
+    { ref: 'OP-5EED0017', who: 'arjun', model: 'mount', material: 'pla', color: 'Black', quality: 'Standard', infill: 40, quantity: 1, status: 'cancelled', daysAgo: 12, note: 'Customer found a local printer.' },
+    { ref: 'OP-5EED0018', who: 'sana', model: 'cube', material: 'pla', color: 'Black', quality: 'Draft', infill: 15, quantity: 10, status: 'delivered', daysAgo: 7 },
   ]
   const existing = new Set(
     (
@@ -337,7 +439,7 @@ async function seedOrders(userIds, adminId) {
     const sums = totals([line], shop)
     const address = sampleAddress[d.who]
     const contactEmail = d.user
-      ? { priya: 'demo@onlyprints.test', rohan: 'rohan@onlyprints.test' }[d.user]
+      ? { priya: 'demo@onlyprints.test', rohan: 'rohan@onlyprints.test', aarav: 'aarav@onlyprints.test' }[d.user]
       : `${d.who}@example.com`
     const placedAt = new Date(Date.now() - d.daysAgo * day)
     const steps = d.status === 'cancelled' ? ['placed', 'cancelled'] : flow.slice(0, flow.indexOf(d.status) + 1)
@@ -420,6 +522,7 @@ async function main() {
   if (ADMIN_PASSWORD.length < 8) throw new Error('ADMIN_PASSWORD must be at least 8 characters')
   const demoPassword = process.env.DEMO_CUSTOMER_PASSWORD || 'demo-customer-123'
 
+  if (process.argv.includes('--reset-catalog')) await resetCatalog()
   await seedCatalog()
   const adminId = await ensureUser({
     email: ADMIN_EMAIL,
@@ -430,9 +533,11 @@ async function main() {
   const userIds = {
     priya: await ensureUser({ email: 'demo@onlyprints.test', name: 'Priya Sharma', password: demoPassword }),
     rohan: await ensureUser({ email: 'rohan@onlyprints.test', name: 'Rohan Mehta', password: demoPassword }),
+    aarav: await ensureUser({ email: 'aarav@onlyprints.test', name: 'Aarav Kapoor', password: demoPassword }),
   }
   await ensureAddresses(userIds.priya, [sampleAddress.priya, sampleAddress.priyaWork])
   await ensureAddresses(userIds.rohan, [sampleAddress.rohan])
+  await ensureAddresses(userIds.aarav, [sampleAddress.aarav])
   for (const model of Object.values(models)) await ensureFile(model)
   await seedOrders(userIds, adminId)
   log('done')

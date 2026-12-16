@@ -1,0 +1,2 @@
+ALTER TABLE `settings` ADD `order_notice` text DEFAULT '' NOT NULL;--> statement-breakpoint
+ALTER TABLE `settings` ADD `checkout_note` text DEFAULT 'No payment is taken now. We’ll check your model and confirm the final price before printing. You pay on confirmation.' NOT NULL;
