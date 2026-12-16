@@ -7,7 +7,7 @@ import { listAddresses } from '@/lib/addresses'
 export const metadata = {
   title: 'Order a 3D Print — OnlyPrints',
   description:
-    'Preview an STL, compare print materials, get an instant estimate and place a print order.',
+    'Upload one or more STLs, choose materials for each, get an instant estimate and place a print order.',
 }
 
 export default async function OrderPage() {

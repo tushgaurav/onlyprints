@@ -408,6 +408,7 @@
   color: #ae310b;
   font-size: 14px;
   margin-top: 12px;
+  white-space: pre-line; /* one line per file that couldn't be added */
 }
 .options .minor {
   color: #565754;
@@ -886,6 +887,184 @@
   .summary {
     margin: 12px 0 16px;
   }
+}
+
+/* ── Several files per order ───────────────────────────────────────── */
+/* The file list on the settings step: pick a row to edit and preview it. */
+.parts {
+  margin-top: 18px;
+}
+.interior .parts ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 7px;
+}
+.parts li {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.parts li:has([aria-current]) {
+  border-color: var(--orange);
+  box-shadow: inset 0 0 0 0.5px var(--orange);
+  background: #fff6f0;
+}
+.options .part {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 9px 4px 9px 12px;
+  text-align: left;
+  border-radius: 11px 0 0 11px;
+}
+.parts li:not(:has([aria-current])) .part:hover {
+  background: #f6f6f3;
+}
+.part .dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #ffffff21, transparent 45%, #0002), var(--paint);
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.part .dot.translucent {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--paint), #000 9%),
+    var(--paint) 38%,
+    color-mix(in srgb, var(--paint), #fff 70%) 52%,
+    color-mix(in srgb, var(--paint), #000 10%) 92%
+  );
+}
+.part-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.part-text strong,
+.part-text small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.part-text strong {
+  font-size: 14px;
+}
+.part-text small {
+  font-size: 12.5px;
+  color: var(--soft);
+  font-weight: 430;
+}
+.part-price {
+  font-size: 14px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.options .part-remove {
+  flex: none;
+  width: 40px;
+  color: var(--soft);
+  border-radius: 0 11px 11px 0;
+}
+.options .part-remove:hover {
+  color: #ae310b;
+  background: #fbeee8;
+}
+.options .add-files {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 7px;
+  gap: 8px;
+  color: var(--ink);
+  border: 1.5px dashed #c9c9c3;
+  border-radius: 12px;
+}
+.add-files > * {
+  pointer-events: none;
+}
+.add-files svg {
+  color: var(--orange);
+}
+.add-files small {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 420;
+}
+.options .add-files:not(:disabled):hover,
+.options .add-files.over {
+  background: #fff5ef;
+  border-color: var(--orange);
+}
+.options .part-heading {
+  margin-top: 22px;
+  gap: 12px;
+}
+.part-heading p {
+  min-width: 0;
+  font-size: 13.5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.part-heading p strong {
+  color: var(--ink);
+}
+.options .part-heading .minor {
+  flex: none;
+  min-height: 32px;
+}
+.options .minor[aria-disabled] {
+  text-decoration: none;
+  color: var(--soft);
+  cursor: default;
+}
+.options .part-heading + fieldset {
+  margin-top: 14px;
+}
+/* Review and receipt: every file, then the order's charges. Columns may
+   shrink below a long file name so it truncates instead of widening the card. */
+.options .summary,
+.summary-lines li {
+  grid-template-columns: minmax(0, 1fr);
+}
+.summary-lines .row {
+  gap: 12px;
+}
+.interior .summary-lines {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 4px;
+  display: grid;
+  gap: 10px;
+}
+.summary-lines li {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.summary-lines p {
+  font-size: 13px;
+}
+.summary .line-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.summary .line-price {
+  flex: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Checkout additions ─────────────────────────────────────────────── */

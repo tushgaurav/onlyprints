@@ -2,11 +2,14 @@ import { placeOrder, OrderError } from '@/lib/orders'
 import { sessionFromRequest } from '@/lib/session'
 import { loadCatalog } from '@/lib/catalog'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
+import { MAX_FILES } from '@/lib/pricing'
 
 const fail = (error, status = 400, extra) => Response.json({ error, ...extra }, { status })
 
-// POST multipart/form-data: `file` (STL) + `order` (JSON, see lib/orders.js placeOrder).
-// Route handlers have no body size cap, so we enforce the shop's upload limit here.
+// POST multipart/form-data: one `file` field per STL, in order, plus `order` (JSON
+// whose items[i] holds the print settings for the i-th file; see lib/orders.js placeOrder).
+// Route handlers have no body size cap, so we enforce the shop's upload limit here:
+// each file may be up to maxUploadMb, and an order carries at most MAX_FILES of them.
 export async function POST(request) {
   const origin = request.headers.get('origin')
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host')
@@ -19,8 +22,8 @@ export async function POST(request) {
   const { settings } = await loadCatalog()
   const maxBytes = settings.maxUploadMb * 1024 * 1024
   const length = Number(request.headers.get('content-length'))
-  if (length && length > maxBytes + 256 * 1024)
-    return fail(`This file exceeds ${settings.maxUploadMb} MB.`, 413)
+  if (length && length > maxBytes * MAX_FILES + 256 * 1024)
+    return fail(`An order can include up to ${MAX_FILES} files of ${settings.maxUploadMb} MB each.`, 413)
 
   let form, input
   try {
@@ -33,7 +36,7 @@ export async function POST(request) {
 
   try {
     const session = await sessionFromRequest(request)
-    const order = await placeOrder({ file: form.get('file'), input, session })
+    const order = await placeOrder({ files: form.getAll('file'), input, session })
     return Response.json({ order }, { status: 201 })
   } catch (error) {
     if (error instanceof OrderError)
