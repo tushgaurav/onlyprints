@@ -94,6 +94,7 @@ export default function SettingsForm({ settings, live, model }) {
   return (
     <form
       className="settings-form"
+      method="post"
       onSubmit={form.onSubmit}
       onChange={(e) => {
         form.touch(e)

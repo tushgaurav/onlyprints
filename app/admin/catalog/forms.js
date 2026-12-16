@@ -201,6 +201,7 @@ export function MaterialForm({ material, colors, live, model, onDone }) {
   return (
     <form
       className="drawer-form"
+      method="post"
       onSubmit={form.onSubmit}
       onChange={(e) => {
         form.touch(e)
@@ -292,6 +293,7 @@ export function ColorForm({ color, materials, onDone }) {
   return (
     <form
       className="drawer-form"
+      method="post"
       onSubmit={form.onSubmit}
       onChange={(e) => {
         form.touch(e)
@@ -384,6 +386,7 @@ export function QualityForm({ quality, live, model, onDone }) {
   return (
     <form
       className="drawer-form"
+      method="post"
       onSubmit={form.onSubmit}
       onChange={(e) => {
         form.touch(e)

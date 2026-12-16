@@ -246,7 +246,7 @@ function InlineSignIn({ onDone }) {
     else onDone()
   }
   return (
-    <form className="inline-signin" onSubmit={submit}>
+    <form className="inline-signin" method="post" onSubmit={submit}>
       <div className="row">
         <h3>Sign In</h3>
         <button type="button" className="minor" onClick={() => setOpen(false)}>
@@ -689,7 +689,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
               ) : (
                 <InlineSignIn onDone={() => router.refresh()} />
               )}
-              <form onSubmit={place} noValidate>
+              <form method="post" onSubmit={place} noValidate>
                 <h3>Contact</h3>
                 {contactField('name', 'Full Name', {
                   autoComplete: 'name',
