@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useId } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Arrow } from '../Interior'
@@ -8,7 +8,7 @@ import { Tentative } from '../OrderView'
 import { readModel } from './mesh'
 import Preview from './Preview'
 import {
-  MAX_FILES,
+  MAX_MODELS,
   defaultInfill,
   defaultQuality,
   infillOptions,
@@ -17,6 +17,7 @@ import {
   totals,
 } from '@/lib/pricing'
 import { inkOn } from '@/lib/swatch'
+import { ModelLinkError, modelSiteList, parseModelLink } from '@/lib/model-links'
 import {
   PIN_PATTERN,
   formatPhone,
@@ -79,6 +80,43 @@ function Cross() {
   )
 }
 
+function LinkIcon({ size = 16 }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M7.5 10.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-.7.7M10.5 7.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l.7-.7" />
+    </svg>
+  )
+}
+
+// Marks a link that opens another site in a new tab.
+function External() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="12"
+      height="12"
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M10 3.5h4.5V8M14.5 3.5 8 10M12.5 11v3.5h-9v-9H7" />
+    </svg>
+  )
+}
+
 function Phone() {
   return (
     <svg
@@ -99,7 +137,9 @@ function Phone() {
 
 // Every order gets a call from the shop to settle shipping and the final price,
 // so the prices on this page are only estimates (the asterisks point here).
-function CallNotice({ phone }) {
+// linked: how many models are links the shop prices on that call; priced:
+// whether any model has a price on this page at all.
+function CallNotice({ phone, linked, priced }) {
   return (
     <div className="call-notice">
       <Phone />
@@ -113,9 +153,12 @@ function CallNotice({ phone }) {
               on <b>{phone}</b>
             </>
           ) : null}{' '}
-          to go over shipping charges and confirm the final price.
+          to go over shipping charges{linked > 0 && ', price your linked models'} and confirm the
+          final price.
         </p>
-        <p className="footnote">* Prices shown are tentative until we confirm them with you.</p>
+        {priced > 0 && (
+          <p className="footnote">* Prices shown are tentative until we confirm them with you.</p>
+        )}
       </div>
     </div>
   )
@@ -186,11 +229,82 @@ function FileDrop({ onFiles, disabled, className, label, children }) {
   )
 }
 
-function Upload({ add, addSample, next, busy, sample, error, count, maxMb }) {
+// Takes a link to a model page on a site like Printables or Thingiverse, for a
+// model the customer found online. We don't download it here: the shop fetches
+// the files and prices a linked model on its call.
+function LinkForm({ onAdd, disabled, label, onCancel, autoFocus }) {
+  const id = useId()
+  const [value, setValue] = useState('')
+  const [error, setError] = useState('')
+  function submit(event) {
+    event.preventDefault()
+    if (disabled) return
+    let link
+    try {
+      link = parseModelLink(value)
+    } catch (err) {
+      if (!(err instanceof ModelLinkError)) throw err
+      setError(err.message)
+      return
+    }
+    setValue('')
+    setError('')
+    onAdd(link)
+  }
+  return (
+    <form className="link-form" onSubmit={submit} noValidate>
+      <div className="row">
+        <label htmlFor={id}>{label}</label>
+        {onCancel && (
+          <button type="button" className="minor" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
+      <div className="link-field">
+        <input
+          id={id}
+          type="text"
+          inputMode="url"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="done"
+          placeholder="printables.com/model/…"
+          autoFocus={autoFocus}
+          value={value}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={id + '-hint'}
+          onChange={(e) => {
+            setValue(e.target.value)
+            if (error) setError('')
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && onCancel) onCancel()
+          }}
+        />
+        <button type="submit" disabled={disabled}>
+          Add
+        </button>
+      </div>
+      {error ? (
+        <small className="field-error" id={id + '-hint'} role="alert">
+          {error}
+        </small>
+      ) : (
+        <small className="link-hint" id={id + '-hint'}>
+          From {modelSiteList}. We’ll price linked models when we call you.
+        </small>
+      )}
+    </form>
+  )
+}
+
+function Upload({ add, addLink, addSample, next, busy, sample, error, count, maxMb }) {
   return (
     <>
-      <h2>Upload Your STLs</h2>
-      <p>Start with one or more 3D models to get a print estimate.</p>
+      <h2>Add Your Models</h2>
+      <p>Upload STLs for an instant estimate, or paste a link to a model you found online.</p>
       <FileDrop className="dropzone" label="Upload STL Files" onFiles={add} disabled={busy}>
         <svg
           width="40"
@@ -206,10 +320,11 @@ function Upload({ add, addSample, next, busy, sample, error, count, maxMb }) {
         </svg>
         <strong>{busy ? 'Reading Models…' : 'Drop STL Files Here'}</strong>
         <span>
-          Up to {MAX_FILES} files, {maxMb} MB each · Units in mm
+          Up to {MAX_MODELS} files, {maxMb} MB each · Units in mm
         </span>
         <span className="choose">Choose Files</span>
       </FileDrop>
+      <LinkForm label="Or Paste a Model Link" onAdd={addLink} disabled={busy} />
       {error && (
         <p className="failure" role="alert">
           {error}
@@ -244,11 +359,13 @@ function Upload({ add, addSample, next, busy, sample, error, count, maxMb }) {
   )
 }
 
-// The files in the order. Picking one shows its settings and its preview.
-function Parts({ parts, active, select, remove, add, busy }) {
+// The models in the order, uploaded or linked. Picking one shows its settings
+// and its preview.
+function Parts({ parts, active, select, remove, add, addLink, busy }) {
+  const [linking, setLinking] = useState(false)
   return (
     <div className="parts">
-      <ul aria-label="Files in This Order">
+      <ul aria-label="Models in This Order">
         {parts.map((part) => (
           <li key={part.id}>
             <button
@@ -263,17 +380,22 @@ function Parts({ parts, active, select, remove, add, busy }) {
                 aria-hidden="true"
               />
               <span className="part-text">
-                <strong>{part.model.name}</strong>
+                <strong>{part.name}</strong>
                 <small>
+                  {part.link && <>{part.link.site} · </>}
                   {part.material.name} · {part.color.name} · {part.quantity}{' '}
                   {part.quantity === 1 ? 'print' : 'prints'}
                 </small>
               </span>
-              <span className="part-price">{money(part.price.lineTotal)}</span>
+              {part.price ? (
+                <span className="part-price">{money(part.price.lineTotal)}</span>
+              ) : (
+                <span className="part-price on-call">On call</span>
+              )}
             </button>
             <button
               className="part-remove"
-              aria-label={`Remove ${part.model.name}`}
+              aria-label={`Remove ${part.name}`}
               title="Remove"
               disabled={busy}
               onClick={() => remove(part.id)}
@@ -283,13 +405,64 @@ function Parts({ parts, active, select, remove, add, busy }) {
           </li>
         ))}
       </ul>
-      {parts.length < MAX_FILES && (
-        <FileDrop className="add-files" label="Add STL Files" onFiles={add} disabled={busy}>
-          <Plus />
-          {busy ? 'Reading Models…' : 'Add More Files'}
-          <small>or drop them here</small>
-        </FileDrop>
-      )}
+      {parts.length < MAX_MODELS &&
+        (linking ? (
+          // Opened on request, so the field takes focus for the paste.
+          <LinkForm
+            label="Model Link"
+            autoFocus
+            disabled={busy}
+            onAdd={(link) => {
+              setLinking(false)
+              addLink(link)
+            }}
+            onCancel={() => setLinking(false)}
+          />
+        ) : (
+          <div className="add-row">
+            <FileDrop className="add-files" label="Add STL Files" onFiles={add} disabled={busy}>
+              <Plus />
+              {busy ? 'Reading Models…' : 'Add Files'}
+              <small>or drop them here</small>
+            </FileDrop>
+            <button
+              type="button"
+              className="add-link"
+              disabled={busy}
+              onClick={() => setLinking(true)}
+            >
+              <LinkIcon />
+              Paste a Link
+            </button>
+          </div>
+        ))}
+    </div>
+  )
+}
+
+// Stands in for the 3D preview when the selected model is a link: nothing has
+// been downloaded, so there's nothing to render. The disc shows the chosen color.
+function LinkPreview({ link, color, label }) {
+  const paint = color?.hex || '#d9d9d5'
+  return (
+    <div className="preview link-preview">
+      <span className="preview-label">{label}</span>
+      <div className="link-card">
+        <span
+          className={'link-disc' + (color?.translucent ? ' translucent' : '')}
+          style={{ '--paint': paint, color: inkOn(paint) }}
+        >
+          <LinkIcon size={28} />
+        </span>
+        <strong>{link.name}</strong>
+        <p>
+          Linked from {link.site}. We’ll download the files, check the model and price it when we
+          call you.
+        </p>
+        <a className="text-link" href={link.url} target="_blank" rel="noopener noreferrer">
+          Open on {link.site} <External />
+        </a>
+      </div>
     </div>
   )
 }
@@ -305,15 +478,28 @@ function Formula({ line }) {
   )
 }
 
+const unpriced = (line) => line.lineTotal == null
+
 // Order-wide charges and the combined total. sums: totals() from lib/pricing.
-function Charges({ sums, count, label = 'Estimated Total', freeFrom }) {
+// Linked models have no price until the shop quotes them on its call, so they
+// get their own row, and an order of only linked models has no total yet.
+function Charges({ sums, lines, label = 'Estimated Total', freeFrom }) {
+  const linked = lines.filter(unpriced).length
+  const priced = lines.length - linked
+  if (!priced)
+    return (
+      <div className="row on-call-total">
+        <strong>{label}</strong>
+        <span className="on-call">Priced on our call</span>
+      </div>
+    )
   return (
     <>
       {sums.setupFee > 0 && (
         <p className="row">
           <span>
             Setup &amp; Printer Time
-            {count > 1 && <small> · {count} models</small>}
+            {priced > 1 && <small> · {priced} models</small>}
           </span>
           <span>{money(sums.setupFee)}</span>
         </p>
@@ -325,6 +511,15 @@ function Charges({ sums, count, label = 'Estimated Total', freeFrom }) {
         </span>
         <span>{sums.shipping ? money(sums.shipping) : 'Free'}</span>
       </p>
+      {linked > 0 && (
+        <p className="row">
+          <span>
+            Linked {linked === 1 ? 'Model' : 'Models'}
+            {linked > 1 && <small> · {linked}</small>}
+          </span>
+          <span>On call</span>
+        </p>
+      )}
       <div className="row">
         <strong>{label}</strong>
         <b>
@@ -336,7 +531,7 @@ function Charges({ sums, count, label = 'Estimated Total', freeFrom }) {
   )
 }
 
-// Every file with its settings and price, then the order's charges and total.
+// Every model with its settings and price, then the order's charges and total.
 function Summary({ lines, sums, label, freeFrom }) {
   return (
     <div className="summary">
@@ -345,21 +540,49 @@ function Summary({ lines, sums, label, freeFrom }) {
           <li key={line.key}>
             <div className="row">
               <strong className="line-name">{line.name}</strong>
-              <span className="line-price">{money(line.lineTotal)}</span>
+              {unpriced(line) ? (
+                <span className="line-price on-call">On call</span>
+              ) : (
+                <span className="line-price">{money(line.lineTotal)}</span>
+              )}
             </div>
             <p>
               {line.material} · {line.color} · {line.quality} {line.layerHeight.toFixed(2)} mm ·{' '}
               {line.infill}% infill
             </p>
             <p>
-              <Formula line={line} />
+              {line.link ? (
+                <>
+                  {line.quantity} {line.quantity === 1 ? 'print' : 'prints'} ·{' '}
+                  <a className="line-link" href={line.link} target="_blank" rel="noopener noreferrer">
+                    Linked from {line.site} <External />
+                  </a>
+                </>
+              ) : (
+                <Formula line={line} />
+              )}
             </p>
           </li>
         ))}
       </ul>
-      <Charges sums={sums} count={lines.length} label={label} freeFrom={freeFrom} />
+      <Charges sums={sums} lines={lines} label={label} freeFrom={freeFrom} />
     </div>
   )
+}
+
+// The footnote under the live estimate, which depends on what's priced yet.
+function estimateNote(lines, infill) {
+  const linked = lines.filter(unpriced).length
+  if (linked === lines.length)
+    return linked === 1
+      ? 'We’ll download your linked model and price it, with shipping, when we call you.'
+      : 'We’ll download your linked models and price them, with shipping, when we call you.'
+  const basis =
+    lines.length === 1 ? `estimated at ${infill}% infill` : 'estimated from each file’s settings'
+  const call = linked
+    ? 'price linked models and confirm shipping and the final price'
+    : 'confirm shipping and the final price'
+  return `* Tentative, ${basis}. Our team will call you to ${call}.`
 }
 
 function Field({ name, label, value, onChange, error, as = 'input', children, ...attributes }) {
@@ -487,10 +710,13 @@ function resolve(catalog, settings, initial) {
   return { material, colorId, quality, infill, quantity }
 }
 
-// A file's price line in the shape Summary shows, for the live estimate and the receipt alike.
+// A model's price line in the shape Summary shows, for the live estimate and
+// the receipt alike. A linked model has no price yet (lineTotal null).
 const lineOf = (part) => ({
   key: part.id,
-  name: part.model.name,
+  name: part.name,
+  link: part.link?.url,
+  site: part.link?.site,
   material: part.material.name,
   color: part.color.name,
   quality: part.quality.name,
@@ -498,6 +724,7 @@ const lineOf = (part) => ({
   infill: part.infill,
   quantity: part.quantity,
   rate: part.material.rate,
+  lineTotal: null,
   ...part.price, // grams, multiplier, lineTotal
 })
 
@@ -512,7 +739,9 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
   const initial = useMemo(() => initialSettings(catalog), [catalog])
   const [stage, setStage] = useState(0),
     [sample, setSample] = useState(null)
-  // The files in this order, each with its own print settings: [{ id, model, settings }].
+  // The models in this order, each with its own print settings:
+  // [{ id, name, model, link, settings }]. An uploaded STL has `model` (from
+  // readModel); a linked model has `link` (from parseModelLink) instead.
   const [items, setItems] = useState([]),
     [activeId, setActiveId] = useState(null)
   const nextId = useRef(0)
@@ -532,7 +761,8 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     [catalog.colors],
   )
   const ordering = catalog.materials.length > 0 && catalog.qualities.length > 0
-  // Each file's choices, kept valid against the current catalog, and its price.
+  // Each model's choices, kept valid against the current catalog, and its
+  // price. Linked models are priced by the shop, so their price is null.
   const parts = ordering
     ? items.map((item) => {
         const choice = resolve(catalog, item.settings, initial)
@@ -540,7 +770,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
           ...item,
           ...choice,
           color: colorsById[choice.colorId],
-          price: priceLine(item.model, choice),
+          price: item.model ? priceLine(item.model, choice) : null,
         }
       })
     : []
@@ -549,6 +779,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
   const { material, quality, colorId, color, quantity, infill } = active || {}
   const lines = parts.map(lineOf)
   const sums = totals(lines, shop)
+  const priced = lines.filter((line) => !unpriced(line)).length
   const allMatch = parts.every(
     (part) =>
       part.material === material &&
@@ -598,10 +829,11 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     })
   }
 
-  // Adds models to the order and selects the first new one. Files added to an
-  // order start from the selected file's settings (quantity 1), so a batch in
-  // one material and color only needs choosing once.
-  function append(models, problems = []) {
+  // Adds models ({ name, model } or { name, link }) to the order and selects the
+  // first new one. Models added to an order start from the selected model's
+  // settings (quantity 1), so a batch in one material and color only needs
+  // choosing once.
+  function append(entries, problems = []) {
     const base = active
       ? {
           materialId: material.id,
@@ -611,7 +843,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
           quantity: 1,
         }
       : initial
-    const added = models.map((model) => ({ id: ++nextId.current, model, settings: base }))
+    const added = entries.map((entry) => ({ id: ++nextId.current, ...entry, settings: base }))
     if (added.length) {
       setItems((list) => [...list, ...added])
       setActiveId(added[0].id)
@@ -620,7 +852,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     setError(problems.join('\n'))
   }
   async function addFiles(files) {
-    const room = Math.max(0, MAX_FILES - items.length)
+    const room = Math.max(0, MAX_MODELS - items.length)
     const models = [],
       problems = []
     setError('')
@@ -628,7 +860,8 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     try {
       for (const file of files.slice(0, room)) {
         try {
-          models.push(await readModel(file, shop.maxUploadMb))
+          const model = await readModel(file, shop.maxUploadMb)
+          models.push({ name: model.name, model })
         } catch (err) {
           problems.push(`${file.name}: ${readError(err)}`)
         }
@@ -639,9 +872,17 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     const skipped = files.length - room
     if (skipped > 0)
       problems.push(
-        `An order can include up to ${MAX_FILES} files, so ${skipped} ${skipped === 1 ? 'file wasn’t' : 'files weren’t'} added.`,
+        `An order can include up to ${MAX_MODELS} models, so ${skipped} ${skipped === 1 ? 'file wasn’t' : 'files weren’t'} added.`,
       )
     append(models, problems)
+  }
+  // link: a checked model link from parseModelLink.
+  function addLink(link) {
+    if (items.length >= MAX_MODELS) {
+      setError(`An order can include up to ${MAX_MODELS} models.`)
+      return
+    }
+    append([{ name: link.name, link }])
   }
   function remove(id) {
     const index = items.findIndex((item) => item.id === id)
@@ -702,13 +943,15 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     }
     setBusy(true)
     try {
-      // One `file` field per model; items[i] holds the settings for the i-th file.
+      // One `file` field per uploaded model, in order; items[i] holds the
+      // settings for the i-th model, and its link if it's a linked model.
       const body = new FormData()
-      for (const part of parts) body.append('file', part.model.file, part.model.name)
+      for (const part of parts) if (part.model) body.append('file', part.model.file, part.name)
       body.append(
         'order',
         JSON.stringify({
           items: parts.map((part) => ({
+            ...(part.link && { link: part.link.url }),
             materialId: part.material.id,
             colorId: part.colorId,
             qualityId: part.quality.id,
@@ -778,14 +1021,16 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       </div>
     )
 
-  // Before any file is added, the preview shows the sample in the default color.
+  // Before any model is added, the preview shows the sample in the default color.
   const shown = active || { model: sample || null, color: colorsById[initial.colorId] }
   const previewLabel =
     parts.length > 1
       ? `Model ${parts.indexOf(active) + 1} of ${parts.length}`
-      : active && active.model !== sample
-        ? 'Your Model'
-        : 'Sample Model'
+      : active?.link
+        ? 'Linked Model'
+        : active && active.model !== sample
+          ? 'Your Model'
+          : 'Sample Model'
 
   return (
     <div className="order-page">
@@ -797,18 +1042,23 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       </div>
       {shop.orderNotice && stage < 3 && <p className="order-notice">{shop.orderNotice}</p>}
       <div className="workbench">
-        <Preview
-          model={shown.model}
-          color={shown.color?.hex}
-          transparent={Boolean(shown.color?.translucent)}
-          label={previewLabel}
-        />
+        {shown.link ? (
+          <LinkPreview link={shown.link} color={shown.color} label={previewLabel} />
+        ) : (
+          <Preview
+            model={shown.model}
+            color={shown.color?.hex}
+            transparent={Boolean(shown.color?.translucent)}
+            label={previewLabel}
+          />
+        )}
         <section className="options" aria-label="Print Order">
           {stage === 0 && (
             <Upload
               sample={sample}
               add={addFiles}
-              addSample={() => append([sample])}
+              addLink={addLink}
+              addSample={() => append([{ name: sample.name, model: sample }])}
               next={() => jump(1)}
               busy={busy}
               error={error}
@@ -825,6 +1075,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                 select={setActiveId}
                 remove={remove}
                 add={addFiles}
+                addLink={addLink}
                 busy={busy}
               />
               {error && (
@@ -835,15 +1086,15 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
               {parts.length > 1 && (
                 <div className="row part-heading">
                   <p>
-                    Settings for <strong>{active.model.name}</strong>
+                    Settings for <strong>{active.name}</strong>
                   </p>
                   <button
                     className="minor"
                     aria-disabled={allMatch || undefined}
-                    title="Use this material, color, layer height and infill for every file"
+                    title="Use this material, color, layer height and infill for every model"
                     onClick={applyToAll}
                   >
-                    {allMatch ? 'All Files Match' : 'Apply to All Files'}
+                    {allMatch ? 'All Models Match' : 'Apply to All Models'}
                   </button>
                 </div>
               )}
@@ -948,7 +1199,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                 </div>
               </div>
               <div className="estimate" aria-live="polite">
-                {lines.length === 1 ? (
+                {lines.length === 1 && priced === 1 ? (
                   <p className="row">
                     <span>
                       <Formula line={lines[0]} />
@@ -956,25 +1207,25 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                     <span>{money(lines[0].lineTotal)}</span>
                   </p>
                 ) : (
-                  <p className="row">
-                    <span>
-                      Prints<small> · {lines.length} files</small>
-                    </span>
-                    <span>{money(sums.subtotal)}</span>
-                  </p>
+                  priced > 0 && (
+                    <p className="row">
+                      <span>
+                        Prints
+                        <small>
+                          {' '}
+                          · {priced} {priced === 1 ? 'file' : 'files'}
+                        </small>
+                      </span>
+                      <span>{money(sums.subtotal)}</span>
+                    </p>
+                  )
                 )}
-                <Charges sums={sums} count={lines.length} freeFrom={shop.freeShippingThreshold} />
+                <Charges sums={sums} lines={lines} freeFrom={shop.freeShippingThreshold} />
               </div>
               <button className="primary full" disabled={busy} onClick={() => jump(2)}>
                 Review Order <Arrow />
               </button>
-              <p className="note">
-                * Tentative,{' '}
-                {lines.length === 1
-                  ? `estimated at ${infill}% infill`
-                  : 'estimated from each file’s settings'}
-                . Our team will call you to confirm shipping and the final price.
-              </p>
+              <p className="note">{estimateNote(lines, infill)}</p>
             </>
           )}
           {stage === 2 && active && (
@@ -1111,7 +1362,11 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                   value={notes}
                   onChange={setNotes}
                 />
-                <CallNotice phone={contact.phone.trim()} />
+                <CallNotice
+                  phone={contact.phone.trim()}
+                  linked={lines.length - priced}
+                  priced={priced}
+                />
                 {shop.checkoutNote && <p className="notice">{shop.checkoutNote}</p>}
                 {error && (
                   <p className="failure" role="alert">
@@ -1121,11 +1376,13 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                 <button className="primary full" type="submit" disabled={busy}>
                   {busy ? (
                     'Placing Order…'
-                  ) : (
+                  ) : priced ? (
                     <span>
                       Place Order · {money(sums.total)}
                       <Tentative />
                     </span>
+                  ) : (
+                    'Place Order'
                   )}{' '}
                   <Arrow />
                 </button>
@@ -1143,18 +1400,20 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
               </p>
               <Summary lines={receipt.lines} sums={receipt} label="Order Total" />
               <p>
-                We’ve saved your order and {receipt.lines.length === 1 ? 'file' : 'files'}. Our
-                team will call you
+                We’ve saved your order. Our team will call you
                 {receipt.phone ? (
                   <>
                     {' '}
                     on <strong>{receipt.phone}</strong>
                   </>
                 ) : null}{' '}
-                soon to go over shipping charges and confirm the final price before printing. No
-                payment has been taken.
+                soon to go over shipping charges
+                {receipt.lines.some(unpriced) ? ', price your linked models' : ''} and confirm the
+                final price before printing. No payment has been taken.
               </p>
-              <p className="footnote">* Prices are tentative until we confirm them on that call.</p>
+              {!receipt.lines.every(unpriced) && (
+                <p className="footnote">* Prices are tentative until we confirm them on that call.</p>
+              )}
               <Link
                 className="primary full"
                 href={

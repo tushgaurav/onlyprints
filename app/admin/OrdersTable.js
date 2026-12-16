@@ -20,6 +20,22 @@ export function JobSummary({ items }) {
   )
 }
 
+// An order's total; linked models aren't in it until the shop quotes them.
+function Total({ order }) {
+  const linked = order.items.filter((item) => item.link).length
+  if (!linked) return money(order.total)
+  if (linked === order.items.length) return <span className="muted">To quote</span>
+  return (
+    <>
+      {money(order.total)}
+      <small className="muted" title="Plus linked models to quote">
+        {' '}
+        + quote
+      </small>
+    </>
+  )
+}
+
 // Sortable header: a link that flips direction; aria-sort tells assistive tech.
 function SortHeader({ label, field, sort, href, className, firstDirection = '-' }) {
   if (!href) return <th className={className}>{label}</th>
@@ -81,7 +97,9 @@ export default function OrdersTable({ rows, now = Date.now(), sort, href, captio
                   {ago(o.createdAt, now)}
                 </time>
               </td>
-              <td className="num">{money(o.total)}</td>
+              <td className="num">
+                <Total order={o} />
+              </td>
             </tr>
           ))}
         </tbody>

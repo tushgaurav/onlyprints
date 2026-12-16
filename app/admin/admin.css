@@ -737,6 +737,29 @@
   font-size: 13px;
   color: var(--graphite);
 }
+/* A linked model: no file to show yet, so a disc in the ordered color. */
+.admin .model-linked {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+}
+.admin .model-linked-disc {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #ffffff30, transparent 45%, #0002), var(--paint);
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.admin .model-linked figcaption {
+  font-size: 13px;
+  color: var(--graphite);
+}
+.admin .job-link {
+  overflow-wrap: anywhere;
+}
 .admin .model-reset {
   position: absolute;
   right: 8px;

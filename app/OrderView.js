@@ -3,6 +3,7 @@
 import { money } from '@/lib/pricing'
 import { statusDescriptions, statusLabels } from '@/lib/status'
 import { formatPhone } from '@/lib/validate'
+import { siteName } from '@/lib/model-links'
 
 const dateFormat = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium',
@@ -53,6 +54,8 @@ export function Timeline({ events, showActors = false }) {
   )
 }
 
+// A linked model (sourceUrl) hasn't been downloaded or measured: the shop
+// prices it on its call, so it has no weight, size or line total yet.
 export function Items({ items, fileLink }) {
   return (
     <ul className="order-items">
@@ -65,22 +68,56 @@ export function Items({ items, fileLink }) {
               {item.materialName} · {item.colorName} · {item.qualityName} (
               {item.layerHeight.toFixed(2)} mm) · {item.infill}% infill
             </p>
-            <p>
-              {item.quantity} × ~{item.grams} g · {money(item.ratePerGram)}/g
-              {item.priceMultiplier !== 1 && ` × ${item.priceMultiplier}`} ·{' '}
-              {[item.sizeX, item.sizeY, item.sizeZ].map((n) => Number(n.toFixed(1))).join(' × ')}{' '}
-              mm
-            </p>
+            {item.sourceUrl ? (
+              <p>
+                {item.quantity} {item.quantity === 1 ? 'print' : 'prints'} · Linked from{' '}
+                <a
+                  className="item-link"
+                  href={item.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {siteName(item.sourceUrl)}
+                </a>
+              </p>
+            ) : (
+              <p>
+                {item.quantity} × ~{item.grams} g · {money(item.ratePerGram)}/g
+                {item.priceMultiplier !== 1 && ` × ${item.priceMultiplier}`} ·{' '}
+                {[item.sizeX, item.sizeY, item.sizeZ].map((n) => Number(n.toFixed(1))).join(' × ')}{' '}
+                mm
+              </p>
+            )}
             {fileLink && item.fileId && fileLink(item)}
           </div>
-          <b>{money(item.lineTotal)}</b>
+          {item.lineTotal == null ? (
+            <span className="on-call">On call</span>
+          ) : (
+            <b>{money(item.lineTotal)}</b>
+          )}
         </li>
       ))}
     </ul>
   )
 }
 
+// Linked models the shop still has to price, and whether any model has a price.
+export function linkedCount(items = []) {
+  const linked = items.filter((item) => item.lineTotal == null).length
+  return { linked, priced: items.length - linked }
+}
+
 export function Totals({ order, tentative = false }) {
+  const { linked, priced } = linkedCount(order.items)
+  if (!priced && linked)
+    return (
+      <dl className="totals">
+        <div className="grand">
+          <dt>Total</dt>
+          <dd>Priced on our call</dd>
+        </div>
+      </dl>
+    )
   return (
     <dl className="totals">
       <div>
@@ -97,6 +134,12 @@ export function Totals({ order, tentative = false }) {
         <dt>Shipping</dt>
         <dd>{order.shipping ? money(order.shipping) : 'Free'}</dd>
       </div>
+      {linked > 0 && (
+        <div>
+          <dt>Linked {linked === 1 ? 'model' : 'models'}</dt>
+          <dd>On call</dd>
+        </div>
+      )}
       <div className="grand">
         <dt>Total</dt>
         <dd>
@@ -131,6 +174,7 @@ export function ShippingAddress({ order }) {
 export function CustomerOrder({ order }) {
   // Until the team confirms the order on a call, the total is only an estimate.
   const tentative = order.status === 'placed'
+  const { linked } = linkedCount(order.items)
   return (
     <div className="order-detail">
       <div className="order-detail-head">
@@ -150,7 +194,8 @@ export function CustomerOrder({ order }) {
             <p className="note">
               Placed {formatDate(order.createdAt)}. No payment has been taken yet.
               <br />* Prices are tentative. Our team will call you soon to go over shipping charges
-              and confirm the final price before printing.
+              {linked > 0 && ', price your linked models'} and confirm the final price before
+              printing.
             </p>
           ) : (
             <p className="note">
