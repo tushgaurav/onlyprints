@@ -21,6 +21,10 @@ checkout and an admin dashboard. Next.js 16
    - `BETTER_AUTH_SECRET` (generate with `openssl rand -base64 32`) and
      `BETTER_AUTH_URL` (`http://localhost:3000` locally).
    - `ADMIN_EMAIL`, `ADMIN_PASSWORD`: the admin account the seed creates.
+   - `S3_BUCKET`, `S3_REGION` and an access key (`S3_ACCESS_KEY_ID`,
+     `S3_SECRET_ACCESS_KEY`) for a private S3 bucket. Uploaded STLs are stored
+     there. The key needs `s3:PutObject`, `s3:GetObject` and `s3:DeleteObject`
+     on the bucket. Set `S3_ENDPOINT` to use R2 or MinIO instead of AWS.
    - Optional `DEMO_CUSTOMER_PASSWORD` for the seeded demo customers.
 3. Create the tables: `npm run db:migrate`
 4. Seed the catalog, admin and demo data: `npm run db:seed` (safe to re-run; it
@@ -38,6 +42,7 @@ checkout and an admin dashboard. Next.js 16
 | `npm run db:seed`     | Seed catalog, settings, admin, demo customers and orders  |
 | `npm run db:seed -- --reset-catalog` | Put the catalog and pricing back to the seeded values |
 | `npm run db:studio`   | Browse the database with Drizzle Studio                   |
+| `npm run files:to-s3` | Move STLs stored in Turso by older versions to S3 (run once after deploying) |
 
 ## Accounts
 
@@ -99,7 +104,8 @@ directly and can't reach a running app's cache: save anything in
 - `db/schema.js`: Drizzle schema. Better Auth tables (`user`, `session`,
   `account`, `verification`), catalog (`materials`, `colors`, `material_colors`,
   `qualities`, single-row `settings`), `orders`, `order_items`, `order_events`,
-  `addresses`, and `files` + `file_chunks` for STL uploads. `db/index.js` is the
+  `addresses`, and `files` for STL uploads (`file_chunks` holds the bytes of
+  files from before the move to S3). `db/index.js` is the
   server-only client; `db/client.js` is shared with scripts.
 - `lib/catalog.js`: `getCatalog()` (cached, tag `catalog`) and `loadCatalog()`
   (uncached, used at checkout) return a plain object of active materials, colors,
@@ -121,8 +127,10 @@ directly and can't reach a running app's cache: save anything in
   first status event in one transaction. If anything fails, the stored files
   are deleted again. Linked items keep their link in `order_items.source_url`
   and leave grams, price and measurements null.
-- `lib/storage.js`: `saveFile` / `readFile` keep STL bytes in Turso as 512 KB
-  chunks. Swap it for S3/R2 without touching callers.
+- `lib/storage.js`: `saveFile` / `openFile` / `deleteFile` keep STL bytes in S3
+  at `models/<file id>` and the name, size and SHA-256 in `files`. The bucket
+  stays private: `/api/admin/files/[id]` streams files to admins. `lib/s3.js`
+  is the S3 client, shared with the seed and `files:to-s3` scripts.
 - `lib/session.js`: `getSession`, `requireUser`, `requireAdmin` (pages) and
   `assertAdmin` (server actions). Admin route handlers check the role
   themselves (`/api/admin/files/[id]` downloads STLs).
