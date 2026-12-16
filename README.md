@@ -8,7 +8,8 @@
 # OnlyPrints
 
 A 3D-printing shop: an interactive three.js studio, an STL order flow with instant
-estimates, customer accounts, guest checkout and an admin dashboard. Next.js 16
+estimates (several files per order, each with its own print settings), customer
+accounts, guest checkout and an admin dashboard. Next.js 16
 (App Router, plain JavaScript), Turso (libSQL) with Drizzle ORM, and Better Auth.
 
 ## Setup
@@ -69,6 +70,11 @@ Everything a customer chooses from on `/order` is edited at `/admin/catalog`:
   pieces of order-page text: a notice banner (holidays, delays) and the note
   under the checkout button.
 
+An order can carry up to `MAX_FILES` STLs (10, set in `lib/pricing.js`). Each
+file has its own material, color, layer height, infill and quantity; the upload
+size limit and the setup fee apply per file, and shipping is worked out once on
+the combined subtotal.
+
 Rules the server enforces: prices are positive, names are unique, an offered
 material needs at least one offered color, and anything used by an order can't
 be deleted, only hidden. Orders store their own price snapshot, so edits only
@@ -99,9 +105,11 @@ directly and can't reach a running app's cache: save anything in
   server. `lib/stl.js`: pure STL parser (binary and ASCII) used by both, so the
   server re-measures every upload.
 - `POST /api/orders` (`app/api/orders/route.js` → `lib/orders.js`): multipart
-  upload of the STL plus order JSON. The server validates everything, re-parses
-  the file, recomputes the price from the catalog, stores the file and writes
-  the order, item and first status event.
+  upload of one `file` field per STL plus order JSON whose `items[i]` holds the
+  print settings for the i-th file. The server validates everything, re-parses
+  every file, recomputes each price from the catalog, stores the files and
+  writes the order, one item per file and the first status event in one
+  transaction. If anything fails, the stored files are deleted again.
 - `lib/storage.js`: `saveFile` / `readFile` keep STL bytes in Turso as 512 KB
   chunks. Swap it for S3/R2 without touching callers.
 - `lib/session.js`: `getSession`, `requireUser`, `requireAdmin` (pages) and

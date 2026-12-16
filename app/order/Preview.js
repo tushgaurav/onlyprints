@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 
-export default function Preview({ model, color, transparent, sample }) {
+// label: what's on show, e.g. 'Sample Model' or 'Model 2 of 3'.
+export default function Preview({ model, color, transparent, label }) {
   const canvas = useRef(null),
     viewer = useRef(null)
   const [wire, setWire] = useState(false),
@@ -113,7 +114,7 @@ export default function Preview({ model, color, transparent, sample }) {
   return (
     <div className="preview">
       <canvas ref={canvas} aria-label="3D model. Drag to rotate and scroll to zoom." />
-      <span className="preview-label">{sample ? 'Sample Model' : 'Your Model'}</span>
+      <span className="preview-label">{label}</span>
       {unavailable ? (
         <p className="no-preview">3D preview unavailable on this device.</p>
       ) : (

@@ -7,7 +7,15 @@ import { Arrow } from '../Interior'
 import { Tentative } from '../OrderView'
 import { readModel } from './mesh'
 import Preview from './Preview'
-import { defaultInfill, defaultQuality, estimate, infillOptions, money } from '@/lib/pricing'
+import {
+  MAX_FILES,
+  defaultInfill,
+  defaultQuality,
+  infillOptions,
+  money,
+  priceLine,
+  totals,
+} from '@/lib/pricing'
 import { inkOn } from '@/lib/swatch'
 import {
   PIN_PATTERN,
@@ -33,6 +41,40 @@ function Check() {
       strokeLinejoin="round"
     >
       <path d="m3 9 4 4 8-8" />
+    </svg>
+  )
+}
+
+function Plus() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="16"
+      height="16"
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    >
+      <path d="M9 3.5v11M3.5 9h11" />
+    </svg>
+  )
+}
+
+function Cross() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    >
+      <path d="m4.5 4.5 9 9m0-9-9 9" />
     </svg>
   )
 }
@@ -99,21 +141,23 @@ function Progress({ stage, jump }) {
   )
 }
 
-function Upload({ load, busy, sample, error, model, maxMb }) {
+// A button that opens a multi-file STL picker and also takes dropped files.
+// The FileList is copied before the input is cleared, so the same file can be
+// picked again.
+function FileDrop({ onFiles, disabled, className, label, children }) {
   const input = useRef(null)
   const [dragging, setDragging] = useState(false)
   function take(files) {
-    if (!busy && files.length) load(files[0], files.length)
+    if (!disabled && files.length) onFiles([...files])
   }
   return (
     <>
-      <h2>Upload Your STL</h2>
-      <p>Start with a 3D model to get a print estimate.</p>
       <input
         ref={input}
         type="file"
-        aria-label="Upload STL File"
+        aria-label={label}
         hidden
+        multiple
         accept=".stl"
         onChange={(e) => {
           take(e.target.files)
@@ -121,8 +165,9 @@ function Upload({ load, busy, sample, error, model, maxMb }) {
         }}
       />
       <button
-        className={'dropzone' + (dragging ? ' over' : '')}
-        disabled={busy}
+        type="button"
+        className={className + (dragging ? ' over' : '')}
+        disabled={disabled}
         onClick={() => input.current.click()}
         onDragOver={(e) => {
           e.preventDefault()
@@ -135,6 +180,18 @@ function Upload({ load, busy, sample, error, model, maxMb }) {
           take(e.dataTransfer.files)
         }}
       >
+        {children}
+      </button>
+    </>
+  )
+}
+
+function Upload({ add, addSample, next, busy, sample, error, count, maxMb }) {
+  return (
+    <>
+      <h2>Upload Your STLs</h2>
+      <p>Start with one or more 3D models to get a print estimate.</p>
+      <FileDrop className="dropzone" label="Upload STL Files" onFiles={add} disabled={busy}>
         <svg
           width="40"
           height="40"
@@ -147,22 +204,24 @@ function Upload({ load, busy, sample, error, model, maxMb }) {
         >
           <path d="M20 26V5m-8 8 8-8 8 8M5 23v7q0 5 5 5h20q5 0 5-5v-7" />
         </svg>
-        <strong>{busy ? 'Reading Model…' : 'Drop an STL File Here'}</strong>
-        <span>One file up to {maxMb} MB · Units in mm</span>
-        <span className="choose">Choose File</span>
-      </button>
+        <strong>{busy ? 'Reading Models…' : 'Drop STL Files Here'}</strong>
+        <span>
+          Up to {MAX_FILES} files, {maxMb} MB each · Units in mm
+        </span>
+        <span className="choose">Choose Files</span>
+      </FileDrop>
       {error && (
         <p className="failure" role="alert">
           {error}
         </p>
       )}
-      {model ? (
-        <button className="primary full" disabled={busy} onClick={() => load(model)}>
-          Continue with This Model <Arrow />
+      {count > 0 ? (
+        <button className="primary full" disabled={busy} onClick={next}>
+          Continue with {count} {count === 1 ? 'Model' : 'Models'} <Arrow />
         </button>
       ) : (
         sample !== false && (
-          <button className="sample-link" disabled={busy || !sample} onClick={() => load(sample)}>
+          <button className="sample-link" disabled={busy || !sample} onClick={addSample}>
             Try the Sample Vase <Arrow />
           </button>
         )
@@ -179,40 +238,97 @@ function Upload({ load, busy, sample, error, model, maxMb }) {
           <rect x="4" y="8" width="12" height="10" rx="2" />
           <path d="M6 8V6a4 4 0 1 1 8 0v2" />
         </svg>
-        Your file is only uploaded when you place an order.
+        Your files are only uploaded when you place an order.
       </p>
     </>
   )
 }
 
-function PriceBreakdown({ line, price, label = 'Estimated Total', freeFrom }) {
+// The files in the order. Picking one shows its settings and its preview.
+function Parts({ parts, active, select, remove, add, busy }) {
+  return (
+    <div className="parts">
+      <ul aria-label="Files in This Order">
+        {parts.map((part) => (
+          <li key={part.id}>
+            <button
+              className="part"
+              data-part={part.id}
+              aria-current={part === active ? 'true' : undefined}
+              onClick={() => select(part.id)}
+            >
+              <span
+                className={'dot' + (part.color.translucent ? ' translucent' : '')}
+                style={{ '--paint': part.color.hex }}
+                aria-hidden="true"
+              />
+              <span className="part-text">
+                <strong>{part.model.name}</strong>
+                <small>
+                  {part.material.name} · {part.color.name} · {part.quantity}{' '}
+                  {part.quantity === 1 ? 'print' : 'prints'}
+                </small>
+              </span>
+              <span className="part-price">{money(part.price.lineTotal)}</span>
+            </button>
+            <button
+              className="part-remove"
+              aria-label={`Remove ${part.model.name}`}
+              title="Remove"
+              disabled={busy}
+              onClick={() => remove(part.id)}
+            >
+              <Cross />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {parts.length < MAX_FILES && (
+        <FileDrop className="add-files" label="Add STL Files" onFiles={add} disabled={busy}>
+          <Plus />
+          {busy ? 'Reading Models…' : 'Add More Files'}
+          <small>or drop them here</small>
+        </FileDrop>
+      )}
+    </div>
+  )
+}
+
+// How one file's price is worked out, e.g. "~42 g × ₹6/g × 2 prints".
+function Formula({ line }) {
   return (
     <>
-      <p className="row">
-        <span>
-          ~{price.grams} g × {money(line.rate)}/g
-          {price.multiplier !== 1 && <> × {price.multiplier}</>} × {line.quantity}{' '}
-          {line.quantity === 1 ? 'print' : 'prints'}
-        </span>
-        <span>{money(price.lineTotal)}</span>
-      </p>
-      {price.setupFee > 0 && (
+      ~{line.grams} g × {money(line.rate)}/g
+      {line.multiplier !== 1 && <> × {line.multiplier}</>} × {line.quantity}{' '}
+      {line.quantity === 1 ? 'print' : 'prints'}
+    </>
+  )
+}
+
+// Order-wide charges and the combined total. sums: totals() from lib/pricing.
+function Charges({ sums, count, label = 'Estimated Total', freeFrom }) {
+  return (
+    <>
+      {sums.setupFee > 0 && (
         <p className="row">
-          <span>Setup &amp; Printer Time</span>
-          <span>{money(price.setupFee)}</span>
+          <span>
+            Setup &amp; Printer Time
+            {count > 1 && <small> · {count} models</small>}
+          </span>
+          <span>{money(sums.setupFee)}</span>
         </p>
       )}
       <p className="row">
         <span>
           Shipping
-          {price.shipping > 0 && freeFrom != null && <small> · Free over {money(freeFrom)}</small>}
+          {sums.shipping > 0 && freeFrom != null && <small> · Free over {money(freeFrom)}</small>}
         </span>
-        <span>{price.shipping ? money(price.shipping) : 'Free'}</span>
+        <span>{sums.shipping ? money(sums.shipping) : 'Free'}</span>
       </p>
       <div className="row">
         <strong>{label}</strong>
         <b>
-          {money(price.total)}
+          {money(sums.total)}
           <Tentative />
         </b>
       </div>
@@ -220,22 +336,28 @@ function PriceBreakdown({ line, price, label = 'Estimated Total', freeFrom }) {
   )
 }
 
-function Summary({ line, price, label, freeFrom }) {
+// Every file with its settings and price, then the order's charges and total.
+function Summary({ lines, sums, label, freeFrom }) {
   return (
     <div className="summary">
-      <div className="row">
-        <strong>
-          {line.material} · {line.color}
-        </strong>
-        <span>{line.infill}% Infill</span>
-      </div>
-      <div className="row">
-        <span>Layer Height</span>
-        <span>
-          {line.quality} · {line.layerHeight.toFixed(2)} mm
-        </span>
-      </div>
-      <PriceBreakdown line={line} price={price} label={label} freeFrom={freeFrom} />
+      <ul className="summary-lines">
+        {lines.map((line) => (
+          <li key={line.key}>
+            <div className="row">
+              <strong className="line-name">{line.name}</strong>
+              <span className="line-price">{money(line.lineTotal)}</span>
+            </div>
+            <p>
+              {line.material} · {line.color} · {line.quality} {line.layerHeight.toFixed(2)} mm ·{' '}
+              {line.infill}% infill
+            </p>
+            <p>
+              <Formula line={line} />
+            </p>
+          </li>
+        ))}
+      </ul>
+      <Charges sums={sums} count={lines.length} label={label} freeFrom={freeFrom} />
     </div>
   )
 }
@@ -365,16 +487,37 @@ function resolve(catalog, settings, initial) {
   return { material, colorId, quality, infill, quantity }
 }
 
+// A file's price line in the shape Summary shows, for the live estimate and the receipt alike.
+const lineOf = (part) => ({
+  key: part.id,
+  name: part.model.name,
+  material: part.material.name,
+  color: part.color.name,
+  quality: part.quality.name,
+  layerHeight: part.quality.layerHeight,
+  infill: part.infill,
+  quantity: part.quantity,
+  rate: part.material.rate,
+  ...part.price, // grams, multiplier, lineTotal
+})
+
+const readError = (err) =>
+  err instanceof RangeError
+    ? 'This STL file appears to be damaged.'
+    : err.message || 'Unable to open this STL.'
+
 export default function Order({ catalog, viewer, savedAddresses = [] }) {
   const router = useRouter()
   const { settings: shop } = catalog
   const initial = useMemo(() => initialSettings(catalog), [catalog])
   const [stage, setStage] = useState(0),
-    [sample, setSample] = useState(null),
-    [model, setModel] = useState(null)
+    [sample, setSample] = useState(null)
+  // The files in this order, each with its own print settings: [{ id, model, settings }].
+  const [items, setItems] = useState([]),
+    [activeId, setActiveId] = useState(null)
+  const nextId = useRef(0)
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState(''),
-    [settings, setSettings] = useState(initial)
+    [error, setError] = useState('')
   const [contact, setContact] = useState({ name: viewer?.name || '', email: '', phone: '' })
   const [address, setAddress] = useState({})
   const [addressId, setAddressId] = useState(null)
@@ -388,19 +531,31 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     () => Object.fromEntries(catalog.colors.map((c) => [c.id, c])),
     [catalog.colors],
   )
-  const { material, quality, colorId, quantity, infill } = resolve(catalog, settings, initial)
-  const color = colorsById[colorId]
-  const selection = material && quality && { material, quality, quantity, infill }
-  const price = model && selection && estimate(model, selection, shop)
-  const line = selection && {
-    material: material.name,
-    color: color?.name,
-    quality: quality.name,
-    layerHeight: quality.layerHeight,
-    infill,
-    quantity,
-    rate: material.rate,
-  }
+  const ordering = catalog.materials.length > 0 && catalog.qualities.length > 0
+  // Each file's choices, kept valid against the current catalog, and its price.
+  const parts = ordering
+    ? items.map((item) => {
+        const choice = resolve(catalog, item.settings, initial)
+        return {
+          ...item,
+          ...choice,
+          color: colorsById[choice.colorId],
+          price: priceLine(item.model, choice),
+        }
+      })
+    : []
+  // The file being edited and previewed.
+  const active = parts.find((part) => part.id === activeId) || parts[0] || null
+  const { material, quality, colorId, color, quantity, infill } = active || {}
+  const lines = parts.map(lineOf)
+  const sums = totals(lines, shop)
+  const allMatch = parts.every(
+    (part) =>
+      part.material === material &&
+      part.colorId === colorId &&
+      part.quality === quality &&
+      part.infill === infill,
+  )
 
   // Default to the saved default address once the account loads.
   const defaultAddressId = savedAddresses.find((a) => a.isDefault)?.id ?? savedAddresses[0]?.id
@@ -434,9 +589,6 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     return () => abort.abort()
   }, [shop.maxUploadMb])
 
-  function change(patch) {
-    setSettings((s) => ({ ...s, ...patch }))
-  }
   function jump(i) {
     setStage(i)
     setError('')
@@ -445,28 +597,92 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       window.scrollTo(0, 0)
     })
   }
-  async function load(file, count) {
-    setError('')
-    if (count > 1) {
-      setError('Please choose just one STL file.')
-      return
+
+  // Adds models to the order and selects the first new one. Files added to an
+  // order start from the selected file's settings (quantity 1), so a batch in
+  // one material and color only needs choosing once.
+  function append(models, problems = []) {
+    const base = active
+      ? {
+          materialId: material.id,
+          colorId,
+          qualityId: quality.id,
+          infill,
+          quantity: 1,
+        }
+      : initial
+    const added = models.map((model) => ({ id: ++nextId.current, model, settings: base }))
+    if (added.length) {
+      setItems((list) => [...list, ...added])
+      setActiveId(added[0].id)
+      if (stage === 0) jump(1)
     }
+    setError(problems.join('\n'))
+  }
+  async function addFiles(files) {
+    const room = Math.max(0, MAX_FILES - items.length)
+    const models = [],
+      problems = []
+    setError('')
     setBusy(true)
     try {
-      const next =
-        file === sample || file === model ? file : await readModel(file, shop.maxUploadMb)
-      if (next !== model) setSettings(initial)
-      setModel(next)
-      jump(1)
-    } catch (err) {
-      setError(
-        err instanceof RangeError
-          ? 'This STL file appears to be damaged.'
-          : err.message || 'Unable to open this STL.',
-      )
+      for (const file of files.slice(0, room)) {
+        try {
+          models.push(await readModel(file, shop.maxUploadMb))
+        } catch (err) {
+          problems.push(`${file.name}: ${readError(err)}`)
+        }
+      }
     } finally {
       setBusy(false)
     }
+    const skipped = files.length - room
+    if (skipped > 0)
+      problems.push(
+        `An order can include up to ${MAX_FILES} files, so ${skipped} ${skipped === 1 ? 'file wasn’t' : 'files weren’t'} added.`,
+      )
+    append(models, problems)
+  }
+  function remove(id) {
+    const index = items.findIndex((item) => item.id === id)
+    const rest = items.filter((item) => item.id !== id)
+    setItems(rest)
+    setError('')
+    if (!rest.length) {
+      setActiveId(null)
+      jump(0)
+      return
+    }
+    const next = id === active.id ? rest[Math.min(index, rest.length - 1)] : active
+    setActiveId(next.id)
+    // The removed row is gone, so keep keyboard focus in the list.
+    requestAnimationFrame(() => document.querySelector(`[data-part="${next.id}"]`)?.focus())
+  }
+  // Changes the selected file's settings.
+  function change(patch) {
+    setItems((list) =>
+      list.map((item) =>
+        item.id === active.id ? { ...item, settings: { ...item.settings, ...patch } } : item,
+      ),
+    )
+  }
+  // Gives every file the selected file's material, color, layer height and
+  // infill. Quantities stay as they are.
+  function applyToAll() {
+    if (allMatch) return
+    setItems((list) =>
+      list.map((item) => ({
+        ...item,
+        settings: { ...item.settings, materialId: material.id, colorId, qualityId: quality.id, infill },
+      })),
+    )
+  }
+  function startOver() {
+    setItems([])
+    setActiveId(null)
+    setReceipt(null)
+    setNotes('')
+    jump(0)
   }
 
   const usingSaved = Boolean(viewer && addressId)
@@ -486,16 +702,19 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     }
     setBusy(true)
     try {
+      // One `file` field per model; items[i] holds the settings for the i-th file.
       const body = new FormData()
-      body.append('file', model.file, model.name)
+      for (const part of parts) body.append('file', part.model.file, part.model.name)
       body.append(
         'order',
         JSON.stringify({
-          materialId: material.id,
-          colorId: color.id,
-          qualityId: quality.id,
-          infill,
-          quantity,
+          items: parts.map((part) => ({
+            materialId: part.material.id,
+            colorId: part.colorId,
+            qualityId: part.quality.id,
+            infill: part.infill,
+            quantity: part.quantity,
+          })),
           contact,
           address: usingSaved ? undefined : newAddress,
           addressId: usingSaved ? addressId : undefined,
@@ -512,19 +731,10 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
         setError(data.error || 'We couldn’t place your order. Please try again.')
         return
       }
-      const { item } = data.order
       setReceipt({
         ...data.order,
         phone: contact.phone.trim(),
-        line: {
-          material: item.material,
-          color: item.color,
-          quality: item.quality,
-          layerHeight: item.layerHeight,
-          infill: item.infill,
-          quantity: item.quantity,
-          rate: item.rate,
-        },
+        lines: data.order.items.map((item, i) => ({ ...item, key: i, name: item.fileName })),
       })
       if (viewer) router.refresh()
       jump(3)
@@ -557,7 +767,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     />
   )
 
-  if (!catalog.materials.length || !catalog.qualities.length)
+  if (!ordering)
     return (
       <div className="order-page">
         <div className="order-heading">
@@ -567,6 +777,15 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
         <p>Ordering is paused while we update our materials. Please check back soon.</p>
       </div>
     )
+
+  // Before any file is added, the preview shows the sample in the default color.
+  const shown = active || { model: sample || null, color: colorsById[initial.colorId] }
+  const previewLabel =
+    parts.length > 1
+      ? `Model ${parts.indexOf(active) + 1} of ${parts.length}`
+      : active && active.model !== sample
+        ? 'Your Model'
+        : 'Sample Model'
 
   return (
     <div className="order-page">
@@ -579,37 +798,55 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       {shop.orderNotice && stage < 3 && <p className="order-notice">{shop.orderNotice}</p>}
       <div className="workbench">
         <Preview
-          model={model || sample || null}
-          color={color?.hex}
-          transparent={Boolean(color?.translucent)}
-          sample={!model || model === sample}
+          model={shown.model}
+          color={shown.color?.hex}
+          transparent={Boolean(shown.color?.translucent)}
+          label={previewLabel}
         />
         <section className="options" aria-label="Print Order">
           {stage === 0 && (
             <Upload
               sample={sample}
-              load={load}
+              add={addFiles}
+              addSample={() => append([sample])}
+              next={() => jump(1)}
               busy={busy}
               error={error}
-              model={model}
+              count={parts.length}
               maxMb={shop.maxUploadMb}
             />
           )}
-          {stage === 1 && (
+          {stage === 1 && active && (
             <>
-              <div className="row">
-                <h2>Print Settings</h2>
-                <button
-                  className="minor"
-                  onClick={() => {
-                    setModel(null)
-                    setSettings(initial)
-                    jump(0)
-                  }}
-                >
-                  Change File
-                </button>
-              </div>
+              <h2>Print Settings</h2>
+              <Parts
+                parts={parts}
+                active={active}
+                select={setActiveId}
+                remove={remove}
+                add={addFiles}
+                busy={busy}
+              />
+              {error && (
+                <p className="failure" role="alert">
+                  {error}
+                </p>
+              )}
+              {parts.length > 1 && (
+                <div className="row part-heading">
+                  <p>
+                    Settings for <strong>{active.model.name}</strong>
+                  </p>
+                  <button
+                    className="minor"
+                    aria-disabled={allMatch || undefined}
+                    title="Use this material, color, layer height and infill for every file"
+                    onClick={applyToAll}
+                  >
+                    {allMatch ? 'All Files Match' : 'Apply to All Files'}
+                  </button>
+                </div>
+              )}
               <fieldset>
                 <legend>Material</legend>
                 <div
@@ -711,18 +948,36 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                 </div>
               </div>
               <div className="estimate" aria-live="polite">
-                <PriceBreakdown line={line} price={price} freeFrom={shop.freeShippingThreshold} />
+                {lines.length === 1 ? (
+                  <p className="row">
+                    <span>
+                      <Formula line={lines[0]} />
+                    </span>
+                    <span>{money(lines[0].lineTotal)}</span>
+                  </p>
+                ) : (
+                  <p className="row">
+                    <span>
+                      Prints<small> · {lines.length} files</small>
+                    </span>
+                    <span>{money(sums.subtotal)}</span>
+                  </p>
+                )}
+                <Charges sums={sums} count={lines.length} freeFrom={shop.freeShippingThreshold} />
               </div>
-              <button className="primary full" onClick={() => jump(2)}>
+              <button className="primary full" disabled={busy} onClick={() => jump(2)}>
                 Review Order <Arrow />
               </button>
               <p className="note">
-                * Tentative, estimated at {infill}% infill. Our team will call you to confirm
-                shipping and the final price.
+                * Tentative,{' '}
+                {lines.length === 1
+                  ? `estimated at ${infill}% infill`
+                  : 'estimated from each file’s settings'}
+                . Our team will call you to confirm shipping and the final price.
               </p>
             </>
           )}
-          {stage === 2 && (
+          {stage === 2 && active && (
             <>
               <div className="row">
                 <h2>Review Your Order</h2>
@@ -730,7 +985,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                   Edit Settings
                 </button>
               </div>
-              <Summary line={line} price={price} freeFrom={shop.freeShippingThreshold} />
+              <Summary lines={lines} sums={sums} freeFrom={shop.freeShippingThreshold} />
               {viewer ? (
                 <p className="checkout-account">
                   Signed in as <strong>{viewer.email}</strong>. This order will appear in{' '}
@@ -868,7 +1123,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                     'Placing Order…'
                   ) : (
                     <span>
-                      Place Order · {money(price.total)}
+                      Place Order · {money(sums.total)}
                       <Tentative />
                     </span>
                   )}{' '}
@@ -886,13 +1141,10 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
               <p>
                 Reference <strong className="reference">{receipt.reference}</strong>
               </p>
-              <Summary
-                line={receipt.line}
-                price={{ ...receipt.item, ...receipt }}
-                label="Order Total"
-              />
+              <Summary lines={receipt.lines} sums={receipt} label="Order Total" />
               <p>
-                We’ve saved your order and file. Our team will call you
+                We’ve saved your order and {receipt.lines.length === 1 ? 'file' : 'files'}. Our
+                team will call you
                 {receipt.phone ? (
                   <>
                     {' '}
@@ -913,16 +1165,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
               >
                 {viewer ? 'View Your Order' : 'Track This Order'} <Arrow />
               </Link>
-              <button
-                className="text-link"
-                onClick={() => {
-                  setModel(null)
-                  setSettings(initial)
-                  setReceipt(null)
-                  setNotes('')
-                  jump(0)
-                }}
-              >
+              <button className="text-link" onClick={startOver}>
                 Start Another Print
               </button>
             </div>
