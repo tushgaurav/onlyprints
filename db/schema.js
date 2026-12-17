@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm'
+import { relations, sql } from 'drizzle-orm'
 import {
   blob,
   index,
@@ -94,6 +94,18 @@ export const verification = sqliteTable(
   },
   (t) => [index('verification_identifier_idx').on(t.identifier)],
 )
+
+// Better Auth can resolve the user and session (or sign-in account) together.
+export const userRelations = relations(user, ({ many }) => ({
+  sessions: many(session),
+  accounts: many(account),
+}))
+export const sessionRelations = relations(session, ({ one }) => ({
+  user: one(user, { fields: [session.userId], references: [user.id] }),
+}))
+export const accountRelations = relations(account, ({ one }) => ({
+  user: one(user, { fields: [account.userId], references: [user.id] }),
+}))
 
 // ── Catalog ─────────────────────────────────────────────────────────────────
 // Prices are INR. Rates may be fractional; order totals are whole rupees.
@@ -318,3 +330,15 @@ export const orderEvents = sqliteTable(
   },
   (t) => [index('order_events_order_idx').on(t.orderId)],
 )
+
+export const orderRelations = relations(orders, ({ one, many }) => ({
+  customer: one(user, { fields: [orders.userId], references: [user.id] }),
+  items: many(orderItems),
+  events: many(orderEvents),
+}))
+export const itemRelations = relations(orderItems, ({ one }) => ({
+  order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
+}))
+export const eventRelations = relations(orderEvents, ({ one }) => ({
+  order: one(orders, { fields: [orderEvents.orderId], references: [orders.id] }),
+}))

@@ -1,4 +1,5 @@
-import { loadCatalog } from '@/lib/catalog'
+import { db, settings } from '@/db'
+import { defaultSettings } from '@/lib/catalog'
 import { MAX_MODELS } from '@/lib/pricing'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
 import { createUpload } from '@/lib/storage'
@@ -29,15 +30,18 @@ export async function POST(request) {
   }
   if (list.length > MAX_MODELS) return fail(`An order can include up to ${MAX_MODELS} models.`, 422)
 
-  const { settings } = await loadCatalog()
-  const maxBytes = settings.maxUploadMb * 1024 * 1024
+  const [limits = defaultSettings] = await db
+    .select({ maxUploadMb: settings.maxUploadMb })
+    .from(settings)
+    .limit(1)
+  const maxBytes = limits.maxUploadMb * 1024 * 1024
   for (const file of list) {
     const name = typeof file?.name === 'string' ? file.name : ''
     const size = file?.size
     const label = list.length > 1 && name ? `${name}: ` : ''
     if (!/\.stl$/i.test(name)) return fail(label + 'Choose a file ending in .stl.', 422)
     if (!Number.isSafeInteger(size) || size < 1) return fail(label + 'This file is empty.', 422)
-    if (size > maxBytes) return fail(label + `This file exceeds ${settings.maxUploadMb} MB.`, 413)
+    if (size > maxBytes) return fail(label + `This file exceeds ${limits.maxUploadMb} MB.`, 413)
   }
 
   try {

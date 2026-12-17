@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from '../../ui/Icon'
 
 // Small orbitable view of the customer's STL, fetched from the admin file route.
-// three.js loads only when this mounts, so the rest of the page stays light.
+// Three.js and the file load together when the preview nears the viewport.
 export default function ModelView({ fileId, color, name }) {
   const canvas = useRef(null)
   const viewer = useRef(null)
@@ -11,19 +11,21 @@ export default function ModelView({ fileId, color, name }) {
 
   useEffect(() => {
     if (!fileId) return
-    let cancelled = false
+    const controller = new AbortController()
+    const { signal } = controller
     let cleanup = () => {}
-    ;(async () => {
+    async function load() {
       try {
         const [T, { OrbitControls }, { parseStl }, response] = await Promise.all([
           import('three'),
           import('three/addons/controls/OrbitControls.js'),
           import('@/lib/stl'),
-          fetch(`/api/admin/files/${encodeURIComponent(fileId)}`),
+          fetch(`/api/admin/files/${encodeURIComponent(fileId)}`, { signal }),
         ])
         if (!response.ok) throw new Error('missing')
-        const model = parseStl(await response.arrayBuffer())
-        if (cancelled) return
+        const bytes = await response.arrayBuffer()
+        if (signal.aborted) return
+        const model = parseStl(bytes)
         const el = canvas.current
         const context = el.getContext('webgl2', { alpha: true, antialias: true })
         if (!context) throw new Error('webgl')
@@ -75,11 +77,23 @@ export default function ModelView({ fileId, color, name }) {
           renderer.dispose()
         }
       } catch {
-        if (!cancelled) setState('missing')
+        if (!signal.aborted) setState('missing')
       }
-    })()
+    }
+    // An order can contain ten large STLs. Only start a preview when
+    // its card is near the viewport, and cancel downloads on navigation.
+    const visibility = new IntersectionObserver(
+      (entries) => {
+        if (signal.aborted || !entries.some((entry) => entry.isIntersecting)) return
+        visibility.disconnect()
+        load()
+      },
+      { rootMargin: '240px' },
+    )
+    visibility.observe(canvas.current)
     return () => {
-      cancelled = true
+      visibility.disconnect()
+      controller.abort()
       cleanup()
     }
   }, [fileId, color])

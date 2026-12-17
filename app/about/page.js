@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Interior, { Arrow } from '../Interior'
+import studio from '../studio/studio.avif'
 export const metadata = {
   title: 'About Us — OnlyPrints',
   description:
@@ -33,7 +34,7 @@ export default function About() {
         </div>
         <figure>
           <img
-            src="/studio.jpg"
+            src={studio}
             alt="The OnlyPrints virtual studio with three printers at work and a vase in the slicer."
           />
           <figcaption>

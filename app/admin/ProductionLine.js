@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import NavLink from '../NavLink'
 import { productionLine, statusLabels } from '@/lib/status'
 import { age } from './ui/format'
 
@@ -22,7 +22,7 @@ export default function ProductionLine({ byStatus, deliveredRecently, now }) {
           const oldest = !delivered && n > 0 ? byStatus[status]?.oldest : null
           return (
             <li key={status} className={`station is-${status}`} data-busy={n > 0 || undefined}>
-              <Link href={`/admin/orders?status=${status}`}>
+              <NavLink href={`/admin/orders?status=${status}`}>
                 <span className="station-name">{statusLabels[status]}</span>
                 <span className="station-count figure">{n}</span>
                 <span className="station-node" aria-hidden="true" />
@@ -35,7 +35,7 @@ export default function ProductionLine({ byStatus, deliveredRecently, now }) {
                     </>
                   )}
                 </span>
-              </Link>
+              </NavLink>
             </li>
           )
         })}

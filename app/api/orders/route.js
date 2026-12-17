@@ -1,4 +1,6 @@
-import { placeOrder, OrderError } from '@/lib/orders'
+import { loadCatalog } from '@/lib/catalog'
+import { placeOrder } from '@/lib/checkout'
+import { OrderError } from '@/lib/orders'
 import { sessionFromRequest } from '@/lib/session'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
 
@@ -8,7 +10,7 @@ const fail = (error, status = 400, extra) => Response.json({ error, ...extra }, 
 // it carries only their ids, and anything bigger than this isn't an order.
 const MAX_BODY = 64 * 1024
 
-// POST JSON: the order, see lib/orders.js placeOrder. items[i] holds the print
+// POST JSON: the order, see lib/checkout.js placeOrder. items[i] holds the print
 // settings for the i-th model plus its upload id and file name, or its link
 // when it's a link to a model page.
 export async function POST(request) {
@@ -32,8 +34,8 @@ export async function POST(request) {
   }
 
   try {
-    const session = await sessionFromRequest(request)
-    const order = await placeOrder({ input, session })
+    const [session, catalog] = await Promise.all([sessionFromRequest(request), loadCatalog()])
+    const order = await placeOrder({ input, session, catalog })
     return Response.json({ order }, { status: 201 })
   } catch (error) {
     if (error instanceof OrderError)

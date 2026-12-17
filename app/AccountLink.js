@@ -1,27 +1,36 @@
 'use client'
-import Link from 'next/link'
+import NavLink from './NavLink'
 import { useSession } from '@/lib/auth-client'
 
-// Client-side so static pages (About) stay static while the header still knows who's signed in.
-export default function AccountLink({ current, className }) {
+// Static pages look up the session in the browser. Dynamic pages already
+// checked it on the server and only need to pass the role to the header.
+export default function AccountLink({ role, ...props }) {
+  return role === undefined ? <SessionLink {...props} /> : <Links role={role} {...props} />
+}
+
+function SessionLink(props) {
   const { data, isPending } = useSession()
-  const signedIn = Boolean(data?.user)
+  return <Links role={data?.user ? data.user.role ?? 'user' : null} pending={isPending} {...props} />
+}
+
+function Links({ current, className, role, pending }) {
+  const account = role || pending
+  const target = account ? 'account' : 'signin'
   return (
     <>
-      {data?.user?.role === 'admin' && (
-        <Link className={className} href="/admin" aria-current={current === 'admin' ? 'page' : undefined}>
+      {role === 'admin' && (
+        <NavLink className={className} href="/admin" prefetch>
           Admin
-        </Link>
+        </NavLink>
       )}
-      {signedIn || isPending ? (
-        <Link className={className} href="/account" aria-current={current === 'account' ? 'page' : undefined}>
-          Account
-        </Link>
-      ) : (
-        <Link className={className} href="/signin" aria-current={current === 'signin' ? 'page' : undefined}>
-          Sign In
-        </Link>
-      )}
+      <NavLink
+        className={className}
+        href={account ? '/account' : '/signin'}
+        prefetch={!pending && current !== target}
+        aria-current={current === target ? 'page' : undefined}
+      >
+        {account ? 'Account' : 'Sign In'}
+      </NavLink>
     </>
   )
 }

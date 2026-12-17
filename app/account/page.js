@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import NavLink from '../NavLink'
 import { Arrow } from '../Interior'
 import { StatusBadge, formatDay } from '../OrderView'
 import { requireUser } from '@/lib/session'
@@ -14,15 +14,15 @@ export default async function AccountPage() {
     <section>
       <div className="section-head">
         <h1>Your Orders</h1>
-        <Link className="primary" href="/order">
+        <NavLink prefetch className="primary" href="/order">
           New Print <Arrow />
-        </Link>
+        </NavLink>
       </div>
       {orders.length ? (
         <ul className="order-list">
-          {orders.map((order) => (
+          {orders.map((order, index) => (
             <li key={order.id}>
-              <Link href={`/account/orders/${order.reference}`}>
+              <NavLink href={`/account/orders/${order.reference}`} prefetch={index === 0 ? true : 'intent'}>
                 <div>
                   <strong>{order.reference}</strong>
                   <span>Placed {formatDay(order.createdAt)}</span>
@@ -30,16 +30,16 @@ export default async function AccountPage() {
                 <StatusBadge status={order.status} />
                 {/* An order of only linked models has no price until the shop calls. */}
                 <b>{order.linked && !order.subtotal ? 'Priced on call' : money(order.total)}</b>
-              </Link>
+              </NavLink>
             </li>
           ))}
         </ul>
       ) : (
         <div className="empty">
           <p>No orders yet. Upload an STL to get an instant estimate.</p>
-          <Link className="text-link" href="/order">
+          <NavLink prefetch className="text-link" href="/order">
             Start a Print <Arrow />
-          </Link>
+          </NavLink>
         </div>
       )}
     </section>

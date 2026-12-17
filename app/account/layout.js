@@ -6,7 +6,7 @@ import { requireUser } from '@/lib/session'
 export default async function AccountLayout({ children }) {
   const session = await requireUser()
   return (
-    <Interior current="account">
+    <Interior current="account" role={session.user.role ?? 'user'}>
       <div className="page account">
         <div className="account-bar">
           <div>

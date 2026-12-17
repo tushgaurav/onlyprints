@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import NavLink from '../NavLink'
 import { requireAdmin } from '@/lib/session'
 import { listOrders, overview } from '@/lib/admin-data'
 import { nextStatus } from '@/lib/status'
@@ -59,9 +60,9 @@ export default async function AdminHome() {
               {data.queue.map((o) => (
                 <li key={o.id} className="queue-row">
                   <div className="queue-main">
-                    <Link className="row-link ref" href={`/admin/orders/${o.reference}`}>
+                    <NavLink className="row-link ref" href={`/admin/orders/${o.reference}`}>
                       {o.reference}
-                    </Link>
+                    </NavLink>
                     <span className="queue-who">{o.name}</span>
                   </div>
                   <div className="queue-job">

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import NavLink from '../../NavLink'
 import { requireAdmin } from '@/lib/session'
 import { listCustomers } from '@/lib/admin-data'
 import PageHeader from '../ui/PageHeader'
@@ -55,9 +56,9 @@ export default async function Customers({ searchParams }) {
                       </span>
                       <div>
                         <span className="person-name">
-                          <Link className="row-link" href={`/admin/customers/${c.id}`}>
+                          <NavLink className="row-link" href={`/admin/customers/${c.id}`}>
                             {c.name}
-                          </Link>
+                          </NavLink>
                           {c.role === 'admin' && <span className="tag tag-outline person-tag">Admin</span>}
                         </span>
                         <span className="cell-sub">{c.email}</span>

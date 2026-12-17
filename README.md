@@ -129,7 +129,7 @@ directly and can't reach a running app's cache: save anything in
   (`uploads/<upload id>`, valid 15 minutes, exactly the declared size, so S3
   enforces the upload limit), and `app/order/upload.js` uploads to them with
   progress. A retry after a failed order reuses the uploads.
-- `POST /api/orders` (`app/api/orders/route.js` → `lib/orders.js`): order JSON
+- `POST /api/orders` (`app/api/orders/route.js` → `lib/checkout.js`): order JSON
   whose `items[i]` holds the print settings for the i-th model and its upload
   id, or its `link` for a linked model. The server validates everything,
   re-checks every link, reads every upload back and re-parses it, recomputes
@@ -151,3 +151,20 @@ directly and can't reach a running app's cache: save anything in
 - `app/admin/`: dashboard with its own layout and `admin.css`. Customer pages
   (`/account`, `/orders/track`, `/signin`, `/signup`) use the storefront shell in
   `app/Interior.js` and `app/interior.css`.
+
+### Navigation and assets
+
+`app/NavLink.js` prefetches on hover, focus or touch. Pass `prefetch` for
+frequent destinations that should load as soon as their link is visible.
+Keep this selective on lists, since each full prefetch runs the page's data
+queries. The browser can reuse prefetched pages for 30 seconds. Checkout
+always reads current prices from the database.
+
+Next gives imported studio assets and the compressed sample versioned URLs.
+When changing the original files, update the corresponding copies too.
+
+- Encode `public/studio.jpg` and `public/portrait.jpg` as full-size AVIF
+  images in `app/studio/` (Sharp quality 48).
+- Regenerate the sample with
+  `gzip -n -9 -c public/twist-vase.stl > app/order/twist-vase.stl.gz`.
+  The original STL is the fallback for browsers without gzip decompression.

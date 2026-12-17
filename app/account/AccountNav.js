@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import NavLink from '../NavLink'
 import { usePathname } from 'next/navigation'
 
 const links = [
@@ -14,9 +14,9 @@ export default function AccountNav() {
       {links.map(({ href, label }) => {
         const active = href === '/account' ? path === href || path.startsWith('/account/orders') : path.startsWith(href)
         return (
-          <Link key={href} href={href} aria-current={active ? 'page' : undefined}>
+          <NavLink key={href} href={href} prefetch={path !== href} aria-current={active ? 'page' : undefined}>
             {label}
-          </Link>
+          </NavLink>
         )
       })}
     </nav>

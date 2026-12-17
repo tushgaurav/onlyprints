@@ -2,7 +2,11 @@
 
 import Link from 'next/link'
 import AccountLink from './AccountLink'
+import NavLink from './NavLink'
 import { useState, useRef, useEffect } from 'react'
+import { fetchPrinters } from './studio/assets'
+import landscape from './studio/studio.avif'
+import portrait from './studio/portrait.avif'
 
 const names = ['Studio View', 'Creality K1', 'Ender-5 Pro', 'Slicer', 'Bambu Lab A1']
 function Icon({ name }) {
@@ -43,14 +47,24 @@ export default function Home() {
     const controller = new AbortController()
     const { signal } = controller
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false)
+    const context = canvas.current.getContext('webgl2', {
+      antialias: false,
+      alpha: false,
+      powerPreference: 'high-performance',
+    })
+    if (!context) {
+      setStatus('fallback')
+      return
+    }
     Promise.all([
       import('./studio/scene'),
+      fetchPrinters(signal),
       fetch('/brand/onlyprints.svg', { signal }).then((r) => r.text()),
       document.fonts.load('500 16px "Inter Variable"'),
     ])
-      .then(async ([{ createStudio }, svg]) => {
+      .then(async ([{ createStudio }, printers, svg]) => {
         if (signal.aborted) return
-        const instance = await createStudio(canvas.current, setView, svg, signal)
+        const instance = await createStudio(context, setView, svg, printers, signal)
         if (signal.aborted) return instance.dispose()
         studio.current = instance
         setStatus('ready')
@@ -86,6 +100,12 @@ export default function Home() {
   return (
     <main className="studio" data-status={status}>
       <h1>OnlyPrints — 3D Printing on Demand</h1>
+      {!ready && (
+        <picture>
+          <source media="(max-aspect-ratio: 94/100)" srcSet={portrait} />
+          <img className="studio-poster" src={landscape} alt="" fetchPriority="high" />
+        </picture>
+      )}
       <canvas
         ref={canvas}
         aria-label="3D print studio with a Creality K1, Ender-5 Pro, slicer workstation and Bambu Lab A1. Use the arrow keys to explore."
@@ -99,7 +119,7 @@ export default function Home() {
             About Us
           </Link>
           <AccountLink className="about-link" />
-          <Link className="order-link" href="/order">
+          <NavLink className="order-link" href="/order" prefetch>
             Order{' '}
             <svg
               width="14"
@@ -112,7 +132,7 @@ export default function Home() {
             >
               <path d="M3 13 13 3M3 3h10v10" />
             </svg>
-          </Link>
+          </NavLink>
         </nav>
       </header>
       {ready && (

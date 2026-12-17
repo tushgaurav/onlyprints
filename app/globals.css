@@ -22,7 +22,8 @@ body {
   background: linear-gradient(#13101730, transparent 20%, transparent 78%, #100a0430);
   z-index: -1;
 }
-.studio canvas {
+.studio canvas,
+.studio-poster {
   z-index: -2;
   position: absolute;
   display: block;
@@ -149,16 +150,11 @@ li {
 li::marker {
   color: #ff8957;
 }
-.studio:not([data-status='ready']) {
-  background: url('/studio.jpg') center/cover no-repeat;
+.studio-poster {
+  object-fit: cover;
 }
 .studio:not([data-status='ready']) canvas {
   visibility: hidden;
-}
-@media (max-aspect-ratio: 94/100) {
-  .studio:not([data-status='ready']) {
-    background-image: url('/portrait.jpg');
-  }
 }
 @media (max-height: 500px) {
   .bar {
@@ -239,4 +235,23 @@ a:focus-visible {
     width: 98px;
     font-size: 13px;
   }
+}
+
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  background: #ff682e;
+  z-index: 1000;
+  pointer-events: none;
+  transform-origin: left;
+  animation: route-progress 2s ease-out 80ms both;
+}
+@keyframes route-progress {
+  from { transform: scaleX(0); }
+  15% { transform: scaleX(0.5); }
+  to { transform: scaleX(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-progress { animation: none; }
 }

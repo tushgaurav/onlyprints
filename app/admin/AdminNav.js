@@ -23,7 +23,7 @@ export default function AdminNav({ waiting }) {
       {links.map(({ href, label, icon, exact }) => {
         const active = exact ? path === href : path.startsWith(href)
         return (
-          <Link key={href} href={href} aria-current={active ? 'page' : undefined}>
+          <Link key={href} href={href} prefetch={path !== href} aria-current={active ? 'page' : undefined}>
             <Icon name={icon} />
             <span className="nav-label">{label}</span>
             {href === '/admin/orders' && waiting > 0 && (

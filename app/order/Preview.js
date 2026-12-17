@@ -26,8 +26,15 @@ export default function Preview({ model, color, transparent, label }) {
       metalness: 0.08,
       side: T.DoubleSide,
     })
-    const object = new T.Mesh(model.geometry, material)
-    object.scale.setScalar(1 / model.geometry.boundingSphere.radius)
+    // Only allocate normals and GPU buffers for the visible part. Rotate
+    // the mesh, leaving the shared STL positions in their original axes.
+    const geometry = new T.BufferGeometry()
+    geometry.setAttribute('position', new T.BufferAttribute(model.positions, 3))
+    geometry.computeVertexNormals()
+    geometry.computeBoundingSphere()
+    const object = new T.Mesh(geometry, material)
+    object.rotation.x = -Math.PI / 2
+    object.scale.setScalar(1 / geometry.boundingSphere.radius)
     const y = (-model.dims[2] * object.scale.x) / 2
     const key = new T.DirectionalLight(0xfff6e7, 2.4)
     key.position.set(-4, 6, 3)
@@ -91,7 +98,7 @@ export default function Preview({ model, color, transparent, label }) {
       observer.disconnect()
       controls.dispose()
       material.dispose()
-      model.geometry.dispose()
+      geometry.dispose()
       grid.dispose()
       shadow.geometry.dispose()
       shadow.material.map.dispose()
