@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import NavLink from '../../NavLink'
 import { requireAdmin } from '@/lib/session'
 import { isOrderSort, listOrders, statusCounts } from '@/lib/admin-data'
 import { isStatus, statuses, statusLabels } from '@/lib/status'
@@ -42,18 +42,18 @@ export default async function AdminOrders({ searchParams }) {
 
       <div className="list-block">
         <nav className="tabs" aria-label="Filter by status">
-          <Link href={href({ status: '', page: '' })} aria-current={!status ? 'page' : undefined} scroll={false}>
+          <NavLink href={href({ status: '', page: '' })} aria-current={!status ? 'page' : undefined} scroll={false}>
             All <span className="tab-count">{counts.total}</span>
-          </Link>
+          </NavLink>
           {statuses.map((s) => (
-            <Link
+            <NavLink
               key={s}
               href={href({ status: s, page: '' })}
               aria-current={status === s ? 'page' : undefined}
               scroll={false}
             >
               {statusLabels[s]} <span className="tab-count">{counts.byStatus[s] ?? 0}</span>
-            </Link>
+            </NavLink>
           ))}
         </nav>
 
@@ -69,9 +69,9 @@ export default async function AdminOrders({ searchParams }) {
           <EmptyState
             title="No orders yet"
             action={
-              <Link className={buttonClass({ variant: 'secondary' })} href="/order">
+              <NavLink className={buttonClass({ variant: 'secondary' })} href="/order">
                 Open the order page
-              </Link>
+              </NavLink>
             }
           >
             When a customer uploads a model and checks out, the order lands here waiting for review.
@@ -81,9 +81,9 @@ export default async function AdminOrders({ searchParams }) {
             title={q ? `No orders match “${q}”` : `No ${statusLabels[status].toLowerCase()} orders`}
             action={
               filtered && (
-                <Link className={buttonClass({ variant: 'secondary' })} href="/admin/orders">
+                <NavLink className={buttonClass({ variant: 'secondary' })} href="/admin/orders">
                   Clear filters
-                </Link>
+                </NavLink>
               )
             }
           >
@@ -100,15 +100,15 @@ export default async function AdminOrders({ searchParams }) {
             </span>
             <div className="pager-links">
               {page > 1 && (
-                <Link className={buttonClass({ size: 'sm' })} href={href({ page: String(page - 1) })}>
+                <NavLink className={buttonClass({ size: 'sm' })} href={href({ page: String(page - 1) })}>
                   <Icon name="back" size={14} />
                   Previous
-                </Link>
+                </NavLink>
               )}
               {page < result.pages && (
-                <Link className={buttonClass({ size: 'sm' })} href={href({ page: String(page + 1) })}>
+                <NavLink className={buttonClass({ size: 'sm' })} href={href({ page: String(page + 1) })}>
                   Next
-                </Link>
+                </NavLink>
               )}
             </div>
           </div>

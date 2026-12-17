@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { requireAdmin } from '@/lib/session'
-import { loadCatalog } from '@/lib/catalog'
 import { getCatalogForAdmin } from '@/lib/catalog-admin'
 import { parseStl } from '@/lib/stl'
 import PageHeader from '../ui/PageHeader'
@@ -27,10 +26,9 @@ function referenceModel() {
 
 export default async function Catalog({ searchParams }) {
   await requireAdmin('/admin/catalog')
-  const [{ tab }, data, live, model] = await Promise.all([
+  const [{ tab }, { data, live }, model] = await Promise.all([
     searchParams,
     getCatalogForAdmin(),
-    loadCatalog(),
     referenceModel(),
   ])
   const offered = {

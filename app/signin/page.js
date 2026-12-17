@@ -10,7 +10,7 @@ export default async function SignIn({ searchParams }) {
   const next = safeNext((await searchParams).next)
   if (await getSession()) redirect(next || '/account')
   return (
-    <Interior current="signin">
+    <Interior current="signin" role={null}>
       <AuthForm mode="signin" next={next} />
     </Interior>
   )

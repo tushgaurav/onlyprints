@@ -1,4 +1,3 @@
-import { BufferAttribute, BufferGeometry } from 'three'
 import { parseStl, StlError } from '@/lib/stl'
 
 // Reads an STL in the browser for the preview and the live estimate. The server
@@ -15,11 +14,5 @@ export async function readModel(file, maxMb = 25) {
     if (error instanceof StlError) throw new Error(error.message)
     throw error
   }
-  const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new BufferAttribute(model.positions, 3))
-  geometry.computeVertexNormals()
-  geometry.rotateX(-Math.PI / 2)
-  geometry.computeBoundingSphere()
-  const { volume, area, dims, triangles } = model
-  return { name: file.name, file, geometry, volume, area, dims, triangles }
+  return { name: file.name, file, ...model }
 }

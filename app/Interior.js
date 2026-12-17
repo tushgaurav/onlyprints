@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import AccountLink from './AccountLink'
+import NavLink from './NavLink'
 import './interior.css'
 
 export function Arrow() {
@@ -19,7 +20,7 @@ export function Arrow() {
     </svg>
   )
 }
-export default function Interior({ current, children }) {
+export default function Interior({ current, role, children }) {
   return (
     <div className="interior">
       <header className="mast">
@@ -30,14 +31,15 @@ export default function Interior({ current, children }) {
           <Link href="/about" aria-current={current === 'about' ? 'page' : undefined}>
             About Us
           </Link>
-          <AccountLink current={current} />
-          <Link
+          <AccountLink current={current} role={role} />
+          <NavLink
             href="/order"
             className="order-nav"
+            prefetch={current !== 'order'}
             aria-current={current === 'order' ? 'page' : undefined}
           >
             Order <Arrow />
-          </Link>
+          </NavLink>
         </nav>
       </header>
       <main>{children}</main>

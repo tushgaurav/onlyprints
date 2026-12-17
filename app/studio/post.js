@@ -40,8 +40,8 @@ void main() {
   vec3 color = fetch(vUv, edge);
   if (radius > 0.6) {
     float weight = 1.0;
-    for (int i = 1; i < 28; i++) {
-      float r = sqrt(float(i) / 27.0) * radius;
+    for (int i = 1; i < 16; i++) {
+      float r = sqrt(float(i) / 15.0) * radius;
       float a = float(i) * 2.39996;
       vec2 uv = vUv + vec2(cos(a), sin(a)) * r / resolution;
       float zs = distanceAt(uv);

@@ -9,44 +9,26 @@ import { computer } from './computer'
 import { createLights } from './lights'
 import { createPost } from './post'
 
-export async function createStudio(canvas, select, svg, signal) {
-  // Antialiasing happens in the multisampled HDR scene target instead.
-  const context = canvas.getContext('webgl2', {
-    antialias: false,
-    alpha: false,
-    powerPreference: 'high-performance',
-  })
-  if (!context) throw new Error('WebGL 2 unavailable')
-  const models = await loadPrinters(signal)
+export async function createStudio(context, select, svg, printers, signal) {
+  const { canvas } = context
+  const models = await loadPrinters(printers)
   signal.throwIfAborted()
-  const renderer = new T.WebGLRenderer({ canvas, context, antialias: false, alpha: false })
-  renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.04
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = T.PCFShadowMap
-  renderer.shadowMap.autoUpdate = false
-  renderer.shadowMap.needsUpdate = true
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(37, 1, 15, 10000)
   scene.background = new T.Color(0xd6d2cd)
-  const source = new RoomEnvironment()
-  const generator = new T.PMREMGenerator(renderer)
-  const env = generator.fromScene(source, 0.04)
-  scene.environment = env.texture
-  scene.environmentIntensity = 0.29
-  generator.dispose()
-  source.dispose()
   const rig = createLights(scene)
-  const post = createPost(renderer)
-  const wall = room(scene)
-  const sign = createSign(scene, svg)
-  function light(day) {
-    rig.set(day)
-    sign.setLight(day)
-    post.uniforms.day.value = day ? 1 : 0
-    renderer.toneMappingExposure = day ? 1 : 1.12
+  // Give navigation and input a turn between the CPU-heavy construction
+  // steps. Wait to allocate GPU resources until the scene is still needed.
+  async function yieldToBrowser() {
+    if (window.scheduler?.yield) await window.scheduler.yield()
+    else await new Promise((resolve) => setTimeout(resolve, 0))
+    signal.throwIfAborted()
   }
-  light(false)
+  await yieldToBrowser()
+  room(scene)
+  await yieldToBrowser()
+  const sign = createSign(scene, svg)
+  await yieldToBrowser()
   const stations = [
     group(scene, -991, 0, -22, 0.18),
     group(scene, -515, 0, -36, 0.08),
@@ -66,6 +48,31 @@ export async function createStudio(canvas, select, svg, signal) {
     printer(stations[3], 2, models[2]),
   ]
   computer(stations[2])
+  await yieldToBrowser()
+
+  const renderer = new T.WebGLRenderer({ canvas, context, antialias: false, alpha: false })
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.04
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFShadowMap
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.needsUpdate = true
+  const source = new RoomEnvironment()
+  const generator = new T.PMREMGenerator(renderer)
+  const env = generator.fromScene(source, 0.04)
+  scene.environment = env.texture
+  scene.environmentIntensity = 0.29
+  generator.dispose()
+  source.dispose()
+  const post = createPost(renderer)
+  function light(day) {
+    rig.set(day)
+    sign.setLight(day)
+    post.uniforms.day.value = day ? 1 : 0
+    renderer.toneMappingExposure = day ? 1 : 1.12
+  }
+  light(false)
+
   // Pick the machines as a whole, including the open space inside a frame.
   // Avoid raycasting against the CAD triangles on every pointer move.
   const targets = [
@@ -102,13 +109,13 @@ export async function createStudio(canvas, select, svg, signal) {
     aim = new T.Vector3(),
     position = new T.Vector3()
   let overviewDistance, overviewYaw, viewWidth
-  let ratioLimit = 1.75,
+  let ratioLimit = 1.5,
     slowFrames = 0
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, ratioLimit, Math.sqrt(3500000 / (w * h))),
+      Math.min(window.devicePixelRatio, ratioLimit, Math.sqrt(2200000 / (w * h))),
     )
     renderer.setSize(w, h, false)
     const size = renderer.getDrawingBufferSize(new T.Vector2())
@@ -181,8 +188,9 @@ export async function createStudio(canvas, select, svg, signal) {
     const dt = Math.min(0.125, (now - last) / 1000)
     last = now
     const reduced = motion.matches
-    if (playing && dt > 0.033 && renderer.getPixelRatio() > 1 && ++slowFrames > 18) {
-      ratioLimit = 1
+    if (playing && dt > 0.033 && renderer.getPixelRatio() > 0.75 && ++slowFrames > 10) {
+      ratioLimit = Math.max(0.75, renderer.getPixelRatio() * 0.8)
+      slowFrames = 0
       resize()
     }
     if (dt < 0.024) slowFrames = 0

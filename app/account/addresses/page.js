@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import NavLink from '../../NavLink'
 import { Arrow } from '../../Interior'
 import { requireUser } from '@/lib/session'
 import { listAddresses } from '@/lib/addresses'
@@ -14,9 +14,9 @@ export default async function Addresses() {
     <section>
       <div className="section-head">
         <h1>Addresses</h1>
-        <Link className="primary" href="/account/addresses/new">
+        <NavLink className="primary" href="/account/addresses/new" prefetch>
           Add Address <Arrow />
-        </Link>
+        </NavLink>
       </div>
       {addresses.length ? (
         <ul className="address-grid">
@@ -42,9 +42,9 @@ export default async function Addresses() {
                 {formatPhone(a.phone)}
               </address>
               <div className="address-actions">
-                <Link className="minor" href={`/account/addresses/${a.id}`}>
+                <NavLink className="minor" href={`/account/addresses/${a.id}`}>
                   Edit
-                </Link>
+                </NavLink>
                 {!a.isDefault && (
                   <form action={setDefaultAddressAction}>
                     <input type="hidden" name="id" value={a.id} />

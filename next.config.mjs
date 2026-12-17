@@ -5,4 +5,17 @@ const devOrigins = (process.env.DEV_ORIGINS || '')
   .map((s) => s.trim())
   .filter(Boolean)
 
-export default { devIndicators: false, allowedDevOrigins: devOrigins }
+export default {
+  devIndicators: false,
+  allowedDevOrigins: devOrigins,
+  // Full link prefetches include live order data. Keep them in the browser
+  // for at most 30 seconds instead of the default five minutes.
+  experimental: { staleTimes: { static: 30 } },
+  turbopack: {
+    rules: {
+      '*.avif': { type: 'asset' },
+      '*.glb': { type: 'asset' },
+      '*.stl.gz': { type: 'asset' },
+    },
+  },
+}

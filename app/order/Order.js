@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useRef, useMemo, useId } from 'react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { Arrow } from '../Interior'
 import { Tentative } from '../OrderView'
 import { readModel } from './mesh'
 import { uploadFiles, UploadError } from './upload'
-import Preview from './Preview'
+import sampleUrl from './twist-vase.stl.gz'
 import {
   MAX_MODELS,
   defaultInfill,
@@ -28,6 +29,26 @@ import {
   validateContact,
 } from '@/lib/validate'
 import { authClient } from '@/lib/auth-client'
+
+// Keep Three.js out of the form bundle and out of other pages' prefetches.
+const Preview = dynamic(() => import('./Preview'), {
+  ssr: false,
+  loading: () => <div className="preview" aria-busy="true" />,
+})
+
+async function sampleBlob(signal) {
+  if (typeof DecompressionStream !== 'undefined') {
+    try {
+      const res = await fetch(sampleUrl, { signal })
+      if (res.ok) return await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).blob()
+    } catch {
+      signal.throwIfAborted()
+    }
+  }
+  const res = await fetch('/twist-vase.stl', { signal })
+  if (!res.ok) throw new Error('Sample unavailable')
+  return res.blob()
+}
 
 function Check() {
   return (
@@ -810,19 +831,18 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
   }, [viewer, savedAddresses, defaultAddressId])
 
   useEffect(() => {
+    if (!ordering) return
     const abort = new AbortController()
-    fetch('/twist-vase.stl', { signal: abort.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error()
-        return res.blob()
-      })
+    sampleBlob(abort.signal)
       .then((blob) => readModel(new File([blob], 'Twist vase.stl'), shop.maxUploadMb))
-      .then(setSample)
+      .then((model) => {
+        if (!abort.signal.aborted) setSample(model)
+      })
       .catch(() => {
         if (!abort.signal.aborted) setSample(false)
       })
     return () => abort.abort()
-  }, [shop.maxUploadMb])
+  }, [ordering, shop.maxUploadMb])
 
   function jump(i) {
     setStage(i)
@@ -1443,6 +1463,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
               )}
               <Link
                 className="primary full"
+                prefetch
                 href={
                   viewer
                     ? `/account/orders/${receipt.reference}`

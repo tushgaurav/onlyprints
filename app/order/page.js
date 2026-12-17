@@ -11,14 +11,11 @@ export const metadata = {
 }
 
 export default async function OrderPage() {
-  const session = await getSession() // reads cookies, so this page renders per request
-  const [catalog, savedAddresses] = await Promise.all([
-    getCatalog(),
-    session ? listAddresses(session.user.id) : [],
-  ])
+  const [catalog, session] = await Promise.all([getCatalog(), getSession()])
+  const savedAddresses = session ? await listAddresses(session.user.id) : []
   const viewer = session && { name: session.user.name, email: session.user.email }
   return (
-    <Interior current="order">
+    <Interior current="order" role={session ? session.user.role ?? 'user' : null}>
       <Order catalog={catalog} viewer={viewer} savedAddresses={savedAddresses} />
     </Interior>
   )

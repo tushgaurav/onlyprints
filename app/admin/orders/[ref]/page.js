@@ -2,7 +2,6 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/session'
 import { getOrder } from '@/lib/orders'
-import { getUserSummary } from '@/lib/admin-data'
 import { formatPhone } from '@/lib/validate'
 import { statusLabels } from '@/lib/status'
 import { siteName } from '@/lib/model-links'
@@ -165,7 +164,7 @@ export default async function AdminOrder({ params }) {
   await requireAdmin(`/admin/orders/${encodeURIComponent(ref)}`)
   const order = await getOrder(ref)
   if (!order) notFound()
-  const account = await getUserSummary(order.userId)
+  const account = order.customer
   const reached = {}
   for (const e of order.events) reached[e.toStatus] = new Date(e.createdAt).getTime()
   const models = order.items.length

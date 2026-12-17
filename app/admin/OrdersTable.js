@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import NavLink from '../NavLink'
 import StatusTag from './ui/StatusTag'
 import TableNav from './ui/TableNav'
 import Icon from './ui/Icon'
@@ -44,10 +44,10 @@ function SortHeader({ label, field, sort, href, className, firstDirection = '-' 
   const next = active ? (descending ? field : '-' + field) : firstDirection === '-' ? '-' + field : field
   return (
     <th className={className} aria-sort={active ? (descending ? 'descending' : 'ascending') : undefined}>
-      <Link href={href({ sort: next, page: '' })} scroll={false}>
+      <NavLink href={href({ sort: next, page: '' })} scroll={false}>
         {label}
         <Icon name={active ? (descending ? 'down' : 'up') : 'updown'} size={14} />
-      </Link>
+      </NavLink>
     </th>
   )
 }
@@ -72,9 +72,9 @@ export default function OrdersTable({ rows, now = Date.now(), sort, href, captio
           {rows.map((o) => (
             <tr key={o.id}>
               <td className="nowrap">
-                <Link className="row-link ref" href={`/admin/orders/${o.reference}`}>
+                <NavLink className="row-link ref" href={`/admin/orders/${o.reference}`}>
                   {o.reference}
-                </Link>
+                </NavLink>
                 {hideCustomer && <span className="cell-sub">{o.city}</span>}
               </td>
               {!hideCustomer && (
