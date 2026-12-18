@@ -138,9 +138,9 @@ project brief) and `OrderUpdate.js` (the body of every status email).
 | --- | --- | --- |
 | `verify-email.js` | Sign-up (Better Auth, `lib/auth.js`) | `{ name, email, url }` |
 | `reset-password.js` | `/forgot-password` (Better Auth) | `{ name, email, url }` |
-| `order-received.js` | An order or project request comes in | `{ order, orderUrl? }` |
-| `order-confirmed.js`, `order-printing.js`, `order-shipped.js`, `order-delivered.js`, `order-cancelled.js` | The order's status changes | `{ order, note?, orderUrl? }` |
-| `message.js` | The shop writes to one customer | `{ subject, body, name?, heading?, order?, action?, sender? }` |
+| `order-received.js` | An order or project request comes in (`lib/checkout.js`, `lib/projects.js`) | `{ order, orderUrl? }` |
+| `order-confirmed.js`, `order-printing.js`, `order-shipped.js`, `order-delivered.js`, `order-cancelled.js` | The admin changes the order's status, with "Email the customer" on | `{ order, note?, orderUrl? }` |
+| `message.js` | The admin adds a note alone, or writes from "Email Customer" | `{ subject, body, name?, heading?, order?, action?, sender? }` |
 
 `order` is what `toCustomerView` in `lib/orders.js` returns, plus the
 contact's `name` and `email`. The copy follows `order.status` and `order.kind`,
@@ -182,6 +182,26 @@ await sendEmail({ to: user.email, subject: 'Verify Your Email', template: <Verif
 Better Auth sends the verification email on sign-up and the reset email from
 `/forgot-password`, after the response (`advanced.backgroundTasks` with Next's
 `after()`), so a failed send is logged rather than shown to the user.
+
+The order emails are sent from `lib/customer-emails.js`. Each send loads the
+order again, so the email shows what was just saved, and takes the address
+from the order or account, never from a form. Links go to
+`/account/orders/<ref>` for orders placed signed in and to guest tracking
+otherwise.
+
+- **Order Received** goes after the checkout response (`after()`), like the
+  account emails: a failed send is logged and the order still goes through.
+- **Status changes:** the order page's status panel has an "Email the
+  customer" switch, on by default. With it on, a new status sends that
+  status's email (quoting the note, so put the courier and tracking number
+  there), and a note on its own sends a message with the note. The
+  dashboard's one-click buttons always email. The change is saved first; if
+  the email fails, the admin gets an error toast and the change stays.
+- **Email Customer** (order page and customer page) opens a drawer to write
+  to that customer with `message.js`: subject, optional heading, message,
+  signature, and on an order a "View Your Order" button. A failed send shows
+  in the drawer and keeps the draft. Replies go to `SES_REPLY_TO`, or to
+  `SES_FROM` when it isn't set, so point one of them at a mailbox someone reads.
 
 ## Architecture
 

@@ -3,13 +3,13 @@ import { requireAdmin } from '@/lib/session'
 import { getCustomer } from '@/lib/admin-data'
 import { formatPhone } from '@/lib/validate'
 import { isProject } from '@/lib/services'
+import { replyAddress } from '@/lib/email'
 import PageHeader from '../../ui/PageHeader'
 import Section from '../../ui/Section'
 import EmptyState from '../../ui/EmptyState'
-import Icon from '../../ui/Icon'
-import { buttonClass } from '../../ui/Button'
 import { ago, count, formatDay, money } from '../../ui/format'
 import OrdersTable from '../../OrdersTable'
+import EmailCustomer from '../../EmailCustomer'
 
 export async function generateMetadata({ params }) {
   await requireAdmin()
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }) {
 
 export default async function Customer({ params }) {
   const { id } = await params
-  await requireAdmin(`/admin/customers/${encodeURIComponent(id)}`)
+  const session = await requireAdmin(`/admin/customers/${encodeURIComponent(id)}`)
   const customer = await getCustomer(id)
   if (!customer) notFound()
   const now = Date.now()
@@ -42,10 +42,15 @@ export default async function Customer({ params }) {
           </>
         }
         actions={
-          <a className={buttonClass({ size: 'sm' })} href={`mailto:${customer.email}`}>
-            <Icon name="mail" size={14} />
-            Email
-          </a>
+          <EmailCustomer
+            to={customer.email}
+            name={customer.name}
+            customerId={customer.id}
+            subject="A Message From OnlyPrints"
+            sender={session.user.name}
+            replyTo={replyAddress()}
+            label="Email"
+          />
         }
       />
 

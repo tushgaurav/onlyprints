@@ -5,15 +5,18 @@ import { nextStatus, productionLine, statuses, statusLabel } from '@/lib/status'
 import { actionsFor, doneFor, nounFor } from '../../vocabulary'
 import Button from '../../ui/Button'
 import Field from '../../ui/Field'
-import { Select, Textarea } from '../../ui/inputs'
+import { Select, Switch, Textarea } from '../../ui/inputs'
 import { toast } from '../../ui/toast'
+import { emailNote, toastEmailError } from '../../emailToast'
 import { formatShortDay } from '../../ui/format'
 import { useJobStatus } from './StatusScope'
 
 // The job's place on the production line plus the controls that move it.
 // reached: { status: timestamp } of the last time the order entered each status.
+// email: the customer's address. "Email the customer" (on by default) sends them
+// the email for the new status, or the note when only a note is added.
 // Projects use their own words for the same statuses (kind from StatusScope).
-export default function StatusPanel({ reference, reached }) {
+export default function StatusPanel({ reference, reached, email }) {
   const { status, kind, shown, setShown } = useJobStatus()
   const label = (s) => statusLabel(s, kind)
   const actions = actionsFor(kind)
@@ -51,9 +54,11 @@ export default function StatusPanel({ reference, reached }) {
     if (result?.error) {
       toast.error(result.error, { description: reference })
     } else {
+      const lines = [note && 'The customer sees your note on their order page.', emailNote(result.email)]
       toast(chosen === status ? 'Note added' : doneFor(kind)[chosen], {
-        description: note ? 'The customer sees your note on their order page.' : reference,
+        description: lines.filter(Boolean).join(' ') || reference,
       })
+      toastEmailError(result.email)
     }
     return result
   }, {})
@@ -101,6 +106,12 @@ export default function StatusPanel({ reference, reached }) {
         >
           <Textarea name="note" rows={2} maxLength={500} placeholder="Shipped with Delhivery, AWB 1234567890" />
         </Field>
+        <Switch
+          name="notify"
+          defaultChecked
+          label="Email the customer"
+          description={`Sends the update to ${email}, with your note if you write one.`}
+        />
         <div className="jobline-actions">
           {next && (
             <Button variant="primary" name="status" value={next} pending={pending && shown === next}>

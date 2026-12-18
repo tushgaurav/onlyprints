@@ -9,16 +9,17 @@ import { inkOn } from '@/lib/swatch'
 import { describeDetails, isProject, serviceName } from '@/lib/services'
 import { attachmentType, extensionOf, formatBytes, isViewableImage } from '@/lib/attachment-types'
 import { signAttachments } from '@/lib/storage'
+import { replyAddress } from '@/lib/email'
 import PageHeader from '../../ui/PageHeader'
 import Section from '../../ui/Section'
 import Icon from '../../ui/Icon'
 import { buttonClass } from '../../ui/Button'
 import { cm3, dims, formatDateTime, formatDay, isoTime, money } from '../../ui/format'
-import { nounFor } from '../../vocabulary'
 import { LiveStatusTag, StatusScope } from './StatusScope'
 import StatusPanel from './StatusPanel'
 import ModelView from './ModelView'
 import QuoteForm from './QuoteForm'
+import EmailCustomer from '../../EmailCustomer'
 
 export async function generateMetadata({ params }) {
   const { ref } = await params
@@ -359,7 +360,7 @@ function priceText(order, project, quoteOnly) {
 
 export default async function AdminOrder({ params }) {
   const { ref } = await params
-  await requireAdmin(`/admin/orders/${encodeURIComponent(ref)}`)
+  const session = await requireAdmin(`/admin/orders/${encodeURIComponent(ref)}`)
   const order = await getOrder(ref)
   if (!order) notFound()
   const account = order.customer
@@ -407,18 +408,20 @@ export default async function AdminOrder({ params }) {
               <Icon name="phone" size={14} />
               Call Customer
             </a>
-            <a
-              className={buttonClass({ size: 'sm' })}
-              href={`mailto:${order.email}?subject=${encodeURIComponent(`Your OnlyPrints ${nounFor(order.kind)} ${order.reference}`)}`}
-            >
-              <Icon name="mail" size={14} />
-              Email Customer
-            </a>
+            <EmailCustomer
+              to={order.email}
+              name={order.name}
+              reference={order.reference}
+              kind={order.kind}
+              subject={`Your OnlyPrints ${project ? 'Request' : 'Order'} ${order.reference}`}
+              sender={session.user.name}
+              replyTo={replyAddress()}
+            />
           </>
         }
       />
 
-      <StatusPanel reference={order.reference} reached={reached} />
+      <StatusPanel reference={order.reference} reached={reached} email={order.email} />
 
       <div className="job-grid">
         <div className="job-main">
