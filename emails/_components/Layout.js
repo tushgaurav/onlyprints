@@ -95,7 +95,9 @@ export function Layout({ preview, label, reason, children }) {
               </Column>
               {label && (
                 <Column align="right" style={{ verticalAlign: 'middle' }}>
-                  <Text style={headerLabel}>{label}</Text>
+                  <Text style={headerLabel} data-skip-in-text="true">
+                    {label}
+                  </Text>
                 </Column>
               )}
             </Row>
@@ -190,7 +192,9 @@ export function Rule({ style }) {
 // The receipt's grey panel of facts: small capitalised labels over values,
 // split by white rules. `columns` is a list of columns; each is a list of
 // { label, value } cells stacked top to bottom. A value may be any node.
-export function FactPanel({ columns, style }) {
+// Falsy cells are left out, and so are columns left empty.
+export function FactPanel({ columns: given, style }) {
+  const columns = given.map((cells) => cells.filter(Boolean)).filter((cells) => cells.length)
   const width = `${Math.floor(100 / columns.length)}%`
   return (
     <Section style={{ ...panel, ...style }}>
@@ -204,7 +208,7 @@ export function FactPanel({ columns, style }) {
               borderLeft: c > 0 ? `2px solid ${brand.sheet}` : undefined,
             }}
           >
-            {cells.filter(Boolean).map((cell, i) => (
+            {cells.map((cell, i) => (
               <div
                 key={cell.label}
                 style={{

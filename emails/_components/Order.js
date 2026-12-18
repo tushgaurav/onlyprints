@@ -192,7 +192,9 @@ export function ItemList({ items, prices = true }) {
       {items.map((item, i) => (
         <Row key={item.id ?? i} style={{ borderTop: i > 0 ? `1px solid ${brand.rule}` : undefined }}>
           <Column style={{ width: '56px', padding: '14px 0 14px 12px', verticalAlign: 'top' }}>
-            <div style={swatch(item.colorHex)}>&nbsp;</div>
+            <div style={swatch(item.colorHex)} data-skip-in-text="true">
+              &nbsp;
+            </div>
           </Column>
           <Column style={{ padding: '14px 12px 14px 0', verticalAlign: 'top' }}>
             <Text style={itemName}>{item.fileName}</Text>
