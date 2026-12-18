@@ -1,45 +1,93 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
 import NavLink from '../NavLink'
 import { requireAdmin } from '@/lib/session'
 import { listOrders, overview } from '@/lib/admin-data'
 import { nextStatus } from '@/lib/status'
+import { isProject } from '@/lib/services'
 import PageHeader from './ui/PageHeader'
 import Section from './ui/Section'
 import StatusTag from './ui/StatusTag'
 import EmptyState from './ui/EmptyState'
+import { buttonClass } from './ui/Button'
 import { age, count, formatDateTime, formatLongDay, isoTime, money } from './ui/format'
 import ProductionLine from './ProductionLine'
 import DailyBars from './DailyBars'
 import AdvanceButton from './AdvanceButton'
-import OrdersTable, { JobSummary } from './OrdersTable'
+import OrdersTable, { JobSummary, KindTag } from './OrdersTable'
 
 export const metadata = { title: 'Overview' }
 
-// "2 orders waiting for review, 1 on the printer and 1 with the courier."
-function summary(byStatus) {
+// "2 orders waiting for review, 1 new project request, 1 on the printer and 1
+// with the courier." newProjects: requests still at 'placed' (also in byStatus),
+// linked to that slice of the list.
+function summary(byStatus, newProjects) {
   const n = (s) => byStatus[s]?.count ?? 0
+  const orders = Math.max(0, n('placed') - newProjects)
   const parts = [
-    n('placed') && `${count(n('placed'), 'order')} waiting for review`,
+    orders && `${count(orders, 'order')} waiting for review`,
+    newProjects && (
+      <Link className="link" href="/admin/orders?kind=project&status=placed">
+        {count(newProjects, 'new project request')}
+      </Link>
+    ),
     n('confirmed') && `${n('confirmed')} ready to print`,
     n('printing') && `${n('printing')} on the printer`,
     n('shipped') && `${n('shipped')} with the courier`,
   ].filter(Boolean)
   if (!parts.length) return 'Nothing waiting. The line is clear.'
   const last = parts.pop()
-  return (parts.length ? `${parts.join(', ')} and ${last}` : last) + '.'
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {part}
+          {i < parts.length - 1 ? ', ' : ' and '}
+        </Fragment>
+      ))}
+      {last}.
+    </>
+  )
+}
+
+// The queue's button: the next step, except for a project nobody has priced
+// yet. Its next step is reading the brief and calling, not "quote accepted".
+function QueueAction({ order }) {
+  if (isProject(order) && order.status === 'placed' && order.quotedTotal == null)
+    return (
+      <NavLink
+        className={buttonClass({ variant: 'primary', size: 'sm', className: 'above-row' })}
+        href={`/admin/orders/${order.reference}`}
+      >
+        Read brief
+      </NavLink>
+    )
+  return (
+    <AdvanceButton
+      reference={order.reference}
+      next={nextStatus[order.status]}
+      kind={order.kind}
+      variant={order.status === 'placed' ? 'primary' : 'secondary'}
+    />
+  )
 }
 
 export default async function AdminHome() {
   await requireAdmin()
   const now = Date.now()
-  const [data, recent] = await Promise.all([overview(now), listOrders({ limit: 6 })])
+  const [data, recent, requests] = await Promise.all([
+    overview(now),
+    listOrders({ limit: 6 }),
+    // Only the count matters: project requests nobody has moved on from 'placed'.
+    listOrders({ kind: 'project', status: 'placed', limit: 1 }),
+  ])
   const { windows } = data
   return (
     <>
       <PageHeader
         kicker={formatLongDay(now)}
         title="Overview"
-        meta={<p className="overview-summary">{summary(data.byStatus)}</p>}
+        meta={<p className="overview-summary">{summary(data.byStatus, requests.total)}</p>}
       />
 
       <ProductionLine byStatus={data.byStatus} deliveredRecently={data.deliveredRecently} now={now} />
@@ -60,38 +108,37 @@ export default async function AdminHome() {
               {data.queue.map((o) => (
                 <li key={o.id} className="queue-row">
                   <div className="queue-main">
-                    <NavLink className="row-link ref" href={`/admin/orders/${o.reference}`}>
-                      {o.reference}
-                    </NavLink>
+                    <span className="queue-ref">
+                      <NavLink className="row-link ref" href={`/admin/orders/${o.reference}`}>
+                        {o.reference}
+                      </NavLink>
+                      <KindTag order={o} />
+                    </span>
                     <span className="queue-who">{o.name}</span>
                   </div>
                   <div className="queue-job">
-                    <JobSummary items={o.items} />
+                    <JobSummary order={o} />
                   </div>
                   <div className="queue-state">
-                    <StatusTag status={o.status} />
+                    <StatusTag status={o.status} kind={o.kind} />
                     <time dateTime={isoTime(o.updatedAt)} title={`Since ${formatDateTime(o.updatedAt)}`}>
                       {age(o.updatedAt, now)}
                     </time>
                   </div>
                   <div className="queue-action">
-                    <AdvanceButton
-                      reference={o.reference}
-                      next={nextStatus[o.status]}
-                      variant={o.status === 'placed' ? 'primary' : 'secondary'}
-                    />
+                    <QueueAction order={o} />
                   </div>
                 </li>
               ))}
             </ol>
           ) : (
             <EmptyState compact title="Nothing to do right now">
-              New orders show up here as soon as a customer checks out.
+              New orders and project requests show up here as soon as they come in.
             </EmptyState>
           )}
         </Section>
 
-        <Section id="takings" title="Order value" description="Placed orders, excluding cancelled. No payment is taken online.">
+        <Section id="takings" title="Order value" description="Placed orders at their quoted price when there is one, excluding cancelled. Projects count once quoted. No payment is taken online.">
           <dl className="takings">
             {[
               ['Today', windows.today],

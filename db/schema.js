@@ -10,6 +10,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { statuses as orderStatuses } from '../lib/status.js'
+import { orderKinds } from '../lib/services.js'
 
 // Millisecond timestamps, matching the columns Better Auth generates for SQLite.
 const now = sql`(cast(unixepoch('subsecond') * 1000 as integer))`
@@ -261,11 +262,27 @@ export const orders = sqliteTable(
     shipping: integer('shipping').notNull(),
     total: integer('total').notNull(),
     notes: text('notes').notNull().default(''),
+    // 'print': models priced on the order page. 'project': a brief for design,
+    // prototyping or engineering samples (lib/services.js) that the shop reads,
+    // calls about and quotes. A project has no items and zero money columns
+    // until quoted, and empty ship_* address lines: delivery is settled on the
+    // call (ship_full_name and ship_phone hold the contact's).
+    kind: text('kind', { enum: orderKinds }).notNull().default('print'),
+    service: text('service'), // lib/services.js id; null for print orders
+    projectTitle: text('project_title').notNull().default(''),
+    brief: text('brief').notNull().default(''),
+    // Project answers: { quantity, timeline, budget, material, size,
+    // deliverables, links }, see validateProject in lib/services.js.
+    details: text('details', { mode: 'json' }),
+    company: text('company').notNull().default(''),
+    // The price the shop quoted, whole rupees, once it has one (either kind).
+    quotedTotal: integer('quoted_total'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     uniqueIndex('orders_reference_idx').on(t.reference),
+    index('orders_kind_idx').on(t.kind),
     index('orders_user_idx').on(t.userId),
     index('orders_email_idx').on(t.email),
     index('orders_status_idx').on(t.status),
@@ -331,10 +348,33 @@ export const orderEvents = sqliteTable(
   (t) => [index('order_events_order_idx').on(t.orderId)],
 )
 
+// Reference files a customer attached: photos, sketches, drawings, CAD
+// (lib/attachment-types.js). Bytes live in S3 like models; name, type and size
+// are copied here so the order still lists them if a file is removed.
+export const orderAttachments = sqliteTable(
+  'order_attachments',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    orderId: integer('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    fileId: text('file_id').references(() => files.id, { onDelete: 'set null' }),
+    name: text('name').notNull(),
+    contentType: text('content_type').notNull(),
+    size: integer('size').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('order_attachments_order_idx').on(t.orderId)],
+)
+
 export const orderRelations = relations(orders, ({ one, many }) => ({
   customer: one(user, { fields: [orders.userId], references: [user.id] }),
   items: many(orderItems),
   events: many(orderEvents),
+  attachments: many(orderAttachments),
+}))
+export const attachmentRelations = relations(orderAttachments, ({ one }) => ({
+  order: one(orders, { fields: [orderAttachments.orderId], references: [orders.id] }),
 }))
 export const itemRelations = relations(orderItems, ({ one }) => ({
   order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),

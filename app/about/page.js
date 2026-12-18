@@ -4,7 +4,7 @@ import studio from '../studio/studio.avif'
 export const metadata = {
   title: 'About Us — OnlyPrints',
   description:
-    'Meet OnlyPrints, a 3D printing studio for one-off parts, prototypes and personal projects.',
+    'Meet OnlyPrints, a 3D printing and design studio for one-off parts, prototypes, engineering samples and personal projects.',
 }
 export default function About() {
   return (
@@ -14,7 +14,7 @@ export default function About() {
           <div>
             <p className="kicker">About OnlyPrints</p>
             <h1>
-              We print the parts
+              We make the parts
               <br /> you can’t buy.
             </h1>
           </div>
@@ -24,12 +24,18 @@ export default function About() {
               of something you’re still figuring out.
             </p>
             <p>
-              We started OnlyPrints for projects like these. You bring a 3D model. We handle the
-              printer setup, filament and fine-tuning.
+              We started OnlyPrints for projects like these. Bring a 3D model and we handle the
+              printer setup, filament and fine-tuning. No model yet? We can design one from your
+              sketch or photos, build prototypes you can test, and make engineering samples.
             </p>
-            <Link className="text-link" href="/order">
-              Price a Print <Arrow />
-            </Link>
+            <div className="link-row">
+              <Link className="text-link" href="/order">
+                Price a Print <Arrow />
+              </Link>
+              <Link className="text-link" href="/services">
+                See Our Services <Arrow />
+              </Link>
+            </div>
           </div>
         </div>
         <figure>
@@ -59,9 +65,18 @@ export default function About() {
               Upload your own STL or try our sample vase. You can compare finishes and
               prices before deciding what to print.
             </p>
-            <Link className="primary" href="/order">
-              Start a Print <Arrow />
-            </Link>
+            <p>
+              Don’t have a file? Send us a brief instead and we’ll call you, usually within one
+              working day. Nothing is charged until you approve our quote.
+            </p>
+            <div className="link-row">
+              <Link className="primary" href="/order">
+                Start a Print <Arrow />
+              </Link>
+              <Link className="text-link" href="/order/project">
+                Start a Project <Arrow />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

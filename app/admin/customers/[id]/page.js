@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/session'
 import { getCustomer } from '@/lib/admin-data'
 import { formatPhone } from '@/lib/validate'
+import { isProject } from '@/lib/services'
 import PageHeader from '../../ui/PageHeader'
 import Section from '../../ui/Section'
 import EmptyState from '../../ui/EmptyState'
@@ -23,6 +24,8 @@ export default async function Customer({ params }) {
   const customer = await getCustomer(id)
   if (!customer) notFound()
   const now = Date.now()
+  // Project requests sit in the same list as orders; the tally counts them apart.
+  const requests = customer.orders.filter(isProject).length
   return (
     <>
       <PageHeader
@@ -50,8 +53,14 @@ export default async function Customer({ params }) {
       <dl className="tally">
         <div>
           <dt>Orders</dt>
-          <dd className="figure">{customer.orders.length}</dd>
+          <dd className="figure">{customer.orders.length - requests}</dd>
         </div>
+        {requests > 0 && (
+          <div>
+            <dt>Project requests</dt>
+            <dd className="figure">{requests}</dd>
+          </div>
+        )}
         <div>
           <dt>Order value</dt>
           <dd className="figure">{money(customer.spent)}</dd>
@@ -62,7 +71,7 @@ export default async function Customer({ params }) {
         </div>
       </dl>
 
-      <Section id="orders" title="Orders">
+      <Section id="orders" title={requests ? 'Orders and requests' : 'Orders'}>
         {customer.orders.length ? (
           <OrdersTable rows={customer.orders} now={now} hideCustomer caption={`Orders from ${customer.name}`} />
         ) : (

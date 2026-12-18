@@ -5,9 +5,22 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { Arrow } from '../Interior'
+import NavLink from '../NavLink'
 import { Tentative } from '../OrderView'
 import { readModel } from './mesh'
 import { uploadFiles, UploadError } from './upload'
+import {
+  Check,
+  Cross,
+  Field,
+  InlineSignIn,
+  OrderPaths,
+  Phone,
+  Plus,
+  Progress,
+  confirmLeave,
+} from './shared'
+import Attachments, { AttachedFiles, useAttachments } from './Attachments'
 import sampleUrl from './twist-vase.stl.gz'
 import {
   MAX_MODELS,
@@ -28,7 +41,7 @@ import {
   validateAddress,
   validateContact,
 } from '@/lib/validate'
-import { authClient } from '@/lib/auth-client'
+import { isViewableImage } from '@/lib/attachment-types'
 
 // Keep Three.js out of the form bundle and out of other pages' prefetches.
 const Preview = dynamic(() => import('./Preview'), {
@@ -48,58 +61,6 @@ async function sampleBlob(signal) {
   const res = await fetch('/twist-vase.stl', { signal })
   if (!res.ok) throw new Error('Sample unavailable')
   return res.blob()
-}
-
-function Check() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="16"
-      height="16"
-      viewBox="0 0 18 18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m3 9 4 4 8-8" />
-    </svg>
-  )
-}
-
-function Plus() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="16"
-      height="16"
-      viewBox="0 0 18 18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-    >
-      <path d="M9 3.5v11M3.5 9h11" />
-    </svg>
-  )
-}
-
-function Cross() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="14"
-      height="14"
-      viewBox="0 0 18 18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-    >
-      <path d="m4.5 4.5 9 9m0-9-9 9" />
-    </svg>
-  )
 }
 
 function LinkIcon({ size = 16 }) {
@@ -139,24 +100,6 @@ function External() {
   )
 }
 
-function Phone() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M21 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 4.2 2 2 0 0 1 3.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" />
-    </svg>
-  )
-}
-
 // Every order gets a call from the shop to settle shipping and the final price,
 // so the prices on this page are only estimates (the asterisks point here).
 // linked: how many models are links the shop prices on that call; priced:
@@ -183,26 +126,6 @@ function CallNotice({ phone, linked, priced }) {
         )}
       </div>
     </div>
-  )
-}
-
-const steps = ['Upload', 'Configure', 'Review']
-function Progress({ stage, jump }) {
-  return (
-    <ol className="progress" aria-label="Order Steps">
-      {steps.map((name, i) => (
-        <li key={name}>
-          <button
-            aria-current={stage === i ? 'step' : undefined}
-            disabled={stage <= i}
-            onClick={() => jump(i)}
-          >
-            <span>{stage > i ? <Check /> : i + 1}</span>
-            {name}
-          </button>
-        </li>
-      ))}
-    </ol>
   )
 }
 
@@ -322,7 +245,39 @@ function LinkForm({ onAdd, disabled, label, onCancel, autoFocus }) {
   )
 }
 
-function Upload({ add, addLink, addSample, next, busy, sample, error, count, maxMb }) {
+// The way in for customers without a printable file: design, prototyping and
+// engineering samples start from a brief instead of a model.
+function ProjectLink({ onClick }) {
+  return (
+    <NavLink href="/order/project" className="project-link" onClick={onClick}>
+      <span className="project-link-icon">
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="m4 20 4.2-1L19 8.2a2.1 2.1 0 0 0-3-3L5.1 15.9zM14.5 6.7l3 3" />
+        </svg>
+      </span>
+      <span className="project-link-text">
+        <strong>No 3D File?</strong>
+        <small>
+          We also do design &amp; CAD, prototyping and engineering samples. Tell us what you need
+          and we’ll call you with a quote.
+        </small>
+      </span>
+      <Arrow />
+    </NavLink>
+  )
+}
+
+function Upload({ add, addLink, addSample, next, busy, sample, error, count, maxMb, leave }) {
   return (
     <>
       <h2>Add Your Models</h2>
@@ -377,6 +332,7 @@ function Upload({ add, addLink, addSample, next, busy, sample, error, count, max
         </svg>
         Your files are only uploaded when you place an order.
       </p>
+      <ProjectLink onClick={leave} />
     </>
   )
 }
@@ -607,101 +563,6 @@ function estimateNote(lines, infill) {
   return `* Tentative, ${basis}. Our team will call you to ${call}.`
 }
 
-function Field({ name, label, value, onChange, error, as = 'input', children, ...attributes }) {
-  const Tag = as
-  const id = 'field-' + name.replace('.', '-')
-  return (
-    <label htmlFor={id}>
-      {label}
-      <Tag
-        id={id}
-        name={name}
-        value={value ?? ''}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={error ? id + '-error' : undefined}
-        onChange={(e) => onChange(e.target.value)}
-        {...attributes}
-      >
-        {children}
-      </Tag>
-      {error && (
-        <small className="field-error" id={id + '-error'}>
-          {error}
-        </small>
-      )}
-    </label>
-  )
-}
-
-function InlineSignIn({ onDone }) {
-  const [open, setOpen] = useState(false)
-  const [email, setEmail] = useState(''),
-    [password, setPassword] = useState('')
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState('')
-  if (!open)
-    return (
-      <p className="checkout-account">
-        Checking out as a guest.{' '}
-        <button type="button" className="minor" onClick={() => setOpen(true)}>
-          Sign in
-        </button>{' '}
-        to use saved addresses and keep your order history.
-      </p>
-    )
-  async function submit(event) {
-    event.preventDefault()
-    setBusy(true)
-    setError('')
-    const { error } = await authClient.signIn.email({ email, password })
-    setBusy(false)
-    if (error) setError(error.message || 'Check your email and password.')
-    else onDone()
-  }
-  return (
-    <form className="inline-signin" method="post" onSubmit={submit}>
-      <div className="row">
-        <h3>Sign In</h3>
-        <button type="button" className="minor" onClick={() => setOpen(false)}>
-          Continue as Guest
-        </button>
-      </div>
-      <label>
-        Email
-        <input
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-      </label>
-      <label>
-        Password
-        <input
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </label>
-      {error && (
-        <p className="failure" role="alert">
-          {error}
-        </p>
-      )}
-      <button className="primary full" disabled={busy}>
-        {busy ? 'Signing In…' : 'Sign In'}
-      </button>
-      <p className="note">
-        New here? <Link href="/signup?next=/account">Create an account</Link> any time. Your
-        guest order will still be tracked by email.
-      </p>
-    </form>
-  )
-}
-
 // Everything comes from the catalog the shop edits in /admin/catalog: the first
 // offered material and its first color, the preselected layer height, and the
 // default infill snapped onto the infill list.
@@ -755,6 +616,10 @@ const readError = (err) =>
     ? 'This STL file appears to be damaged.'
     : err.message || 'Unable to open this STL.'
 
+const steps = ['Upload', 'Configure', 'Review']
+const NOTES_MAX = 1000
+const sizeOf = (files) => files.reduce((sum, file) => sum + file.size, 0)
+
 export default function Order({ catalog, viewer, savedAddresses = [] }) {
   const router = useRouter()
   const { settings: shop } = catalog
@@ -777,9 +642,14 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
   const [addressId, setAddressId] = useState(null)
   const [saveAddress, setSaveAddress] = useState(true)
   const [notes, setNotes] = useState('')
+  // Reference files for the shop (photos of where the part fits, drawings),
+  // each with `upload` once it's uploaded, like models.
+  const [attachments, setAttachments] = useAttachments()
   const [fieldErrors, setFieldErrors] = useState({})
   const [receipt, setReceipt] = useState(null)
   const title = useRef(null)
+  // Leaving drops the models picked on this page, so ask first.
+  const leaving = items.length ? 'Leave this order? The models you’ve added won’t be kept.' : null
 
   const colorsById = useMemo(
     () => Object.fromEntries(catalog.colors.map((c) => [c.id, c])),
@@ -947,6 +817,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     setActiveId(null)
     setReceipt(null)
     setNotes('')
+    setAttachments([])
     jump(0)
   }
 
@@ -967,22 +838,38 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     }
     setBusy(true)
     try {
-      // Upload the STLs straight to storage first. Files uploaded by an earlier
-      // attempt keep their upload, so fixing a detail doesn't upload them again.
+      // Upload the STLs, then the reference files, straight to storage first.
+      // Files uploaded by an earlier attempt keep their upload, so fixing a
+      // detail doesn't upload them again. One progress figure covers both.
       const uploads = new Map(parts.filter((part) => part.upload).map((part) => [part.id, part.upload]))
+      const attached = new Map(attachments.filter((file) => file.upload).map((file) => [file.id, file.upload]))
       const pending = parts.filter((part) => part.model && !part.upload)
+      const pendingFiles = attachments.filter((file) => !file.upload)
+      const models = pending.map((part) => part.model.file)
+      const total = sizeOf(models) + sizeOf(pendingFiles)
+      let done = 0
+      const progress = (bytes) => (fraction) => setUploading((done + fraction * bytes) / total)
+      if (total) setUploading(0)
       if (pending.length) {
-        setUploading(0)
-        const ids = await uploadFiles(
-          pending.map((part) => part.model.file),
-          setUploading,
-        )
+        const ids = await uploadFiles(models, progress(sizeOf(models)))
+        done += sizeOf(models)
         pending.forEach((part, i) => uploads.set(part.id, ids[i]))
         setItems((list) =>
           list.map((item) => (uploads.has(item.id) ? { ...item, upload: uploads.get(item.id) } : item)),
         )
-        setUploading(null)
       }
+      if (pendingFiles.length) {
+        const ids = await uploadFiles(
+          pendingFiles.map((file) => file.file),
+          progress(sizeOf(pendingFiles)),
+          { purpose: 'attachment' },
+        )
+        pendingFiles.forEach((file, i) => attached.set(file.id, ids[i]))
+        setAttachments((list) =>
+          list.map((file) => (attached.has(file.id) ? { ...file, upload: attached.get(file.id) } : file)),
+        )
+      }
+      setUploading(null)
       // items[i] holds the settings for the i-th model, plus its upload id and
       // file name, or its link if it's a linked model.
       const res = await fetch('/api/orders', {
@@ -997,6 +884,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
             infill: part.infill,
             quantity: part.quantity,
           })),
+          attachments: attachments.map((file) => ({ upload: attached.get(file.id), name: file.name })),
           contact,
           address: usingSaved ? undefined : newAddress,
           addressId: usingSaved ? addressId : undefined,
@@ -1008,7 +896,10 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       const data = await res.json().catch(() => ({}))
       if (res.status === 409) router.refresh() // the catalog changed: pick up what's offered now
       // An upload is gone (it expired): upload every file again next time.
-      if (res.status === 410) setItems((list) => list.map(({ upload, ...item }) => item))
+      if (res.status === 410) {
+        setItems((list) => list.map(({ upload, ...item }) => item))
+        setAttachments((list) => list.map(({ upload, ...file }) => file))
+      }
       if (!res.ok) {
         setFieldErrors(data.fieldErrors || {})
         setError(data.error || 'We couldn’t place your order. Please try again.')
@@ -1018,6 +909,12 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
         ...data.order,
         phone: contact.phone.trim(),
         lines: data.order.items.map((item, i) => ({ ...item, key: i, name: item.fileName })),
+        // The server answers in the order the files were sent, so the
+        // previews already in the page can stand in for the stored images.
+        attachments: (data.order.attachments || []).map((file, i) => ({
+          ...file,
+          preview: isViewableImage(file.contentType) ? attachments[i]?.preview : null,
+        })),
       })
       if (viewer) router.refresh()
       jump(3)
@@ -1059,10 +956,17 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     return (
       <div className="order-page">
         <div className="order-heading">
-          <h1>Order a Print</h1>
+          <div className="order-title">
+            <OrderPaths current="print" />
+            <h1>Order a Print</h1>
+          </div>
         </div>
         {shop.orderNotice && <p className="order-notice">{shop.orderNotice}</p>}
-        <p>Ordering is paused while we update our materials. Please check back soon.</p>
+        <p>Print orders are paused while we update our materials. Please check back soon.</p>
+        {/* Design and project requests don't depend on the catalog. */}
+        <div className="paused-project">
+          <ProjectLink />
+        </div>
       </div>
     )
 
@@ -1080,10 +984,13 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
   return (
     <div className="order-page">
       <div className="order-heading">
-        <h1 ref={title} tabIndex={-1}>
-          {stage === 3 ? 'Order Confirmation' : 'Order a Print'}
-        </h1>
-        {stage < 3 && <Progress stage={stage} jump={jump} />}
+        <div className="order-title">
+          {stage < 3 && <OrderPaths current="print" warn={leaving} />}
+          <h1 ref={title} tabIndex={-1}>
+            {stage === 3 ? 'Order Confirmation' : 'Order a Print'}
+          </h1>
+        </div>
+        {stage < 3 && <Progress steps={steps} stage={stage} jump={jump} />}
       </div>
       {shop.orderNotice && stage < 3 && <p className="order-notice">{shop.orderNotice}</p>}
       <div className="workbench">
@@ -1109,6 +1016,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
               error={error}
               count={parts.length}
               maxMb={shop.maxUploadMb}
+              leave={confirmLeave(leaving)}
             />
           )}
           {stage === 1 && active && (
@@ -1402,10 +1310,29 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                   name="notes"
                   label="Notes for the Shop (Optional)"
                   as="textarea"
-                  rows={2}
-                  maxLength={500}
+                  rows={3}
+                  maxLength={NOTES_MAX}
+                  placeholder="How it’ll be used, the finish you’re after, a date you need it by…"
                   value={notes}
+                  error={fieldErrors.notes}
+                  hint={
+                    notes.length > NOTES_MAX * 0.8 &&
+                    `${(NOTES_MAX - notes.length).toLocaleString('en-IN')} characters left`
+                  }
                   onChange={setNotes}
+                />
+                <Attachments
+                  compact
+                  label="Reference Files (Optional)"
+                  hint="Photos of where the part fits, a sketch or a drawing."
+                  items={attachments}
+                  setItems={(update) => {
+                    setAttachments(update)
+                    setFieldErrors(({ attachments, ...rest }) => rest)
+                  }}
+                  maxMb={shop.maxUploadMb}
+                  disabled={busy}
+                  error={fieldErrors.attachments}
                 />
                 <CallNotice
                   phone={contact.phone.trim()}
@@ -1446,6 +1373,12 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                 Reference <strong className="reference">{receipt.reference}</strong>
               </p>
               <Summary lines={receipt.lines} sums={receipt} label="Order Total" />
+              {receipt.attachments.length > 0 && (
+                <div className="receipt-files">
+                  <h3>Reference Files</h3>
+                  <AttachedFiles files={receipt.attachments} label="Reference Files" />
+                </div>
+              )}
               <p>
                 We’ve saved your order. Our team will call you
                 {receipt.phone ? (

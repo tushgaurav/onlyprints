@@ -1,0 +1,1019 @@
+/* The order flows' own additions: the switch between printing a model and a
+   custom project, reference files, and the project request. Builds on the
+   order page in interior.css and only scopes overrides, never restyles it. */
+
+/* ── Two ways to order ─────────────────────────────────────────────── */
+.order-title {
+  min-width: 0;
+}
+.interior .order-paths {
+  display: flex;
+  width: fit-content;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 14px;
+  background: #ecece8;
+  border-radius: 10px;
+}
+.interior .order-paths a {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-weight: 540;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.interior .order-paths a:hover {
+  color: var(--ink);
+}
+.interior .order-paths a[aria-current] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0001;
+}
+@media (min-width: 781px) {
+  /* Line the steps up with the title, not with the switch above it. */
+  .order-heading:has(.order-paths) {
+    align-items: flex-end;
+  }
+}
+
+/* The way to a custom project from the print flow's first step. */
+.interior .project-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 13px 16px 13px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fafaf8;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.interior .project-link:hover {
+  border-color: var(--orange);
+  background: #fff6f0;
+}
+.project-link-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #fff1e8;
+  color: var(--orange);
+}
+.project-link-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.project-link-text strong {
+  font-size: 14.5px;
+}
+.project-link-text small {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--soft);
+  font-weight: 430;
+}
+.project-link > svg {
+  flex: none;
+  color: var(--soft);
+}
+.project-link:hover > svg {
+  color: var(--orange);
+}
+.paused-project {
+  max-width: 520px;
+}
+
+/* A field's hint; an error takes the same slot at the same size. */
+.field-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 430;
+  line-height: 1.45;
+  color: var(--soft);
+}
+
+/* ── Reference files ───────────────────────────────────────────────── */
+.options .attachments {
+  margin-top: 18px;
+}
+.attach-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.attach-label {
+  font-size: 14px;
+  font-weight: 560;
+}
+.attach-count {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.interior .attach-hint {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.interior .attach-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  gap: 7px;
+}
+.interior .attach-list li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0;
+  padding: 6px 4px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.file-thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f1f1ed;
+  color: #575854;
+}
+.file-thumb[data-kind='cad'] {
+  background: #fff1e8;
+  color: var(--orange);
+}
+.file-thumb[data-kind='document'] {
+  background: #eef0ff;
+  color: #3a43a6;
+}
+.attach-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.attach-text strong,
+.attach-text small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.attach-text strong {
+  font-size: 14px;
+}
+.attach-text small {
+  font-size: 12.5px;
+  color: var(--soft);
+  font-weight: 430;
+  font-variant-numeric: tabular-nums;
+}
+.options .attach-remove {
+  flex: none;
+  width: 40px;
+  color: var(--soft);
+}
+.options .attach-remove:not(:disabled):hover {
+  color: #ae310b;
+  background: #fbeee8;
+}
+.attach-add {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+.options .attach-zone {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 128px;
+  padding: 16px 12px;
+  color: var(--ink);
+  background: #fafaf8;
+  border: 1.5px dashed #bbbcb5;
+  border-radius: 14px;
+}
+.attach-zone > * {
+  pointer-events: none;
+}
+.attach-zone svg {
+  color: var(--orange);
+  margin-bottom: 6px;
+}
+.attach-zone small {
+  font-size: 13px;
+  color: var(--soft);
+  font-weight: 420;
+}
+.options .attachments.compact .attach-zone {
+  flex-direction: row;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  background: none;
+  border-color: #c9c9c3;
+  border-radius: 12px;
+}
+.attachments.compact .attach-zone svg {
+  margin: 0;
+}
+/* Once there are files, adding more needs less room. */
+.options .attach-list + .attach-add .attach-zone {
+  flex-direction: row;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+}
+.attach-list + .attach-add .attach-zone svg {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+/* Phones get a second button that opens the camera and photo library. */
+.options .attach-photos {
+  display: none;
+  flex: none;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 16px;
+  color: var(--ink);
+  border: 1.5px dashed #c9c9c3;
+  border-radius: 12px;
+}
+.attach-photos svg {
+  color: var(--orange);
+}
+.options .attach-zone:not(:disabled):hover,
+.options .attachments.over .attach-zone,
+.options .attach-photos:not(:disabled):hover {
+  background: #fff5ef;
+  border-color: var(--orange);
+}
+.options .attach-zone:disabled,
+.options .attach-photos:disabled,
+.options .attach-remove:disabled {
+  opacity: 0.5;
+}
+.interior .attach-formats {
+  margin-top: 7px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.interior .attach-notice {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fff6d8;
+  color: #6b4700;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.attach-problems {
+  margin-top: 8px;
+}
+.interior .attach-problems p {
+  color: #ae310b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.interior .attach-problems p + p {
+  margin-top: 3px;
+}
+@media (pointer: coarse) {
+  .options .attach-photos {
+    display: flex;
+  }
+  .attach-zone .when-fine {
+    display: none;
+  }
+  .attachments:not(.compact) .attach-add {
+    flex-direction: column;
+  }
+  .attachments:not(.compact) .attach-zone {
+    min-height: 104px;
+  }
+  .attachments .attach-list + .attach-add {
+    flex-direction: row;
+  }
+}
+@media (max-width: 520px) {
+  .attachments.compact .when-fine {
+    display: none;
+  }
+  /* Keeps iOS from zooming into the field, like the inputs above it. */
+  .options textarea {
+    font-size: 16px;
+  }
+}
+
+/* Reference files on the print order's confirmation. */
+.receipt-files {
+  margin: -8px 0 22px;
+}
+.options .receipt-files h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.receipt-files .attach-list {
+  margin-top: 0;
+}
+
+/* ── Custom project request ────────────────────────────────────────── */
+/* clip, unlike hidden, doesn't make a scroll box, so the brief can stick. */
+.workbench.project-bench {
+  overflow: clip;
+}
+
+/* The live brief in the left column. */
+.brief {
+  min-width: 0;
+  min-height: 540px;
+  background-color: #eae9e5;
+  background-image:
+    linear-gradient(#191a1c0a 1px, transparent 1px), linear-gradient(90deg, #191a1c0a 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: center;
+}
+.brief-toggle {
+  display: none;
+}
+.brief-body {
+  position: sticky;
+  top: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 22px;
+  padding: 27px clamp(22px, 3vw, 44px) 36px;
+}
+.brief-label {
+  justify-self: stretch;
+  font-size: 13px;
+  font-weight: 530;
+  color: #515251;
+}
+.brief-card {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 440px);
+  padding: 22px 22px 20px;
+  border-radius: 16px;
+  background: white;
+  box-shadow:
+    0 1px 0 #0000000a,
+    0 14px 34px #2417091a;
+}
+.interior .brief-service {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.brief-service::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.interior .brief-service.none {
+  color: var(--soft);
+  font-weight: 480;
+}
+.brief-service.none::before {
+  background: #c7c7c2;
+}
+.interior .brief-title {
+  font-size: 22px;
+  font-weight: 580;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.interior .brief-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+  overflow: hidden;
+  font-size: 14px;
+  color: #444543;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* Stand-ins for the name and description until they're typed. */
+.brief-blank {
+  display: block;
+}
+.brief-blank.title {
+  width: 62%;
+  height: 18px;
+  margin: 3px 0;
+  border-radius: 6px;
+  background: #efefeb;
+}
+.brief-blank.lines {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+.brief-blank.lines span {
+  height: 10px;
+  border-radius: 5px;
+  background: #f2f2ee;
+}
+.brief-blank.lines span:nth-child(2) {
+  width: 88%;
+}
+.brief-blank.lines span:nth-child(3) {
+  width: 55%;
+}
+.interior .brief-files,
+.interior .brief-chips {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.interior .brief-files li,
+.interior .brief-chips li {
+  margin: 0;
+  padding: 0;
+}
+.brief-files .file-thumb,
+.brief-files .more {
+  width: 46px;
+  height: 46px;
+}
+.brief-files .more {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #f1f1ed;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--soft);
+}
+.interior .brief-chips li {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #f3f3ef;
+  font-size: 12.5px;
+  font-weight: 520;
+  line-height: 1.4;
+}
+.brief-chips span {
+  color: var(--soft);
+  font-weight: 430;
+}
+.interior .brief-empty {
+  font-size: 13px;
+}
+.interior .brief-how {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  width: min(100%, 440px);
+  counter-reset: how;
+}
+.interior .brief-how li {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0 0 0 38px;
+  counter-increment: how;
+}
+.brief-how li::before {
+  content: counter(how);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: inset 0 0 0 1px #d6d6d1;
+  font-size: 12px;
+  font-weight: 600;
+}
+.brief-how strong {
+  font-size: 13.5px;
+  font-weight: 580;
+}
+.brief-how span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+/* On short screens the steps would push the brief below the fold. */
+@media (min-width: 781px) and (max-height: 720px) {
+  .brief:not([data-stage='0']) .brief-how {
+    display: none;
+  }
+}
+
+/* Service step */
+.interior .service-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  gap: 9px;
+}
+.interior .service-list li {
+  margin: 0;
+  padding: 0;
+}
+.options .service-option {
+  width: 100%;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 14px 14px 14px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+.options .service-option:hover {
+  border-color: #c9c9c3;
+  background: #fafaf8;
+}
+.options .service-option[aria-current] {
+  border-color: var(--orange);
+  box-shadow: inset 0 0 0 0.5px var(--orange);
+  background: #fff6f0;
+}
+.service-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #fff1e8;
+  color: var(--orange);
+}
+.service-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.service-text strong {
+  font-size: 16px;
+  letter-spacing: -0.035em;
+}
+.service-text > span {
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-weight: 430;
+  color: #444543;
+}
+.service-text small {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-weight: 430;
+  color: var(--soft);
+}
+.service-option > svg {
+  flex: none;
+  align-self: center;
+  color: var(--soft);
+}
+.service-option:hover > svg,
+.service-option[aria-current] > svg {
+  color: var(--orange);
+}
+.interior .has-file {
+  margin-top: 18px;
+  font-size: 13.5px;
+  text-align: center;
+}
+.interior .has-file a {
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.interior .has-file a:hover {
+  color: #c43e08;
+}
+
+/* Details step */
+.project-page .options .row .minor {
+  flex: none;
+  white-space: nowrap;
+}
+.interior .chosen-service {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.chosen-service .service-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+.chosen-service .service-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.chosen-service strong {
+  color: var(--ink);
+}
+.hints {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f6f6f3;
+}
+.hints > span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 560;
+}
+.interior .hints ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 2px 14px;
+}
+.interior .hints li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #444543;
+}
+.hints svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-top: 2px;
+  color: var(--orange);
+}
+.options .brief-field textarea {
+  min-height: 150px;
+}
+.field-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.field-foot .count {
+  flex: none;
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.options form .choices {
+  margin-top: 18px;
+}
+.options .choices legend {
+  margin-bottom: 9px;
+  font-size: 14px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.options form label.chip {
+  position: relative;
+  display: block;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 520;
+}
+/* The real input covers the chip, invisible, so it keeps its own clicks,
+   keyboard and form semantics. */
+.options .chip input[type] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chip span {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #d9d9d5;
+  border-radius: 99px;
+  background: white;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.chip:hover span {
+  background: #f6f6f3;
+}
+.chip input:checked + span {
+  border-color: var(--orange);
+  box-shadow: inset 0 0 0 0.5px var(--orange);
+  background: #fff6f0;
+}
+.chip input:focus-visible + span {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+.chip input[aria-invalid='true'] + span {
+  border-color: #ae310b;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+.interior .link-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 6px;
+}
+.interior .link-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 1px 1px 1px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  font-size: 13.5px;
+}
+.interior .link-list a {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-decoration-color: #c9c9c3;
+  text-underline-offset: 3px;
+}
+.interior .link-list a:hover {
+  color: #c43e08;
+}
+.options .link-list .attach-remove {
+  width: 38px;
+  min-height: 38px;
+}
+
+/* Contact step */
+.request-summary {
+  margin-top: 26px;
+  padding: 12px 16px 14px;
+  border-radius: 12px;
+  background: #f6f6f3;
+}
+.options .request-summary h3 {
+  font-size: 15px;
+}
+.options .request-summary .minor {
+  min-height: 32px;
+}
+.interior .request-service {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #bd3b0b;
+}
+.request-title {
+  display: block;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.interior .request-brief {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin-top: 3px;
+  font-size: 13px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.request-summary dl,
+.receipt .sent {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.request-summary dl {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.request-summary dl div,
+.receipt .sent div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.request-summary dt,
+.receipt .sent dt {
+  flex: none;
+  color: var(--soft);
+}
+.request-summary dd,
+.receipt .sent dd {
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  font-weight: 520;
+  overflow-wrap: anywhere;
+}
+
+/* Confirmation */
+.receipt .sent {
+  margin: 18px 0 24px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f6f6f3;
+  font-size: 14px;
+}
+.project-page .receipt h3 {
+  font-size: 16px;
+}
+.interior .next-steps {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 4px;
+  display: grid;
+  gap: 10px;
+  counter-reset: next;
+}
+.interior .next-steps li {
+  position: relative;
+  margin: 0;
+  padding-left: 36px;
+  counter-increment: next;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #444543;
+}
+.next-steps li::before {
+  content: counter(next);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff1e8;
+  color: #b23c0a;
+  font-size: 12px;
+  font-weight: 600;
+}
+.next-steps strong {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Phones: the brief folds into a bar above the form, and only while there's
+   something to show and edit. */
+@media (max-width: 780px) {
+  .brief {
+    min-height: 0;
+    background: #f3f3ef;
+    border-bottom: 1px solid var(--line);
+  }
+  .brief[data-stage='0'],
+  .brief[data-stage='3'] {
+    display: none;
+  }
+  .brief-toggle {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    border-radius: 0;
+    font-size: 14px;
+    text-align: left;
+  }
+  .brief-toggle:hover {
+    background: #ecece8;
+  }
+  .brief-toggle strong {
+    flex: none;
+    font-weight: 580;
+  }
+  .brief-toggle span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--soft);
+    font-weight: 450;
+  }
+  .brief-toggle small {
+    flex: none;
+    font-size: 12.5px;
+    color: var(--soft);
+    font-weight: 450;
+  }
+  .brief-toggle svg {
+    flex: none;
+    transition: transform 0.2s;
+  }
+  .brief[data-open='true'] .brief-toggle svg {
+    transform: rotate(180deg);
+  }
+  .brief[data-open='false'] .brief-body {
+    display: none;
+  }
+  .brief-body {
+    position: static;
+    padding: 0 16px 18px;
+  }
+  .brief-label,
+  .interior .brief-how {
+    display: none;
+  }
+  .brief-card {
+    width: 100%;
+    padding: 16px;
+    box-shadow: 0 1px 2px #0000000d;
+  }
+  .interior .brief-title {
+    font-size: 18px;
+  }
+}
+@media (max-width: 420px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .options .service-option {
+    gap: 12px;
+    padding: 13px 12px;
+  }
+  .service-option .service-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brief-toggle svg,
+  .chip span,
+  .interior .project-link {
+    transition: none;
+  }
+}

@@ -21,6 +21,7 @@ const paths = {
   rotate: 'M3 8a5 5 0 1 0 1.5-3.5M3 2.5v2.5h2.5',
   link: 'M6.7 9.3a2.6 2.6 0 0 0 3.7 0l2.2-2.2a2.6 2.6 0 0 0-3.7-3.7l-.6.6M9.3 6.7a2.6 2.6 0 0 0-3.7 0L3.4 8.9a2.6 2.6 0 0 0 3.7 3.7l.6-.6',
   external: 'M9 2.5h4.5V7M13.5 2.5 8 8M11.5 9.5v4h-9v-9h4',
+  brief: 'M4 2.5h5.5L12 5v8.5H4zM9.5 2.5V5H12M6 8h4M6 10.5h2.5',
 }
 
 export default function Icon({ name, size = 16, className }) {

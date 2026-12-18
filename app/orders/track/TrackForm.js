@@ -10,7 +10,7 @@ export default function TrackForm({ reference }) {
     <>
       <form className="track-form" action={action}>
         <label>
-          Order Reference
+          Order or Request Reference
           <input
             name="reference"
             required
@@ -21,7 +21,7 @@ export default function TrackForm({ reference }) {
           />
         </label>
         <label>
-          Email Used at Checkout
+          Email You Used
           <input
             name="email"
             type="email"
@@ -32,7 +32,7 @@ export default function TrackForm({ reference }) {
           />
         </label>
         <button className="primary" disabled={pending}>
-          {pending ? 'Looking Up…' : 'Track Order'} <Arrow />
+          {pending ? 'Looking Up…' : 'Look Up'} <Arrow />
         </button>
       </form>
       {state.error && (

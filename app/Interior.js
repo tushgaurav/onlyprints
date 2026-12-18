@@ -28,6 +28,9 @@ export default function Interior({ current, role, children }) {
           <img src="/brand/onlyprints.svg" alt="OnlyPrints" width="145" height="30" />
         </Link>
         <nav aria-label="Main">
+          <Link href="/services" aria-current={current === 'services' ? 'page' : undefined}>
+            Services
+          </Link>
           <Link href="/about" aria-current={current === 'about' ? 'page' : undefined}>
             About Us
           </Link>

@@ -39,6 +39,12 @@ export default async function Kit() {
           ))}
           <span className="tag tag-outline">Default</span>
         </div>
+        <div className="kit-row">
+          {statuses.map((s) => (
+            <StatusTag key={s} status={s} kind="project" />
+          ))}
+          <span className="tag tag-sm kind-tag">Project</span>
+        </div>
       </Section>
       <Section id="toasts" title="Toasts">
         <ToastDemo />

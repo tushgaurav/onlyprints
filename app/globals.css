@@ -212,7 +212,13 @@ a:focus-visible {
     width: 92vw;
   }
 }
-@media (max-width: 540px) {
+/* Admins get an Admin link too, which takes About Us's place when space is short. */
+@media (max-width: 720px) {
+  .bar nav:has([href='/admin']) [href='/about'] {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
   .bar {
     padding: 6px;
   }
@@ -227,7 +233,41 @@ a:focus-visible {
     padding-inline: 13px;
   }
 }
+/* Four links and the logo share a phone's width: tighten, then keep only the
+   logo's mark (the left 48 of its 234 units). */
+@media (max-width: 560px) {
+  .bar nav {
+    gap: 2px;
+  }
+  .bar a {
+    padding-inline: 8px;
+  }
+  .bar .order-link {
+    padding-inline: 12px;
+  }
+  .bar .order-link svg {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  .bar .home img {
+    width: 29px;
+    height: 29px;
+    object-fit: cover;
+    object-position: left;
+  }
+}
 @media (max-width: 359px) {
+  .bar nav {
+    gap: 0;
+  }
+  .bar a {
+    padding-inline: 6px;
+    font-size: 12.5px;
+  }
+  .bar .order-link {
+    padding-inline: 9px;
+  }
   .controls button {
     width: 36px;
   }
