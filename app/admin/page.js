@@ -16,7 +16,8 @@ import DailyBars from './DailyBars'
 import AdvanceButton from './AdvanceButton'
 import OrdersTable, { JobSummary, KindTag } from './OrdersTable'
 
-export const metadata = { title: 'Overview' }
+// The layout's title template only reaches child routes, not this page.
+export const metadata = { title: { absolute: 'Overview - OnlyPrints Admin' } }
 
 // "2 orders waiting for review, 1 new project request, 1 on the printer and 1
 // with the courier." newProjects: requests still at 'placed' (also in byStatus),

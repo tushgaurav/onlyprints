@@ -13,7 +13,7 @@ import './ui/ui.css'
 import './admin.css'
 
 export const metadata = {
-  title: { default: 'Workshop · OnlyPrints', template: '%s · OnlyPrints Workshop' },
+  title: { default: 'OnlyPrints Admin', template: '%s - OnlyPrints Admin' },
   robots: { index: false },
 }
 
