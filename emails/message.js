@@ -9,8 +9,8 @@ import { trackUrl } from './_components/Order'
 //   are kept. Nothing in it is read as HTML or Markdown.
 // name: the customer's name, for the greeting. Leave out for no greeting.
 // heading: an optional title above the message.
-// order: an optional { reference, url } the message is about; url defaults
-//   to guest tracking.
+// order: an optional { reference, url, kind } the message is about; url
+//   defaults to guest tracking, and kind 'project' calls it a request.
 // action: an optional { label, url } button under the message.
 // sender: who signs it ("Tushar"). The sign-off always adds OnlyPrints.
 export default function Message({ subject, body = '', name, heading, order, action, sender }) {
@@ -34,7 +34,7 @@ export default function Message({ subject, body = '', name, heading, order, acti
           columns={[
             [
               {
-                label: 'About Your Order',
+                label: order.kind === 'project' ? 'About Your Request' : 'About Your Order',
                 value: (
                   <Link href={order.url || trackUrl(order.reference)} style={referenceLink}>
                     {order.reference}

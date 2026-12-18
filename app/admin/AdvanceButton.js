@@ -4,9 +4,11 @@ import { updateStatusAction } from './actions'
 import { actionsFor, doneFor } from './vocabulary'
 import Button from './ui/Button'
 import { toast } from './ui/toast'
+import { emailNote, toastEmailError } from './emailToast'
 
 // One-click "next step" for a job in a list. Pending spinner on the button,
 // toast when saved; the list re-renders from the server once revalidated.
+// Like the order page's default, it emails the customer about the new status.
 export default function AdvanceButton({ reference, next, kind, variant = 'secondary' }) {
   const [pending, startTransition] = useTransition()
   return (
@@ -21,14 +23,16 @@ export default function AdvanceButton({ reference, next, kind, variant = 'second
           const data = new FormData()
           data.set('reference', reference)
           data.set('status', next)
+          data.set('notify', 'on')
           let result
           try {
             result = await updateStatusAction({}, data)
           } catch {
             result = { error: 'Couldn’t reach the server. Try again.' }
           }
-          if (result?.error) toast.error(result.error, { description: reference })
-          else toast(doneFor(kind)[next], { description: reference })
+          if (result?.error) return toast.error(result.error, { description: reference })
+          toast(doneFor(kind)[next], { description: [reference, emailNote(result.email)].filter(Boolean).join('. ') })
+          toastEmailError(result.email)
         })
       }
     >
