@@ -35,14 +35,12 @@ export default function Interior({ current, role, children }) {
             About Us
           </Link>
           <AccountLink current={current} role={role} />
-          <NavLink
-            href="/order"
-            className="order-nav"
-            prefetch={current !== 'order'}
-            aria-current={current === 'order' ? 'page' : undefined}
-          >
-            Order <Arrow />
-          </NavLink>
+          {/* The order pages are the destination, so the call to action would only point back at itself. */}
+          {current !== 'order' && (
+            <NavLink href="/order" className="order-nav" prefetch>
+              Order <Arrow />
+            </NavLink>
+          )}
         </nav>
       </header>
       <main>{children}</main>
