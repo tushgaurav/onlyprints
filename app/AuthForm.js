@@ -30,6 +30,8 @@ export default function AuthForm({ mode, next }) {
           name: values.name.trim(),
           email: values.email.trim(),
           password: values.password,
+          // Where the link in the verification email lands.
+          callbackURL: next || '/account',
         })
       : await authClient.signIn.email({ email: values.email.trim(), password: values.password })
     if (error) {
@@ -104,6 +106,11 @@ export default function AuthForm({ mode, next }) {
           {busy ? 'One Moment…' : signup ? 'Create Account' : 'Sign In'} <Arrow />
         </button>
       </form>
+      {!signup && (
+        <p className="auth-switch">
+          <Link href="/forgot-password">Forgot your password?</Link>
+        </p>
+      )}
       <p className="auth-switch">
         {signup ? (
           <>

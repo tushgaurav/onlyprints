@@ -63,8 +63,8 @@ shop), customer accounts, guest checkout and an admin dashboard. Next.js 16
   orders can be tracked at `/orders/track` with the reference and checkout email,
   for example `OP-5EED0002` with `ananya@example.com`.
 
-Email verification and password reset are off because there's no mail provider
-yet (see `lib/auth.js`). Payment isn't collected: orders are saved and the shop
+New accounts get a verification email but can sign in before verifying, and
+`/forgot-password` sends a reset link (see [Emails](#emails)). Payment isn't collected: orders are saved and the shop
 confirms the price before printing.
 
 ## Managing the catalog
@@ -123,6 +123,44 @@ Every save calls `updateTag('catalog')`, so the order page shows the change on
 the next load. `npm run db:seed -- --reset-catalog` writes the database
 directly and can't reach a running app's cache: save anything in
 `/admin/catalog` afterwards (or clear `.next/cache` and restart) to see it.
+
+## Emails
+
+Templates live in `emails/`, one file per email, built from
+[React Email](https://react.email) components (imported from `react-email`).
+Like the rest of the app they're `.js` files with JSX. The shared frame
+(wordmark, colors, footer) and the heading, paragraph, button and link pieces
+are in `emails/_components/Layout.js`. The preview server ignores folders that
+start with `_`. So far there are `verify-email.js` and `reset-password.js` for
+the Better Auth hooks in `lib/auth.js`, both taking `{ name, url }`.
+
+- **Preview:** `npm run email:dev` and open http://localhost:3001. Each
+  template renders with its `PreviewProps` and reloads on save. To add one,
+  create `emails/<name>.js` with a default export and `PreviewProps`.
+- **Send from server code:** `sendEmail({ to, subject, template })` in
+  `lib/email.js` (server-only) renders the template to HTML and plain text and
+  sends both through Amazon SES (`lib/ses.js`). `renderEmail(element)` returns
+  `{ html, text }` without sending.
+
+```js
+import { sendEmail } from '@/lib/email'
+import VerifyEmail from '@/emails/verify-email'
+
+await sendEmail({ to: user.email, subject: 'Verify Your Email', template: <VerifyEmail name={user.name} url={url} /> })
+```
+
+- **Settings:** the `SES_*` variables in `.env.example`. The `SES_FROM` domain
+  must be verified in `SES_REGION`, and the key needs `ses:SendEmail`. Without
+  `SES_FROM`, development prints each email (with its links) to the server log
+  instead of sending it. Production throws.
+- **Check the setup:** `npm run email:test -- you@example.com` sends one plain
+  test email and explains the usual SES errors. While the SES account is in the
+  sandbox it can only send to verified addresses and to the simulator
+  (`success@simulator.amazonses.com`, `bounce@…`, `complaint@…`).
+
+Better Auth sends the verification email on sign-up and the reset email from
+`/forgot-password`, after the response (`advanced.backgroundTasks` with Next's
+`after()`), so a failed send is logged rather than shown to the user.
 
 ## Architecture
 
