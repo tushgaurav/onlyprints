@@ -1,13 +1,13 @@
 'use client'
 import { useTransition } from 'react'
 import { updateStatusAction } from './actions'
-import { statusActions, statusDone } from '@/lib/status'
+import { actionsFor, doneFor } from './vocabulary'
 import Button from './ui/Button'
 import { toast } from './ui/toast'
 
 // One-click "next step" for a job in a list. Pending spinner on the button,
 // toast when saved; the list re-renders from the server once revalidated.
-export default function AdvanceButton({ reference, next, variant = 'secondary' }) {
+export default function AdvanceButton({ reference, next, kind, variant = 'secondary' }) {
   const [pending, startTransition] = useTransition()
   return (
     <Button
@@ -28,11 +28,11 @@ export default function AdvanceButton({ reference, next, variant = 'secondary' }
             result = { error: 'Couldn’t reach the server. Try again.' }
           }
           if (result?.error) toast.error(result.error, { description: reference })
-          else toast(statusDone[next], { description: reference })
+          else toast(doneFor(kind)[next], { description: reference })
         })
       }
     >
-      {statusActions[next]}
+      {actionsFor(kind)[next]}
     </Button>
   )
 }

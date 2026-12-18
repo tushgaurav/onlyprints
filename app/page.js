@@ -99,7 +99,7 @@ export default function Home() {
   const ready = status === 'ready'
   return (
     <main className="studio" data-status={status}>
-      <h1>OnlyPrints — 3D Printing on Demand</h1>
+      <h1>OnlyPrints — 3D Printing, Design &amp; CAD, Prototyping and Engineering Samples</h1>
       {!ready && (
         <picture>
           <source media="(max-aspect-ratio: 94/100)" srcSet={portrait} />
@@ -115,6 +115,9 @@ export default function Home() {
           <img src="/brand/onlyprints-light.svg" width="140" height="29" alt="" />
         </button>
         <nav aria-label="Main">
+          <Link className="about-link" href="/services">
+            Services
+          </Link>
           <Link className="about-link" href="/about">
             About Us
           </Link>

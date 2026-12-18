@@ -1,7 +1,8 @@
 import NavLink from '../../NavLink'
 import { requireAdmin } from '@/lib/session'
 import { isOrderSort, listOrders, statusCounts } from '@/lib/admin-data'
-import { isStatus, statuses, statusLabels } from '@/lib/status'
+import { isStatus, statuses, statusLabel } from '@/lib/status'
+import { orderKinds } from '@/lib/services'
 import PageHeader from '../ui/PageHeader'
 import EmptyState from '../ui/EmptyState'
 import SearchField from '../ui/SearchField'
@@ -12,17 +13,26 @@ import OrdersTable from '../OrdersTable'
 
 export const metadata = { title: 'Orders' }
 
+// The kind filter: print orders and project requests share one list.
+const kinds = [
+  { value: '', label: 'All', one: 'order' },
+  { value: 'print', label: 'Prints', one: 'print order' },
+  { value: 'project', label: 'Projects', one: 'project request' },
+]
+
 export default async function AdminOrders({ searchParams }) {
   await requireAdmin('/admin/orders')
   const params = await searchParams
   const status = isStatus(params.status) ? params.status : ''
+  const kind = orderKinds.includes(params.kind) ? params.kind : ''
   const q = typeof params.q === 'string' ? params.q.slice(0, 100) : ''
   const sort = isOrderSort(params.sort) ? params.sort : '-placed'
   const page = Math.max(1, Number.parseInt(params.page, 10) || 1)
-  const [result, counts] = await Promise.all([listOrders({ status, q, sort, page }), statusCounts()])
+  const [result, counts] = await Promise.all([listOrders({ status, kind, q, sort, page }), statusCounts({ kind })])
   const now = Date.now()
   const href = (patch) => {
     const query = new URLSearchParams({
+      ...(kind && { kind }),
       ...(status && { status }),
       ...(q && { q }),
       ...(sort !== '-placed' && { sort }),
@@ -31,13 +41,44 @@ export default async function AdminOrders({ searchParams }) {
     for (const [k, v] of [...query]) if (!v || (k === 'sort' && v === '-placed')) query.delete(k)
     return '/admin/orders' + (query.size ? '?' + query : '')
   }
-  const filtered = Boolean(q || status)
+  const filtered = Boolean(q || status || kind)
+  const { one } = kinds.find((k) => k.value === kind)
+  const many = one + 's'
+  // Status words follow the kind: "Request received" when only projects show.
+  const label = (s) => statusLabel(s, kind)
+
+  // "placed print orders", or "project requests at “Request received”".
+  const scope = !status
+    ? many
+    : kind === 'project'
+      ? `project requests at “${label(status)}”`
+      : `${label(status).toLowerCase()} ${many}`
+
   return (
     <>
       <PageHeader
         title="Orders"
-        meta={<span>{count(counts.total, 'order')} in total</span>}
-        actions={<SearchField placeholder="Reference, name or email" label="Search orders" />}
+        meta={<span>{count(counts.total, one)} in total</span>}
+        actions={
+          <>
+            <nav className="segmented segmented-links" aria-label="Filter by kind">
+              {kinds.map((k) => (
+                <NavLink
+                  key={k.label}
+                  href={href({ kind: k.value, page: '' })}
+                  aria-current={kind === k.value ? 'page' : undefined}
+                  scroll={false}
+                >
+                  {k.label}
+                  {k.value && counts.byKind?.[k.value] != null && (
+                    <span className="segmented-count">{counts.byKind[k.value]}</span>
+                  )}
+                </NavLink>
+              ))}
+            </nav>
+            <SearchField placeholder="Reference, name, email or title" label="Search orders" />
+          </>
+        }
       />
 
       <div className="list-block">
@@ -52,7 +93,7 @@ export default async function AdminOrders({ searchParams }) {
               aria-current={status === s ? 'page' : undefined}
               scroll={false}
             >
-              {statusLabels[s]} <span className="tab-count">{counts.byStatus[s] ?? 0}</span>
+              {label(s)} <span className="tab-count">{counts.byStatus[s] ?? 0}</span>
             </NavLink>
           ))}
         </nav>
@@ -63,22 +104,29 @@ export default async function AdminOrders({ searchParams }) {
             now={now}
             sort={sort}
             href={href}
-            caption={status ? `${statusLabels[status]} orders` : 'All orders'}
+            caption={status ? scope[0].toUpperCase() + scope.slice(1) : `All ${many}`}
           />
         ) : counts.total === 0 ? (
-          <EmptyState
-            title="No orders yet"
-            action={
-              <NavLink className={buttonClass({ variant: 'secondary' })} href="/order">
-                Open the order page
-              </NavLink>
-            }
-          >
-            When a customer uploads a model and checks out, the order lands here waiting for review.
-          </EmptyState>
+          kind === 'project' ? (
+            <EmptyState title="No project requests yet">
+              When a customer asks for design, prototyping or engineering samples, the request lands here waiting
+              for review.
+            </EmptyState>
+          ) : (
+            <EmptyState
+              title={`No ${many} yet`}
+              action={
+                <NavLink className={buttonClass({ variant: 'secondary' })} href="/order">
+                  Open the order page
+                </NavLink>
+              }
+            >
+              When a customer uploads a model and checks out, the order lands here waiting for review.
+            </EmptyState>
+          )
         ) : (
           <EmptyState
-            title={q ? `No orders match “${q}”` : `No ${statusLabels[status].toLowerCase()} orders`}
+            title={q ? `No ${many} match “${q}”` : `No ${scope}`}
             action={
               filtered && (
                 <NavLink className={buttonClass({ variant: 'secondary' })} href="/admin/orders">
@@ -88,15 +136,17 @@ export default async function AdminOrders({ searchParams }) {
             }
           >
             {q
-              ? `Search looks at the order reference, the customer’s name and their email${status ? `, within ${statusLabels[status].toLowerCase()} orders` : ''}.`
-              : 'Orders move here as they reach this step.'}
+              ? `Search looks at the order reference, the customer’s name and email, and project titles${status || kind ? ', within the filters above' : ''}.`
+              : status
+                ? `${kind === 'project' ? 'Requests' : 'Orders'} move here as they reach this step.`
+                : 'Nothing here yet.'}
           </EmptyState>
         )}
 
         {result.pages > 1 && (
           <div className="pager">
             <span>
-              Page {page} of {result.pages}, {count(result.total, 'order')}
+              Page {page} of {result.pages}, {count(result.total, one)}
             </span>
             <div className="pager-links">
               {page > 1 && (

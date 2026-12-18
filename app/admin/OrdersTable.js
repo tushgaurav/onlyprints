@@ -3,10 +3,22 @@ import StatusTag from './ui/StatusTag'
 import TableNav from './ui/TableNav'
 import Icon from './ui/Icon'
 import { ago, formatDateTime, isoTime, money } from './ui/format'
+import { isProject, serviceName } from '@/lib/services'
 
-// The job a row stands for: first model's filament and how many prints.
-export function JobSummary({ items }) {
-  const [first, ...rest] = items
+// The job a row stands for: a project's title and service, or the first
+// model's filament and how many prints.
+export function JobSummary({ order }) {
+  if (isProject(order))
+    return (
+      <span className="job-summary">
+        <Icon name="brief" size={14} className="job-glyph" />
+        <span>
+          {order.projectTitle || 'Untitled request'}
+          <span className="job-summary-sub">{serviceName(order.service)}</span>
+        </span>
+      </span>
+    )
+  const [first, ...rest] = order.items
   if (!first) return <span className="muted">No items</span>
   return (
     <span className="job-summary">
@@ -20,8 +32,21 @@ export function JobSummary({ items }) {
   )
 }
 
-// An order's total; linked models aren't in it until the shop quotes them.
+// Says a row is a project request, beside its reference.
+export function KindTag({ order }) {
+  return isProject(order) ? <span className="tag tag-sm kind-tag">Project</span> : null
+}
+
+// An order's total. A quote, once the shop has one, is the price; until then a
+// project has none, and linked models aren't in the estimate.
 function Total({ order }) {
+  if (order.quotedTotal != null)
+    return isProject(order) ? (
+      money(order.quotedTotal)
+    ) : (
+      <span title={`Quoted. The order page estimated ${money(order.total)}.`}>{money(order.quotedTotal)}</span>
+    )
+  if (isProject(order)) return <span className="muted">To quote</span>
   const linked = order.items.filter((item) => item.link).length
   if (!linked) return money(order.total)
   if (linked === order.items.length) return <span className="muted">To quote</span>
@@ -34,6 +59,13 @@ function Total({ order }) {
       </small>
     </>
   )
+}
+
+// The line under the customer's name: their city and whether they checked out
+// as a guest. A project has no address (so no city) until the call.
+function CustomerSub({ order }) {
+  const text = [order.city, !order.userId && 'guest'].filter(Boolean).join(', ')
+  return text ? <span className="cell-sub">{text.charAt(0).toUpperCase() + text.slice(1)}</span> : null
 }
 
 // Sortable header: a link that flips direction; aria-sort tells assistive tech.
@@ -75,22 +107,20 @@ export default function OrdersTable({ rows, now = Date.now(), sort, href, captio
                 <NavLink className="row-link ref" href={`/admin/orders/${o.reference}`}>
                   {o.reference}
                 </NavLink>
-                {hideCustomer && <span className="cell-sub">{o.city}</span>}
+                <KindTag order={o} />
+                {hideCustomer && o.city && <span className="cell-sub">{o.city}</span>}
               </td>
               {!hideCustomer && (
                 <td>
                   {o.name}
-                  <span className="cell-sub">
-                    {o.city}
-                    {!o.userId && ', guest'}
-                  </span>
+                  <CustomerSub order={o} />
                 </td>
               )}
               <td className="col-opt">
-                <JobSummary items={o.items} />
+                <JobSummary order={o} />
               </td>
               <td>
-                <StatusTag status={o.status} />
+                <StatusTag status={o.status} kind={o.kind} />
               </td>
               <td className="col-opt nowrap">
                 <time dateTime={isoTime(o.createdAt)} title={formatDateTime(o.createdAt)}>

@@ -1,4 +1,5 @@
-// Idempotent seed: catalog, settings, admin user, demo customers and demo orders.
+// Idempotent seed: catalog, settings, admin user, demo customers, demo orders
+// and demo project requests.
 // Run with `npm run db:seed` (loads .env.local). Safe to run repeatedly: existing
 // rows are left alone, so catalog edits made in the admin survive a re-seed.
 //
@@ -26,7 +27,8 @@ import {
 } from '../db/schema.js'
 import { createS3, modelKey, putObject } from '../lib/s3.js'
 import { parseStl } from '../lib/stl.js'
-import { priceLine, totals } from '../lib/pricing.js'
+import { money, priceLine, totals } from '../lib/pricing.js'
+import { RECOMMEND_MATERIAL, validateProject } from '../lib/services.js'
 
 const { db, client } = createDb()
 const log = (...args) => console.log('·', ...args)
@@ -513,6 +515,149 @@ async function seedOrders(userIds, adminId) {
   }
 }
 
+// ── Demo project requests ───────────────────────────────────────────────────
+
+// Design, prototyping and samples requests: orders of kind 'project' with no
+// items, no money until the shop quotes, and delivery settled on the call.
+const projectSeed = [
+  {
+    ref: 'OP-5EED0019',
+    user: 'priya',
+    contact: { name: 'Priya Sharma', email: 'demo@onlyprints.test', phone: '+919876543210' },
+    service: 'design',
+    title: 'Replacement latch for a kitchen cabinet',
+    brief:
+      'The plastic latch on our kitchen cabinet snapped and the maker no longer sells spares. I still have the broken pieces.\n\nThe latch is about 42 mm long and 18 mm wide, with two screw holes 32 mm apart. It needs to click shut and hold the door closed.',
+    details: {
+      quantity: '2-5',
+      timeline: 'two-weeks',
+      budget: 'under-2k',
+      material: 'PETG',
+      size: 'About 42 × 18 × 12 mm',
+      deliverables: ['parts', 'files'],
+    },
+    status: 'placed',
+    daysAgo: 0.4,
+  },
+  {
+    ref: 'OP-5EED0020',
+    contact: { name: 'Kavya Reddy', email: 'kavya@example.com', phone: '+919866123456' },
+    company: 'Tessel Labs',
+    service: 'samples',
+    title: 'Sensor housing field-test batch',
+    brief:
+      'We need housings for an outdoor soil-moisture sensor to test in the field before we commit to tooling. We have a STEP file and a drawing with tolerances.\n\nThe parts sit in the sun all day, so they need to handle heat and UV. Critical features are the PG7 cable gland hole and the groove for the lid seal.',
+    details: {
+      quantity: '21-100',
+      timeline: 'month',
+      budget: '10k-50k',
+      material: 'PETG',
+      size: '80 × 60 × 30 mm',
+      deliverables: ['parts'],
+      links: ['https://example.com/tessel/sensor-housing'],
+    },
+    status: 'placed',
+    daysAgo: 1.3,
+  },
+  {
+    ref: 'OP-5EED0021',
+    user: 'rohan',
+    contact: { name: 'Rohan Mehta', email: 'rohan@onlyprints.test', phone: '+919820012345' },
+    service: 'prototype',
+    title: 'Handheld remote for a camera slider',
+    brief:
+      'A two-part shell for a camera slider remote. The board is 100 × 60 mm with four M3 mounting holes, a USB-C port on one end and a small screen on top.\n\nThe halves should screw together. I would like a first print to check the fit before ordering more.',
+    details: {
+      quantity: '2-5',
+      timeline: 'two-weeks',
+      budget: '2k-10k',
+      material: RECOMMEND_MATERIAL,
+      size: '120 × 70 × 35 mm',
+      deliverables: ['parts'],
+    },
+    quotedTotal: 4500,
+    status: 'confirmed',
+    daysAgo: 6,
+  },
+]
+
+async function seedProjects(userIds, adminId) {
+  const [shop] = await db.select().from(settings).where(eq(settings.id, 1))
+  const existing = new Set(
+    (
+      await db
+        .select({ reference: orders.reference })
+        .from(orders)
+        .where(inArray(orders.reference, projectSeed.map((d) => d.ref)))
+    ).map((r) => r.reference),
+  )
+  for (const d of projectSeed) {
+    if (existing.has(d.ref)) continue
+    // Through the form's own validation, so the demo matches what customers send.
+    const { values, errors } = validateProject(d)
+    if (Object.keys(errors).length) throw new Error(`${d.ref}: ${Object.values(errors).join(' ')}`)
+    const placedAt = new Date(Date.now() - d.daysAgo * day)
+    const at = (days) => new Date(placedAt.getTime() + days * day)
+    const placer = {
+      actorType: d.user ? 'customer' : 'system',
+      actorId: d.user ? userIds[d.user] : null,
+      actorName: d.contact.name,
+    }
+    const shopActor = { actorType: 'admin', actorId: adminId, actorName: 'OnlyPrints' }
+    const events = [{ fromStatus: null, toStatus: 'placed', ...placer, createdAt: placedAt }]
+    // The quote is its own event on the timeline, as setQuote in lib/orders.js writes it.
+    if (d.quotedTotal != null)
+      events.push({
+        fromStatus: 'placed',
+        toStatus: 'placed',
+        note: `We’ve quoted ${money(d.quotedTotal)} for this request.`,
+        ...shopActor,
+        createdAt: at(1),
+      })
+    if (d.status !== 'placed')
+      for (const status of flow.slice(1, flow.indexOf(d.status) + 1))
+        events.push({
+          fromStatus: events.at(-1).toStatus,
+          toStatus: status,
+          ...shopActor,
+          createdAt: at(events.length),
+        })
+    const [order] = await db
+      .insert(orders)
+      .values({
+        reference: d.ref,
+        userId: d.user ? userIds[d.user] : null,
+        status: d.status,
+        kind: 'project',
+        service: values.service,
+        projectTitle: values.title,
+        brief: values.brief,
+        details: values.details,
+        company: values.company,
+        quotedTotal: d.quotedTotal ?? null,
+        ...d.contact,
+        shipFullName: d.contact.name,
+        shipPhone: d.contact.phone,
+        shipLine1: '',
+        shipLine2: '',
+        shipCity: '',
+        shipState: '',
+        shipPin: '',
+        shipCountry: '',
+        currency: shop.currency,
+        subtotal: 0,
+        setupFee: 0,
+        shipping: 0,
+        total: 0,
+        createdAt: placedAt,
+        updatedAt: events.at(-1).createdAt,
+      })
+      .returning({ id: orders.id })
+    await db.insert(orderEvents).values(events.map((event) => ({ orderId: order.id, ...event })))
+    log(`demo project ${d.ref} (${d.status})`)
+  }
+}
+
 async function ensureAddresses(userId, list) {
   const rows = await db.select({ id: addresses.id }).from(addresses).where(eq(addresses.userId, userId))
   if (rows.length) return
@@ -545,6 +690,7 @@ async function main() {
   await ensureAddresses(userIds.aarav, [sampleAddress.aarav])
   for (const model of Object.values(models)) await ensureFile(model)
   await seedOrders(userIds, adminId)
+  await seedProjects(userIds, adminId)
   log('done')
 }
 

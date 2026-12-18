@@ -7,10 +7,12 @@
 
 # OnlyPrints
 
-A 3D-printing shop: an interactive three.js studio, an STL order flow with instant
-estimates (several files per order, each with its own print settings, plus links
-to models on Printables, Thingiverse and similar sites), customer accounts, guest
-checkout and an admin dashboard. Next.js 16
+A 3D-printing, prototyping and design shop: an interactive three.js studio, an STL
+order flow with instant estimates (several files per order, each with its own
+print settings, plus links to models on Printables, Thingiverse and similar
+sites), a custom project request for Design & CAD, Prototyping and Engineering
+Samples (a brief with photos, sketches, drawings or CAD attached, quoted by the
+shop), customer accounts, guest checkout and an admin dashboard. Next.js 16
 (App Router, plain JavaScript), Turso (libSQL) with Drizzle ORM, and Better Auth.
 
 ## Setup
@@ -26,7 +28,8 @@ checkout and an admin dashboard. Next.js 16
      there. The key needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`
      and `s3:ListBucket` on the bucket (without `ListBucket`, S3 answers "access
      denied" instead of "not found" for an expired upload). Set `S3_ENDPOINT`
-     to use R2 or MinIO instead of AWS.
+     to use R2 or MinIO instead of AWS. Reference files customers attach
+     (photos, drawings, CAD) are stored in the same bucket.
    - Optional `DEMO_CUSTOMER_PASSWORD` for the seeded demo customers.
 3. Let the site upload to the bucket: `npm run s3:setup -- http://localhost:3000`
    (in production, pass the site's address too). See the script table below.
@@ -55,7 +58,8 @@ checkout and an admin dashboard. Next.js 16
   `/admin`. Non-admins get a 404 there.
 - **Demo customers:** `demo@onlyprints.test` and `rohan@onlyprints.test`, password
   `demo-customer-123` (or `DEMO_CUSTOMER_PASSWORD`). They have saved addresses and
-  orders. Seeded orders use references `OP-5EED0001` to `OP-5EED0018`. Guest
+  orders. Seeded orders use references `OP-5EED0001` to `OP-5EED0018`, and seeded
+  project requests `OP-5EED0019` to `OP-5EED0021`. Guest
   orders can be tracked at `/orders/track` with the reference and checkout email,
   for example `OP-5EED0002` with `ananya@example.com`.
 
@@ -98,6 +102,22 @@ material needs at least one offered color, and anything used by an order can't
 be deleted, only hidden. Orders store their own price snapshot, so edits only
 affect new orders. The first offered material and its first color are
 preselected on the order page, so reorder to change the default.
+
+## Services and project requests
+
+`/services` describes what the shop makes. Customers with a printable file use
+`/order`; everyone else sends a brief at `/order/project` (`?service=design`,
+`prototype` or `samples` preselects one): what they need, how many, timeline,
+budget, material, size, reference links and up to 10 reference files. The
+services, their wording and the form's choices live in `lib/services.js`.
+
+The shop reads the brief, calls the customer and sets a price on the order page
+in `/admin` ("Set a quote"). The quote and its note appear on the customer's
+order page and timeline; status moves on as for print orders, with project
+wording (Request received → Quote accepted → In progress → Shipped →
+Delivered). A quote can also be set on a print order, for example after pricing
+linked models. Print orders can carry reference files too, next to the notes on
+the Review step.
 
 Every save calls `updateTag('catalog')`, so the order page shows the change on
 the next load. `npm run db:seed -- --reset-catalog` writes the database
@@ -145,6 +165,20 @@ directly and can't reach a running app's cache: save anything in
   and SHA-256 live in `files`, its bytes in S3. The bucket stays private:
   `/api/admin/files/[id]` streams files to admins. `lib/s3.js` is the S3
   client, shared with the seed, `s3:setup` and `files:to-s3` scripts.
+- Project requests (Design & CAD, Prototyping, Engineering Samples) are orders
+  with `kind = 'project'`: `POST /api/projects` (`lib/projects.js`) stores the
+  brief, the `details` JSON and the contact, with no items, zero totals and
+  empty address lines (delivery is settled on the call). The shop sets
+  `quotedTotal` with `setQuote` (`lib/orders.js`), which also adds a
+  customer-facing timeline note. Status words for either kind come from
+  `statusLabel(status, kind)` in `lib/status.js`.
+- Reference files work for both kinds: `POST /api/uploads` with
+  `purpose: 'attachment'` signs the uploads (types in
+  `lib/attachment-types.js`), then `lib/attachments.js` reads each one back,
+  checks the leading bytes of images and PDFs, copies it to `models/<file id>`
+  and records it in `order_attachments`. Customers and admins see them through
+  15-minute signed S3 links (`signAttachments` in `lib/storage.js`), created
+  only after the viewer is authorized.
 - `lib/session.js`: `getSession`, `requireUser`, `requireAdmin` (pages) and
   `assertAdmin` (server actions). Admin route handlers check the role
   themselves (`/api/admin/files/[id]` downloads STLs).

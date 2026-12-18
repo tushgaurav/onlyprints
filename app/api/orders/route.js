@@ -7,12 +7,13 @@ import { clientIp, rateLimit } from '@/lib/rate-limit'
 const fail = (error, status = 400, extra) => Response.json({ error, ...extra }, { status })
 
 // The order JSON. Uploaded files are already in storage (POST /api/uploads), so
-// it carries only their ids, and anything bigger than this isn't an order.
+// it carries only their ids, and anything bigger than this isn't an order (10
+// models, 10 attachments and 1,000 characters of notes come to a few KB).
 const MAX_BODY = 64 * 1024
 
 // POST JSON: the order, see lib/checkout.js placeOrder. items[i] holds the print
 // settings for the i-th model plus its upload id and file name, or its link
-// when it's a link to a model page.
+// when it's a link to a model page; attachments (optional) are reference files.
 export async function POST(request) {
   const origin = request.headers.get('origin')
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host')

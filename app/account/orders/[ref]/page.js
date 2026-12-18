@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { CustomerOrder } from '../../../OrderView'
 import { requireUser } from '@/lib/session'
 import { getUserOrder, toCustomerView } from '@/lib/orders'
+import { signAttachments } from '@/lib/storage'
 
 export async function generateMetadata({ params }) {
   const { ref } = await params
@@ -12,8 +13,10 @@ export async function generateMetadata({ params }) {
 export default async function AccountOrder({ params }) {
   const { ref } = await params
   const session = await requireUser(`/account/orders/${encodeURIComponent(ref)}`)
-  const order = toCustomerView(await getUserOrder(session.user.id, ref))
-  if (!order) notFound()
+  const view = toCustomerView(await getUserOrder(session.user.id, ref))
+  if (!view) notFound()
+  // Only the order's owner gets this far, so its files can be linked.
+  const order = { ...view, attachments: await signAttachments(view.attachments) }
   return (
     <>
       <Link className="back" href="/account">

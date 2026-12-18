@@ -387,7 +387,8 @@
 .admin .queue-row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(130px, 1fr) minmax(0, 1.1fr) 168px 128px;
+  /* The state column fits the longest project tag ("Request received") and its age. */
+  grid-template-columns: minmax(130px, 1fr) minmax(0, 1.1fr) 196px 128px;
   align-items: center;
   gap: 8px 16px;
   min-height: 60px;
@@ -409,6 +410,12 @@
 }
 .admin .queue-main {
   display: grid;
+  min-width: 0;
+}
+.admin .queue-ref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
 }
 .admin .queue-who {
@@ -443,6 +450,16 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+}
+/* A project's line: a brief glyph where a print shows its filament. */
+.admin .job-glyph {
+  flex: none;
+  color: var(--graphite);
+}
+.admin .job-summary-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--graphite);
 }
 
 /* Order value */
@@ -553,6 +570,57 @@
   display: grid;
   gap: 4px;
 }
+/* Kind filter: .segmented as links, sized to sit beside the search box. */
+.admin .segmented-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 540;
+  color: var(--graphite);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.admin .segmented-links a[aria-current] {
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px #191a1c1f,
+    0 0 0 0.5px #191a1c1a;
+}
+.admin .segmented-links a:focus-visible {
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin .segmented-links a:not([aria-current]):hover {
+    color: var(--ink);
+  }
+}
+.admin .segmented-count {
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--graphite);
+  font-variant-numeric: tabular-nums;
+}
+/* "Project" beside a reference. No dot, so it never reads as a status. */
+.admin .tag-sm {
+  height: 18px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.admin .kind-tag {
+  color: var(--graphite);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.admin td .kind-tag {
+  margin-left: 8px;
+}
 
 /* ── Job sheet (order detail) ──────────────────────────────────────────── */
 .admin .page-header h1 .ref {
@@ -659,7 +727,7 @@
   gap: 8px;
 }
 .admin .jobline-other .select {
-  width: 156px;
+  width: 172px;
 }
 .admin .jobline-cancel {
   margin-left: auto;
@@ -860,6 +928,176 @@
   max-width: 70ch;
 }
 
+/* Brief: a project request in the customer's words, then their answers. */
+.admin .brief {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.admin .brief-head h3 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.admin .brief-head p {
+  margin-top: 2px;
+  font-size: 13px;
+}
+.admin .brief-text {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.admin .brief-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 14px 24px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.admin .brief-facts > div {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  min-width: 0;
+}
+.admin .brief-facts dt {
+  font-size: 12px;
+  color: var(--graphite);
+}
+.admin .brief-facts dd {
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+.admin .brief-links {
+  display: grid;
+  gap: 8px;
+}
+.admin .brief-links h4 {
+  font-size: 12px;
+  font-weight: 520;
+  color: var(--graphite);
+}
+.admin .brief-links ul {
+  display: grid;
+  gap: 6px;
+}
+.admin .brief-links li {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.admin .brief-links .icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--graphite);
+}
+
+/* Reference files: photos as a contact sheet, everything else as rows. */
+.admin .ref-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px 12px;
+}
+.admin .ref-thumbs > li {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.admin .ref-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--graphite);
+}
+/* The hairline sits above the photo, so light photos keep an edge. */
+.admin .ref-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #191a1c17;
+  pointer-events: none;
+}
+.admin .ref-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin a.ref-thumb:hover img {
+    opacity: 0.88;
+  }
+}
+.admin .ref-caption {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  font-size: 12px;
+}
+.admin .ref-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 520;
+}
+.admin .ref-thumbs + .ref-files {
+  margin-top: 8px;
+}
+.admin .ref-file {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.admin .ref-file:last-child {
+  border-bottom: 0;
+}
+.admin .ref-ext {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  height: 40px;
+  padding: 0 5px;
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--graphite);
+}
+.admin .ref-file-text {
+  display: grid;
+  gap: 1px;
+  flex: 1 1 180px;
+  min-width: 0;
+  font-size: 13px;
+}
+.admin .ref-file-text .ref-name {
+  font-size: 14px;
+}
+.admin .ref-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.admin .ref-gone {
+  font-size: 12px;
+  color: var(--graphite);
+}
+
 /* Timeline */
 .admin .events {
   display: grid;
@@ -944,6 +1182,9 @@
 .admin .ship-pin {
   font-weight: 560;
 }
+.admin .ship-none {
+  color: var(--graphite);
+}
 .admin .price {
   display: grid;
   gap: 6px;
@@ -980,6 +1221,30 @@
   margin-top: 12px;
   font-size: 12px;
   color: var(--graphite);
+}
+/* A project's only line is its quoted price: no rule above it. */
+.admin .price-only {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.admin .quote-toggle {
+  margin-top: 12px;
+}
+.admin .quote-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.admin .quote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin .quote-clear {
+  margin-left: auto;
 }
 
 /* ── Customers ─────────────────────────────────────────────────────────── */

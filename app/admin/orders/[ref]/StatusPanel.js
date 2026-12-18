@@ -1,7 +1,8 @@
 'use client'
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { updateStatusAction } from '../../actions'
-import { nextStatus, productionLine, statuses, statusActions, statusDone, statusLabels } from '@/lib/status'
+import { nextStatus, productionLine, statuses, statusLabel } from '@/lib/status'
+import { actionsFor, doneFor, nounFor } from '../../vocabulary'
 import Button from '../../ui/Button'
 import Field from '../../ui/Field'
 import { Select, Textarea } from '../../ui/inputs'
@@ -9,15 +10,17 @@ import { toast } from '../../ui/toast'
 import { formatShortDay } from '../../ui/format'
 import { useJobStatus } from './StatusScope'
 
-const complete = {
-  delivered: 'This job is complete.',
-  cancelled: 'This order was cancelled. Choose a status below to reopen it.',
-}
-
 // The job's place on the production line plus the controls that move it.
 // reached: { status: timestamp } of the last time the order entered each status.
+// Projects use their own words for the same statuses (kind from StatusScope).
 export default function StatusPanel({ reference, reached }) {
-  const { status, shown, setShown } = useJobStatus()
+  const { status, kind, shown, setShown } = useJobStatus()
+  const label = (s) => statusLabel(s, kind)
+  const actions = actionsFor(kind)
+  const complete = {
+    delivered: 'This job is complete.',
+    cancelled: `This ${nounFor(kind)} was cancelled. Choose a status below to reopen it.`,
+  }[status]
   const [other, setOther] = useState(status)
   const [armed, setArmed] = useState(false)
   const disarm = useRef(null)
@@ -31,7 +34,9 @@ export default function StatusPanel({ reference, reached }) {
     const note = String(formData.get('note') ?? '').trim()
     setArmed(false)
     if (chosen === status && !note) {
-      toast.error(`Already ${statusLabels[status].toLowerCase()}`, {
+      // "Already placed"; project labels read better quoted: Already “Quote accepted”.
+      const already = kind === 'project' ? `“${label(status)}”` : label(status).toLowerCase()
+      toast.error(`Already ${already}`, {
         description: 'Pick another status, or write a note to add one to the timeline.',
       })
       return previous
@@ -46,7 +51,7 @@ export default function StatusPanel({ reference, reached }) {
     if (result?.error) {
       toast.error(result.error, { description: reference })
     } else {
-      toast(chosen === status ? 'Note added' : statusDone[chosen], {
+      toast(chosen === status ? 'Note added' : doneFor(kind)[chosen], {
         description: note ? 'The customer sees your note on their order page.' : reference,
       })
     }
@@ -78,7 +83,7 @@ export default function StatusPanel({ reference, reached }) {
             aria-current={s === shown ? 'step' : undefined}
           >
             <span className="progress-node" aria-hidden="true" />
-            <span className="progress-name">{statusLabels[s]}</span>
+            <span className="progress-name">{label(s)}</span>
             <span className="progress-date">
               {s === shown && s !== status ? 'Now' : i <= index && reached[s] ? formatShortDay(reached[s]) : '\u00a0'}
             </span>
@@ -88,7 +93,7 @@ export default function StatusPanel({ reference, reached }) {
 
       <form className="jobline-form" action={formAction}>
         <input type="hidden" name="reference" value={reference} />
-        {complete[status] && <p className="jobline-done">{complete[status]}</p>}
+        {complete && <p className="jobline-done">{complete}</p>}
         <Field
           label="Note to the customer"
           optional
@@ -99,7 +104,7 @@ export default function StatusPanel({ reference, reached }) {
         <div className="jobline-actions">
           {next && (
             <Button variant="primary" name="status" value={next} pending={pending && shown === next}>
-              {statusActions[next]}
+              {actions[next]}
             </Button>
           )}
           <div className="jobline-other">
@@ -111,7 +116,7 @@ export default function StatusPanel({ reference, reached }) {
             >
               {statuses.map((s) => (
                 <option key={s} value={s}>
-                  {statusLabels[s]}
+                  {label(s)}
                 </option>
               ))}
             </Select>
@@ -135,7 +140,7 @@ export default function StatusPanel({ reference, reached }) {
               data-armed={armed || undefined}
               pending={pending && shown === 'cancelled'}
             >
-              {armed ? 'Confirm cancel' : statusActions.cancelled}
+              {armed ? 'Confirm cancel' : actions.cancelled}
             </Button>
           )}
         </div>
