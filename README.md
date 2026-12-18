@@ -128,11 +128,32 @@ directly and can't reach a running app's cache: save anything in
 
 Templates live in `emails/`, one file per email, built from
 [React Email](https://react.email) components (imported from `react-email`).
-Like the rest of the app they're `.js` files with JSX. The shared frame
-(wordmark, colors, footer) and the heading, paragraph, button and link pieces
-are in `emails/_components/Layout.js`. The preview server ignores folders that
-start with `_`. So far there are `verify-email.js` and `reset-password.js` for
-the Better Auth hooks in `lib/auth.js`, both taking `{ name, url }`.
+Like the rest of the app they're `.js` files with JSX. The preview server
+ignores folders that start with `_`, so shared pieces live in
+`emails/_components/`: `Layout.js` (the receipt-style frame, colors, headings,
+buttons, grey fact panels), `Order.js` (the status track, item rows, totals,
+project brief) and `OrderUpdate.js` (the body of every status email).
+
+| Template | Sent when | Props |
+| --- | --- | --- |
+| `verify-email.js` | Sign-up (Better Auth, `lib/auth.js`) | `{ name, email, url }` |
+| `reset-password.js` | `/forgot-password` (Better Auth) | `{ name, email, url }` |
+| `order-received.js` | An order or project request comes in | `{ order, orderUrl? }` |
+| `order-confirmed.js`, `order-printing.js`, `order-shipped.js`, `order-delivered.js`, `order-cancelled.js` | The order's status changes | `{ order, note?, orderUrl? }` |
+| `message.js` | The shop writes to one customer | `{ subject, body, name?, heading?, order?, action?, sender? }` |
+
+`order` is what `toCustomerView` in `lib/orders.js` returns, plus the
+contact's `name` and `email`. The copy follows `order.status` and `order.kind`,
+so the status emails also cover project requests (`request-received.js` only
+previews one). `note` defaults to the note on the event that set the status,
+which is where the admin puts the courier and tracking number. `orderUrl`
+defaults to guest tracking. Each template has a `subject` (a string, or a
+function of its props or order).
+
+Images are PNGs in `public/email/` (Gmail and Outlook don't show SVG), linked
+absolutely from `BETTER_AUTH_URL` (or `EMAIL_ASSET_URL`), so they only load in
+an inbox once the site serving them is live. `emails/static` links to the same
+folder for the preview server.
 
 - **Preview:** `npm run email:dev` and open http://localhost:3001. Each
   template renders with its `PreviewProps` and reloads on save. To add one,
