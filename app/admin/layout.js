@@ -1,7 +1,11 @@
-import Link from 'next/link'
+import { cookies } from 'next/headers'
 import '@fontsource-variable/archivo/wdth.css'
-import AdminNav from './AdminNav'
-import UserMenu from './UserMenu'
+import { Sidebar, SidebarClose, SidebarInset, SidebarProvider, SidebarTrigger } from './shell/Sidebar'
+import WorkspaceSwitcher from './shell/WorkspaceSwitcher'
+import NavMain from './shell/NavMain'
+import NavUser from './shell/NavUser'
+import Breadcrumbs from './shell/Breadcrumbs'
+import { SIDEBAR_COOKIE } from './shell/state'
 import Toaster from './ui/Toaster'
 import { requireAdmin } from '@/lib/session'
 import { waitingCount } from '@/lib/admin-data'
@@ -17,30 +21,37 @@ export const metadata = {
 // checks the role itself, because layouts don't wrap actions or route handlers.
 export default async function AdminLayout({ children }) {
   const session = await requireAdmin()
-  const waiting = await waitingCount()
+  const [waiting, cookieStore] = await Promise.all([waitingCount(), cookies()])
+  const collapsed = cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'
   const user = { name: session.user.name, email: session.user.email }
   return (
-    <div className="admin">
+    <SidebarProvider defaultCollapsed={collapsed}>
       <a className="skip-link" href="#admin-main">
         Skip to content
       </a>
-      <aside className="shell-side">
-        <Link href="/admin" className="shell-brand" aria-label="OnlyPrints Workshop, overview">
-          <img src="/brand/onlyprints-mark.svg" alt="" width="26" height="26" />
-          <span>
-            <strong>OnlyPrints</strong>
-            <span>Workshop</span>
-          </span>
-        </Link>
-        <AdminNav waiting={waiting} />
-        <div className="shell-foot">
-          <UserMenu user={user} />
+      <Sidebar>
+        <div className="side-head">
+          <WorkspaceSwitcher />
+          <SidebarClose />
         </div>
-      </aside>
-      <main className="sheet" id="admin-main" tabIndex={-1}>
-        {children}
-      </main>
+        <div className="side-body">
+          <NavMain waiting={waiting} />
+        </div>
+        <div className="side-foot">
+          <NavUser user={user} />
+        </div>
+      </Sidebar>
+      <SidebarInset>
+        <header className="inset-bar">
+          <SidebarTrigger />
+          <span className="inset-sep" aria-hidden="true" />
+          <Breadcrumbs />
+        </header>
+        <main className="sheet" id="admin-main" tabIndex={-1}>
+          {children}
+        </main>
+      </SidebarInset>
       <Toaster />
-    </div>
+    </SidebarProvider>
   )
 }

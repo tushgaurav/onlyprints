@@ -7,7 +7,6 @@ import PageHeader from '../ui/PageHeader'
 import { buttonClass } from '../ui/Button'
 import { count } from '../ui/format'
 import CatalogEditor from './CatalogEditor'
-import { tabIds } from './tabs'
 
 export const metadata = { title: 'Catalog' }
 
@@ -24,13 +23,9 @@ function referenceModel() {
   return reference
 }
 
-export default async function Catalog({ searchParams }) {
+export default async function Catalog() {
   await requireAdmin('/admin/catalog')
-  const [{ tab }, { data, live }, model] = await Promise.all([
-    searchParams,
-    getCatalogForAdmin(),
-    referenceModel(),
-  ])
+  const [{ data, live }, model] = await Promise.all([getCatalogForAdmin(), referenceModel()])
   const offered = {
     materials: live.materials.length,
     colors: live.colors.length,
@@ -53,12 +48,7 @@ export default async function Catalog({ searchParams }) {
         }
       />
       <div className="catalog">
-        <CatalogEditor
-          data={data}
-          live={live}
-          model={model}
-          initialTab={tabIds.includes(tab) ? tab : tabIds[0]}
-        />
+        <CatalogEditor data={data} live={live} model={model} />
       </div>
     </>
   )

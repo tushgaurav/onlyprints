@@ -29,7 +29,6 @@ export default async function Customer({ params }) {
   return (
     <>
       <PageHeader
-        back={{ href: '/admin/customers', label: 'Customers' }}
         title={
           <>
             {customer.name}

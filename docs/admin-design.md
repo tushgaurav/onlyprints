@@ -64,34 +64,51 @@ hairlines; boxed panels are reserved for the few places that genuinely group thi
 (the job sheet's blocks, forms).
 
 ```
-desktop ≥ 900px
-┌────────────┬───────────────────────────────────────────────────────┐
-│ ◆ OnlyPrints│┌─────────────────────────────────────────────────────┐│
-│   Workshop  ││ Wednesday 16 December                               ││
-│             ││ Shift overview                                      ││
-│ ◎ Overview  ││ 2 orders waiting for review. 1 on the printer.      ││
-│ ▤ Orders  2 ││                                                     ││
-│ ◯ Customers ││ Placed ── Confirmed ── Printing ── Shipped ── Deliv. ││
-│ ◍ Catalog   ││   2          1           1           1         4    ││
-│             ││ ●━━━━━━━━━━━●━━━━━━━━━━━●━━━━━━━━━━━●━━━━━━━━━━●     ││
-│             ││ waiting 5h   3 days      5 days      11 days   30 d  ││
-│             ││                                                     ││
-│ View store  ││ Up next (oldest first)         │ Order value        ││
-│ [PA] Admin ▴││ OP-…07 Neha  TPU Grey ×2 [Confirm]│ Today / 7 / 30 d ││
-└────────────┘│ …                              │ ▁▃▁▅▂▇ 14 days     ││
-              └─────────────────────────────────────────────────────┘
-mobile < 900px
-┌──────────────────────────┐
-│ ◆ Workshop          [PA] │  top bar, user menu on the avatar
-│ Overview Orders Cust Cat │  nav as a tab row (4 items fit; no drawer)
-├──────────────────────────┤
-│ sheet, full width        │
+desktop > 900px, expanded (240px)            collapsed to icons (52px), ⌘B
+┌─────────────┬──────────────────────────┐   ┌───┬───────────────────────────┐
+│[◆]OnlyPrints│┌────────────────────────┐│   │[◆]│┌─────────────────────────┐│
+│   Workshop ⇕││ ▯ │ Workshop › Orders   ││   │   ││ ▯ │ Workshop › Orders    ││
+│ Production  ││ Orders                 ││   │ ◎ ││ Orders                  ││
+│ ◎ Overview  ││ …                      ││   │ ▤•││ …                       ││
+│ ▤ Orders 2 ⌄││                        ││   │   ││                         ││
+│  │ Placed   ││                        ││   │ ◯ ││                         ││
+│  │ Printing ││                        ││   │ ◍ ││                         ││
+│ Shop        ││                        ││   │   ││                         ││
+│ ◯ Customers ││                        ││   │   ││                         ││
+│ ◍ Catalog  ›││                        ││   │   ││                         ││
+│[PA] Admin  ⇕││                        ││   │PA ││                         ││
+└─────────────┘└────────────────────────┘│   └───┘└─────────────────────────┘│
+mobile ≤ 900px
+┌──────────────────────────┐   ┌─────────────────┬────────┐
+│ ▯ │ Orders › OP-…0003    │   │[◆]OnlyPrints ⇕ ✕│░░░░░░░░│  the sidebar as an
+├──────────────────────────┤   │ Production      │░░░░░░░░│  off-canvas sheet,
+│ sheet, full width        │   │ ◎ Overview      │░░░░░░░░│  page inert behind
 ```
+
+The shell follows shadcn's "sidebar that collapses to icons" (sidebar-07), built in this
+system's tokens rather than its Tailwind classes:
+
+- **Header:** the switcher (brand tile, OnlyPrints / Workshop) opens a menu to cross over
+  to the storefront.
+- **Navigation** in two labelled groups, Production (Overview, Orders) and Shop (Customers,
+  Catalog). Each section is a link; sections with views (order filters by status, catalog
+  tabs) get a chevron that folds them open under the link, and the section you're in
+  opens by itself. The waiting count sits on Orders.
+- **Footer:** the signed-in admin, with a menu for their account and signing out.
+- **Collapse to icons** with the trigger in the top bar, the rail on the sidebar's edge,
+  or ⌘B / Ctrl+B. Labels clip away rather than slide (every icon stays on one axis),
+  each item names itself in a tooltip, and the waiting count becomes an orange dot. The
+  choice is kept in the `admin_sidebar` cookie and read by the layout, so a reload
+  paints at the right width.
+- **Top bar** in the sheet: the trigger and a breadcrumb trail. It replaces the back links
+  detail pages used to carry. On phones the root crumb drops off.
+- **Mobile:** the same sidebar slides in as a sheet over the page, which goes inert. The
+  breadcrumb keeps the way back one tap away, so the extra tap for the menu is the trade
+  for a nav that has room for views.
 
 Why a sidebar: the admin will grow (catalog, pricing, later machines), the sidebar holds a
 live count of waiting orders next to "Orders", and the bench laptop has width to spare.
-Tables still get ~1000px. On mobile four items fit in one row, so a tab row beats a drawer:
-one tap instead of two, nothing hidden.
+Tables still get ~1000px, more with the sidebar collapsed.
 
 Alignment: everything left-aligned to the sheet's 32px gutter; numbers right-aligned in
 tables; money always tabular.
@@ -132,7 +149,7 @@ Everything else stays quiet so this carries the personality.
 | All-caps tracked section labels | Template chrome. | Sentence-case headings in condensed Archivo. |
 | Every section in an identical rounded card with a soft shadow | The SaaS card kit. | One sheet, hairline-separated sections; panes only on the job sheet and forms. Radii follow hierarchy: sheet 14, pane 10, control 8, tag 5. |
 | "View all →", "Placed · 3 items · ₹500" | Arrow suffix and middle-dot metadata. | Plain link text; metadata in labelled cells or separate lines. |
-| Drawer nav on mobile | Two taps for four destinations. | Scrollable tab row. |
+| Drawer nav on mobile | Two taps for four destinations. | Scrollable tab row (later replaced by the off-canvas sidebar once the nav gained views; the breadcrumb covers going back). |
 
 ## 3. Interaction and motion (Emil's rules applied)
 
@@ -142,7 +159,12 @@ Everything else stays quiet so this carries the personality.
 | Hover (rows, nav, buttons) | Color only, gated by `(hover: hover)` | 120ms `ease` |
 | Toast enter | From below, `@starting-style` | translateY(12px) + opacity, 260ms `--ease-out` |
 | Toast exit | Faster than enter | opacity + translateY(6px), 160ms |
-| User menu | Scales from its trigger (bottom-left), not centre | scale(0.97) + opacity, 150ms |
+| Sidebar menus (switcher, account) | Scale from their trigger, beside the sidebar | scale(0.97) + opacity, 150ms |
+| Sidebar collapse (trigger, rail) | Width eases; labels clip, icons stay put | grid column 240 → 52px, 200ms `--ease-out` |
+| Sidebar collapse (⌘B) | None | Keyboard action, snaps |
+| Nav views fold open | Height eases, chevron turns | grid rows 0fr → 1fr, 200ms `--ease-out` |
+| Collapsed-nav tooltip | Fades in beside the icon, no delay | opacity + translateX(-4px), 120ms; none on keyboard focus |
+| Mobile nav sheet | Slides in from the left, backdrop fades; same curve as the drawer | 280ms in, 200ms out |
 | Status tag after a change | Color crossfade | background/color 200ms `ease` |
 | Production line progress | Moves on screen | transform 320ms `--ease-in-out` |
 | Keyboard shortcuts (`/`, arrows) | None | Never animate keyboard actions |
@@ -180,6 +202,7 @@ and every rule is scoped under `.admin`, so nothing leaks into the storefront.
 | Need | Use |
 | ---- | --- |
 | Page title, meta line, actions, back link | `<PageHeader title meta actions back={{ href, label }} />` from `ui/PageHeader.js` |
+| Shell (sidebar, top bar) | `app/admin/shell/`: `Sidebar.js` (provider, aside, trigger, inset), `NavMain.js` (sections and their views), `WorkspaceSwitcher.js`, `NavUser.js`, `Breadcrumbs.js`, `useMenu.js` (shared menu keyboard and dismissal). Add a section or a view in the `groups` list in `NavMain.js`; add its crumb label in `Breadcrumbs.js`. |
 | Section inside the sheet | `<Section title action>` from `ui/Section.js` (hairline-topped, no box) |
 | Boxed group | `.pane` (with optional `.pane-head` and `.pane-title`) |
 | Buttons | `<Button variant="primary\|secondary\|ghost\|danger" size="sm" pending>` from `ui/Button.js`, or `.btn .btn-primary` on a `<Link>` / `<a>` |
