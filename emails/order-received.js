@@ -103,7 +103,7 @@ function PrintSummary({ order }) {
 }
 
 OrderReceived.subject = (order) =>
-  isProject(order) ? `Request ${order.reference} Received` : `Order ${order.reference} Received`
+  `${isProject(order) ? 'Request' : 'Order'} Received · ${order.reference}`
 
 OrderReceived.PreviewProps = {
   order: { ...samplePrintOrder('placed'), name: 'Ananya Rao', email: 'ananya.rao@example.com' },

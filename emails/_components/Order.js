@@ -1,7 +1,7 @@
 import { Column, Link, Row, Section, Text } from 'react-email'
 import { money } from '../../lib/pricing.js'
 import { productionLine, statusLabel } from '../../lib/status.js'
-import { describeDetails, isProject, serviceName } from '../../lib/services.js'
+import { describeDetails } from '../../lib/services.js'
 import { formatPhone } from '../../lib/validate.js'
 import { siteName } from '../../lib/model-links.js'
 import { brand, factLabel, siteUrl } from './Layout'
@@ -23,8 +23,6 @@ export const formatDay = (value) => (value ? fullDay.format(new Date(value)) : '
 // Where the customer can see the order. Guest tracking works for every order;
 // callers can pass the account page instead for signed-in customers.
 export const trackUrl = (reference) => `${siteUrl}/orders/track?ref=${encodeURIComponent(reference)}`
-
-export const orderNoun = (order) => (isProject(order) ? 'request' : 'order')
 
 // The last time the order entered each status, like the admin's progress line.
 function reachedDates(events = []) {
@@ -296,8 +294,7 @@ export function BriefSummary({ order }) {
   ].filter(Boolean)
   return (
     <Section style={{ padding: '10px 12px 0' }}>
-      <Text style={itemName}>{order.projectTitle}</Text>
-      <Text style={{ ...itemSpec, margin: '0 0 12px' }}>{serviceName(order.service)}</Text>
+      <Text style={{ ...itemName, margin: '0 0 8px' }}>{order.projectTitle}</Text>
       <Text style={briefText}>{brief}</Text>
       {rows.length > 0 && (
         <table role="presentation" cellPadding="0" cellSpacing="0" border="0" style={{ margin: '16px 0 0' }}>

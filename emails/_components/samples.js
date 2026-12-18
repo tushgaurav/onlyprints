@@ -30,6 +30,13 @@ function eventsUpTo(status) {
   }))
 }
 
+// Events up to `status`, with the shop's note on the last one.
+export function withNote(status, note) {
+  const events = eventsUpTo(status)
+  events[events.length - 1] = { ...events[events.length - 1], note }
+  return events
+}
+
 const contact = {
   shipFullName: 'Ananya Rao',
   shipPhone: '+919845012345',
