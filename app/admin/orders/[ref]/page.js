@@ -380,7 +380,6 @@ export default async function AdminOrder({ params }) {
   return (
     <StatusScope status={order.status} kind={order.kind}>
       <PageHeader
-        back={{ href: '/admin/orders', label: 'Orders' }}
         title={
           <>
             <span className="ref">{order.reference}</span>

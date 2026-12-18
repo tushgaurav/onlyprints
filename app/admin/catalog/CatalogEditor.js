@@ -1,5 +1,6 @@
 'use client'
 import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { moveRowAction } from './actions'
 import { ColorForm, MaterialForm, QualityForm } from './forms'
 import SettingsForm from './SettingsForm'
@@ -344,8 +345,17 @@ function LayersTab({ data, open }) {
 
 const nouns = { material: 'material', color: 'color', quality: 'layer height' }
 
-export default function CatalogEditor({ data, live, model, initialTab }) {
-  const [tab, setTab] = useState(initialTab)
+export default function CatalogEditor({ data, live, model }) {
+  // The URL (?tab=) picks the tab, so the sidebar's catalog links switch it too.
+  // Local state answers a click straight away; the URL catches up in a transition.
+  const params = useSearchParams()
+  const urlTab = tabIds.includes(params.get('tab')) ? params.get('tab') : tabIds[0]
+  const [tab, setTab] = useState(urlTab)
+  const [seenTab, setSeenTab] = useState(urlTab)
+  if (urlTab !== seenTab) {
+    setSeenTab(urlTab)
+    setTab(urlTab)
+  }
   const [editor, setEditor] = useState(null) // { kind, id, key }
   const [drawerOpen, setDrawerOpen] = useState(false)
   const tabRefs = useRef({})
