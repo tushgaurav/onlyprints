@@ -141,7 +141,7 @@ export default function SettingsForm({ settings, live, model }) {
         </fieldset>
 
         <fieldset className="settings-group">
-          <legend>Order limits</legend>
+          <legend>Order Limits</legend>
           <div className="form-grid">
             <Field label="Most prints per order" hint="Caps the quantity counter." error={errors.maxQuantity}>
               <NumberInput name="maxQuantity" defaultValue={saved.maxQuantity} min="1" max="999" step="1" inputMode="numeric" unit="prints" />
@@ -153,7 +153,7 @@ export default function SettingsForm({ settings, live, model }) {
         </fieldset>
 
         <fieldset className="settings-group">
-          <legend>Order page text</legend>
+          <legend>Order Page Text</legend>
           <div className="form-stack">
             <Field
               label="Notice"
@@ -163,7 +163,7 @@ export default function SettingsForm({ settings, live, model }) {
             >
               <Textarea name="orderNotice" defaultValue={saved.orderNotice} rows={2} maxLength={200} placeholder="Diwali week: orders placed now ship from 3 November." />
             </Field>
-            <Field label="Checkout note" hint="Above the Place order button. Leave empty to hide it." error={errors.checkoutNote} optional>
+            <Field label="Checkout note" hint="Above the Place Order button. Leave empty to hide it." error={errors.checkoutNote} optional>
               <Textarea name="checkoutNote" defaultValue={saved.checkoutNote} rows={3} maxLength={300} />
             </Field>
           </div>
@@ -198,10 +198,10 @@ export default function SettingsForm({ settings, live, model }) {
           }
         >
           <Button type="reset" variant="ghost" disabled={!dirty || form.pending}>
-            Discard changes
+            Discard Changes
           </Button>
           <Button variant="primary" pending={form.pending}>
-            Save pricing
+            Save Pricing
           </Button>
         </FormActions>
       </div>

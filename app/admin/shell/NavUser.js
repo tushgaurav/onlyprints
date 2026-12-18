@@ -55,11 +55,11 @@ export default function NavUser({ user }) {
         </div>
         <Link role="menuitem" href="/account" className="menu-item" onClick={menu.close}>
           <Icon name="customers" />
-          Your account
+          Your Account
         </Link>
         <button role="menuitem" type="button" className="menu-item" onClick={signOut} disabled={busy}>
           <Icon name="signout" />
-          {busy ? 'Signing out…' : 'Sign out'}
+          {busy ? 'Signing Out…' : 'Sign Out'}
         </button>
       </div>
     </div>

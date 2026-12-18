@@ -184,7 +184,7 @@ export function InlineSignIn({
       <p className="checkout-account">
         {guest}{' '}
         <button type="button" className="minor" onClick={() => setOpen(true)}>
-          Sign in
+          Sign In
         </button>{' '}
         {why}
       </p>

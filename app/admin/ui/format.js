@@ -1,6 +1,15 @@
 // Formatting shared by admin server and client components. Times are shown in IST.
 export { money } from '@/lib/pricing'
 
+// Buttons and titles are in Title Case. For ones built from lowercase words:
+// "No print orders yet" → "No Print Orders Yet". Articles, conjunctions and
+// short prepositions stay lowercase after the first word.
+const minorWords = new Set(['a', 'an', 'the', 'and', 'but', 'or', 'nor', 'for', 'as', 'at', 'by', 'in', 'of', 'on', 'to', 'up', 'via', 'per'])
+export const titleCase = (text) =>
+  text.replace(/[\p{L}\d][\p{L}\d'’-]*/gu, (word, offset) =>
+    offset > 0 && minorWords.has(word) ? word : word[0].toUpperCase() + word.slice(1),
+  )
+
 const zone = 'Asia/Kolkata'
 const dateTime = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',

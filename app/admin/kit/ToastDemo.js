@@ -6,10 +6,10 @@ export default function ToastDemo() {
   return (
     <div className="kit-row">
       <Button type="button" onClick={() => toast('Material saved', { description: 'PETG is live on the order page.' })}>
-        Show success toast
+        Show Success Toast
       </Button>
       <Button type="button" onClick={() => toast.error('Couldn’t save', { description: 'Rate must be a positive number.' })}>
-        Show error toast
+        Show Error Toast
       </Button>
     </div>
   )

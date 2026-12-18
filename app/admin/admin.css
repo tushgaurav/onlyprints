@@ -878,7 +878,7 @@
 .admin .queue-row {
   position: relative;
   display: grid;
-  /* The state column fits the longest project tag ("Request received") and its age. */
+  /* The state column fits the longest project tag ("Request Received") and its age. */
   grid-template-columns: minmax(130px, 1fr) minmax(0, 1.1fr) 196px 128px;
   align-items: center;
   gap: 8px 16px;

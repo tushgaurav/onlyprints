@@ -18,7 +18,7 @@ function Amount({ value, free, fallback = '—' }) {
   return free && value === 0 ? 'Free' : money(value)
 }
 
-// One value in the "After saving" column, marked when it differs from now.
+// One value in the "After Saving" column, marked when it differs from now.
 function After({ now, value, free, strong, fallback }) {
   const changed = now != null && value != null && now !== value
   const Tag = strong ? 'strong' : 'span'
@@ -31,13 +31,13 @@ function After({ now, value, free, strong, fallback }) {
   )
 }
 
-// "Reference print": what the sample model costs with the saved catalog (Now)
+// "Reference Print": what the sample model costs with the saved catalog (Now)
 // and with the values in the form (After saving), priced by lib/pricing.js.
 // compute(quantity) returns { spec, rows: [{ id, name, now, after }] } where
 // now/after are estimate() results or null (not offered, or the form is incomplete);
 // nowNote/afterNote say why a total is missing.
 // With one row, the receipt is broken down line by line.
-export default function PricePreview({ compute, title = 'Reference print' }) {
+export default function PricePreview({ compute, title = 'Reference Print' }) {
   const [quantity, setQuantity] = useState(1)
   const name = useId()
   const { spec, rows, empty } = compute(quantity)
@@ -47,7 +47,7 @@ export default function PricePreview({ compute, title = 'Reference print' }) {
       <div className="quote-head">
         <h3 className="pane-title">{title}</h3>
         <fieldset className="segmented">
-          <legend className="visually-hidden">Prints in the reference order</legend>
+          <legend className="visually-hidden">Prints in the Reference Order</legend>
           {quantities.map((q) => (
             <label key={q}>
               <input
@@ -71,7 +71,7 @@ export default function PricePreview({ compute, title = 'Reference print' }) {
             <tr>
               <th>{single.name}</th>
               <th className="num">Now</th>
-              <th className="num">After saving</th>
+              <th className="num">After Saving</th>
             </tr>
           </thead>
           <tbody>
@@ -121,7 +121,7 @@ export default function PricePreview({ compute, title = 'Reference print' }) {
             <tr>
               <th>Material</th>
               <th className="num">Now</th>
-              <th className="num">After saving</th>
+              <th className="num">After Saving</th>
             </tr>
           </thead>
           <tbody>

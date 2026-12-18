@@ -79,7 +79,7 @@ export default function DailyBars({ days }) {
         )}
       </div>
       <table className="visually-hidden">
-        <caption>Order value per day</caption>
+        <caption>Order Value per Day</caption>
         <thead>
           <tr>
             <th>Day</th>

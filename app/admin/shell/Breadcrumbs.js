@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import Icon from '../ui/Icon'
 
-const sections = { orders: 'Orders', customers: 'Customers', catalog: 'Catalog', kit: 'Component kit' }
+const sections = { orders: 'Orders', customers: 'Customers', catalog: 'Catalog', kit: 'Component Kit' }
 
 function decode(segment) {
   try {

@@ -60,7 +60,7 @@ function QueueAction({ order }) {
         className={buttonClass({ variant: 'primary', size: 'sm', className: 'above-row' })}
         href={`/admin/orders/${order.reference}`}
       >
-        Read brief
+        Read Brief
       </NavLink>
     )
   return (
@@ -96,11 +96,11 @@ export default async function AdminHome() {
       <div className="overview-grid">
         <Section
           id="up-next"
-          title="Up next"
+          title="Up Next"
           description="Jobs waiting on the shop, longest wait first."
           action={
             <Link className="link" href="/admin/orders">
-              All orders
+              All Orders
             </Link>
           }
         >
@@ -133,18 +133,18 @@ export default async function AdminHome() {
               ))}
             </ol>
           ) : (
-            <EmptyState compact title="Nothing to do right now">
+            <EmptyState compact title="Nothing to Do Right Now">
               New orders and project requests show up here as soon as they come in.
             </EmptyState>
           )}
         </Section>
 
-        <Section id="takings" title="Order value" description="Placed orders at their quoted price when there is one, excluding cancelled. Projects count once quoted. No payment is taken online.">
+        <Section id="takings" title="Order Value" description="Placed orders at their quoted price when there is one, excluding cancelled. Projects count once quoted. No payment is taken online.">
           <dl className="takings">
             {[
               ['Today', windows.today],
-              ['Last 7 days', windows.week],
-              ['Last 30 days', windows.month],
+              ['Last 7 Days', windows.week],
+              ['Last 30 Days', windows.month],
             ].map(([label, w]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -167,17 +167,17 @@ export default async function AdminHome() {
 
       <Section
         id="recent"
-        title="Latest orders"
+        title="Latest Orders"
         action={
           <Link className="link" href="/admin/orders">
-            All orders
+            All Orders
           </Link>
         }
       >
         {recent.rows.length ? (
-          <OrdersTable rows={recent.rows} now={now} caption="Latest orders" />
+          <OrdersTable rows={recent.rows} now={now} caption="Latest Orders" />
         ) : (
-          <EmptyState title="No orders yet">Orders appear here as soon as a customer checks out.</EmptyState>
+          <EmptyState title="No Orders Yet">Orders appear here as soon as a customer checks out.</EmptyState>
         )}
       </Section>
     </>

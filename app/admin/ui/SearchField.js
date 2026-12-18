@@ -85,7 +85,7 @@ export default function SearchField({ placeholder = 'Search', label = 'Search', 
           <button
             type="button"
             className="search-clear"
-            aria-label="Clear search"
+            aria-label="Clear Search"
             onClick={() => {
               setValue('')
               clearTimeout(timer.current)

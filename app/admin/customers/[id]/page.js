@@ -56,31 +56,31 @@ export default async function Customer({ params }) {
         </div>
         {requests > 0 && (
           <div>
-            <dt>Project requests</dt>
+            <dt>Project Requests</dt>
             <dd className="figure">{requests}</dd>
           </div>
         )}
         <div>
-          <dt>Order value</dt>
+          <dt>Order Value</dt>
           <dd className="figure">{money(customer.spent)}</dd>
         </div>
         <div>
-          <dt>Last order</dt>
+          <dt>Last Order</dt>
           <dd>{customer.lastOrderAt ? ago(customer.lastOrderAt, now) : 'None yet'}</dd>
         </div>
       </dl>
 
-      <Section id="orders" title={requests ? 'Orders and requests' : 'Orders'}>
+      <Section id="orders" title={requests ? 'Orders and Requests' : 'Orders'}>
         {customer.orders.length ? (
           <OrdersTable rows={customer.orders} now={now} hideCustomer caption={`Orders from ${customer.name}`} />
         ) : (
-          <EmptyState compact title="No orders yet">
+          <EmptyState compact title="No Orders Yet">
             Orders placed while signed in to this account appear here.
           </EmptyState>
         )}
       </Section>
 
-      <Section id="addresses" title="Address book" description={count(customer.addresses.length, 'saved address', 'saved addresses')}>
+      <Section id="addresses" title="Address Book" description={count(customer.addresses.length, 'saved address', 'saved addresses')}>
         {customer.addresses.length ? (
           <ul className="address-cards">
             {customer.addresses.map((a) => (
@@ -103,7 +103,7 @@ export default async function Customer({ params }) {
             ))}
           </ul>
         ) : (
-          <EmptyState compact title="No saved addresses">
+          <EmptyState compact title="No Saved Addresses">
             Addresses saved at checkout or from the account page show up here.
           </EmptyState>
         )}

@@ -13,7 +13,7 @@ export function JobSummary({ order }) {
       <span className="job-summary">
         <Icon name="brief" size={14} className="job-glyph" />
         <span>
-          {order.projectTitle || 'Untitled request'}
+          {order.projectTitle || 'Untitled Request'}
           <span className="job-summary-sub">{serviceName(order.service)}</span>
         </span>
       </span>

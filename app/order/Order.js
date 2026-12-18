@@ -109,7 +109,7 @@ function CallNotice({ phone, linked, priced }) {
     <div className="call-notice">
       <Phone />
       <div>
-        <strong>Expect a call from our team</strong>
+        <strong>Expect a Call from Our Team</strong>
         <p>
           Soon after you place your order, we’ll call you
           {phone ? (
@@ -1222,7 +1222,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
                 <h3 className="spaced">Delivery Address</h3>
                 {viewer && savedAddresses.length > 0 && (
                   <fieldset className="saved-addresses">
-                    <legend className="visually-hidden">Saved addresses</legend>
+                    <legend className="visually-hidden">Saved Addresses</legend>
                     {savedAddresses.map((a) => (
                       <label key={a.id} className="address-option">
                         <input

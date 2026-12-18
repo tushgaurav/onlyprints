@@ -248,7 +248,7 @@ function Brief({ form, files, stage }) {
         <span className="brief-label">{stage === 3 ? 'What You Sent' : 'Your Brief'}</span>
         <div className="brief-card">
           <p className={'brief-service' + (service ? '' : ' none')}>
-            {service ? service.name : 'Choose a service'}
+            {service ? service.name : 'Choose a Service'}
           </p>
           {title ? <p className="brief-title">{title}</p> : <span className="brief-blank title" />}
           {brief ? (
@@ -284,15 +284,15 @@ function Brief({ form, files, stage }) {
         {stage < 3 && (
           <ol className="brief-how" aria-label="How It Works">
             <li>
-              <strong>Send your brief</strong>
+              <strong>Send Your Brief</strong>
               <span>Describe it and add any photos, sketches or files.</span>
             </li>
             <li>
-              <strong>We call you</strong>
+              <strong>We Call You</strong>
               <span>Usually within one working day, to talk it through.</span>
             </li>
             <li>
-              <strong>Approve a quote</strong>
+              <strong>Approve a Quote</strong>
               <span>You get a price and timeline. Nothing to pay until you say yes.</span>
             </li>
           </ol>
@@ -947,7 +947,7 @@ export default function Project({ catalog, viewer, preset }) {
                 <div className="call-notice">
                   <Phone />
                   <div>
-                    <strong>Nothing to pay now</strong>
+                    <strong>Nothing to Pay Now</strong>
                     <p>
                       We’ll read your brief and call you
                       {contact.phone.trim() ? (

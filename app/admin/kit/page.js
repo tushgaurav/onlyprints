@@ -10,7 +10,7 @@ import { NumberInput, Select, Switch, TextInput, Textarea } from '../ui/inputs'
 import ColorInput from '../ui/ColorInput'
 import ToastDemo from './ToastDemo'
 
-export const metadata = { title: 'Component kit' }
+export const metadata = { title: 'Component Kit' }
 
 // Living reference for the admin primitives (docs/admin-design.md). Not in the nav.
 export default async function Kit() {
@@ -18,21 +18,21 @@ export default async function Kit() {
   return (
     <>
       <PageHeader
-        title="Component kit"
+        title="Component Kit"
         meta={<span>Every admin primitive in one place. Build new screens from these.</span>}
       />
       <Section id="buttons" title="Buttons">
         <div className="kit-row">
-          <Button variant="primary" type="button">Start printing</Button>
-          <Button variant="secondary" type="button">Add note</Button>
+          <Button variant="primary" type="button">Start Printing</Button>
+          <Button variant="secondary" type="button">Add Note</Button>
           <Button variant="ghost" type="button">Discard</Button>
-          <Button variant="danger" type="button">Cancel order</Button>
+          <Button variant="danger" type="button">Cancel Order</Button>
           <Button variant="primary" type="button" pending>Saving</Button>
           <Button variant="secondary" type="button" disabled>Disabled</Button>
           <Button variant="secondary" size="sm" type="button">Small</Button>
         </div>
       </Section>
-      <Section id="tags" title="Status tags">
+      <Section id="tags" title="Status Tags">
         <div className="kit-row">
           {statuses.map((s) => (
             <StatusTag key={s} status={s} />
@@ -49,7 +49,7 @@ export default async function Kit() {
       <Section id="toasts" title="Toasts">
         <ToastDemo />
       </Section>
-      <Section id="forms" title="Form controls" description="Labels, hints and errors come from Field.">
+      <Section id="forms" title="Form Controls" description="Labels, hints and errors come from Field.">
         <form className="kit-form" method="post">
           <div className="form-grid">
             <Field label="Material name" hint="Shown on the order page.">
@@ -85,13 +85,13 @@ export default async function Kit() {
               Reset
             </Button>
             <Button variant="primary" type="button">
-              Save material
+              Save Material
             </Button>
           </FormActions>
         </form>
       </Section>
-      <Section id="empty" title="Empty state">
-        <EmptyState compact title="No materials yet">
+      <Section id="empty" title="Empty State">
+        <EmptyState compact title="No Materials Yet">
           Add the first filament customers can choose.
         </EmptyState>
       </Section>

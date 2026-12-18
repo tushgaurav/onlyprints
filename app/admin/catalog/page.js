@@ -11,7 +11,7 @@ import CatalogEditor from './CatalogEditor'
 export const metadata = { title: 'Catalog' }
 
 // The sample model customers can try on /order, measured once per server process.
-// Its volume and area price the "Reference print" previews in the editor.
+// Its volume and area price the "Reference Print" previews in the editor.
 let reference
 function referenceModel() {
   reference ??= readFile(path.join(process.cwd(), 'public', 'twist-vase.stl'))
@@ -43,7 +43,7 @@ export default async function Catalog() {
         }
         actions={
           <a className={buttonClass({ variant: 'secondary' })} href="/order" target="_blank" rel="noreferrer">
-            Open order page
+            Open Order Page
           </a>
         }
       />

@@ -59,7 +59,7 @@ function MoveButtons({ kind, row, index, total, reorder, label }) {
         className="move-btn"
         data-move={`${kind}-${row.id}-up`}
         disabled={index === 0}
-        aria-label={`Move ${label} up`}
+        aria-label={`Move ${label} Up`}
         onClick={() => reorder(row.id, 'up')}
       >
         <Icon name="up" />
@@ -69,7 +69,7 @@ function MoveButtons({ kind, row, index, total, reorder, label }) {
         className="move-btn"
         data-move={`${kind}-${row.id}-down`}
         disabled={index === total - 1}
-        aria-label={`Move ${label} down`}
+        aria-label={`Move ${label} Down`}
         onClick={() => reorder(row.id, 'down')}
       >
         <Icon name="down" />
@@ -100,7 +100,7 @@ function MaterialsTab({ data, open }) {
       <Intro
         action={
           <Button type="button" variant="primary" onClick={() => open('material', null)}>
-            Add material
+            Add Material
           </Button>
         }
       >
@@ -167,10 +167,10 @@ function MaterialsTab({ data, open }) {
         </div>
       ) : (
         <EmptyState
-          title="No materials yet"
+          title="No Materials Yet"
           action={
             <Button type="button" variant="primary" onClick={() => open('material', null)}>
-              Add material
+              Add Material
             </Button>
           }
         >
@@ -189,7 +189,7 @@ function ColorsTab({ data, open }) {
       <Intro
         action={
           <Button type="button" variant="primary" onClick={() => open('color', null)}>
-            Add color
+            Add Color
           </Button>
         }
       >
@@ -202,7 +202,7 @@ function ColorsTab({ data, open }) {
               <tr>
                 <th>Color</th>
                 <th className="col-opt">Hex</th>
-                <th>Stocked for</th>
+                <th>Stocked For</th>
                 <th className="move-col">
                   <span className="visually-hidden">Order</span>
                 </th>
@@ -246,10 +246,10 @@ function ColorsTab({ data, open }) {
         </div>
       ) : (
         <EmptyState
-          title="No colors yet"
+          title="No Colors Yet"
           action={
             <Button type="button" variant="primary" onClick={() => open('color', null)}>
-              Add color
+              Add Color
             </Button>
           }
         >
@@ -267,7 +267,7 @@ function LayersTab({ data, open }) {
       <Intro
         action={
           <Button type="button" variant="primary" onClick={() => open('quality', null)}>
-            Add layer height
+            Add Layer Height
           </Button>
         }
       >
@@ -327,10 +327,10 @@ function LayersTab({ data, open }) {
         </div>
       ) : (
         <EmptyState
-          title="No layer heights yet"
+          title="No Layer Heights Yet"
           action={
             <Button type="button" variant="primary" onClick={() => open('quality', null)}>
-              Add layer height
+              Add Layer Height
             </Button>
           }
         >
@@ -343,7 +343,7 @@ function LayersTab({ data, open }) {
 
 // ── Editor ──────────────────────────────────────────────────────────────────
 
-const nouns = { material: 'material', color: 'color', quality: 'layer height' }
+const nouns = { material: 'Material', color: 'Color', quality: 'Layer Height' }
 
 export default function CatalogEditor({ data, live, model }) {
   // The URL (?tab=) picks the tab, so the sidebar's catalog links switch it too.

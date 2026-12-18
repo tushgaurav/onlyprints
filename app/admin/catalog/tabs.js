@@ -2,7 +2,7 @@
 export const tabs = [
   { id: 'materials', label: 'Materials' },
   { id: 'colors', label: 'Colors' },
-  { id: 'layers', label: 'Layer heights' },
-  { id: 'pricing', label: 'Pricing and rules' },
+  { id: 'layers', label: 'Layer Heights' },
+  { id: 'pricing', label: 'Pricing and Rules' },
 ]
 export const tabIds = tabs.map((t) => t.id)

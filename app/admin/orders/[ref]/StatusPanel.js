@@ -34,7 +34,7 @@ export default function StatusPanel({ reference, reached }) {
     const note = String(formData.get('note') ?? '').trim()
     setArmed(false)
     if (chosen === status && !note) {
-      // "Already placed"; project labels read better quoted: Already “Quote accepted”.
+      // "Already placed"; project labels read better quoted: Already “Quote Accepted”.
       const already = kind === 'project' ? `“${label(status)}”` : label(status).toLowerCase()
       toast.error(`Already ${already}`, {
         description: 'Pick another status, or write a note to add one to the timeline.',
@@ -60,7 +60,7 @@ export default function StatusPanel({ reference, reached }) {
 
   const next = nextStatus[status]
   const index = productionLine.indexOf(shown)
-  const otherLabel = other === status ? 'Add note' : 'Set status'
+  const otherLabel = other === status ? 'Add Note' : 'Set Status'
 
   function armCancel() {
     setArmed(true)
@@ -140,7 +140,7 @@ export default function StatusPanel({ reference, reached }) {
               data-armed={armed || undefined}
               pending={pending && shown === 'cancelled'}
             >
-              {armed ? 'Confirm cancel' : actions.cancelled}
+              {armed ? 'Confirm Cancel' : actions.cancelled}
             </Button>
           )}
         </div>

@@ -36,14 +36,14 @@ export default async function Customers({ searchParams }) {
       {customers.length ? (
         <TableNav>
           <table className="table customers-table">
-            <caption className="visually-hidden">Customer accounts</caption>
+            <caption className="visually-hidden">Customer Accounts</caption>
             <thead>
               <tr>
                 <th>Customer</th>
                 <th className="col-opt">Joined</th>
                 <th className="num">Orders</th>
-                <th className="num">Order value</th>
-                <th className="col-opt">Last order</th>
+                <th className="num">Order Value</th>
+                <th className="col-opt">Last Order</th>
               </tr>
             </thead>
             <tbody>
@@ -84,11 +84,11 @@ export default async function Customers({ searchParams }) {
         </TableNav>
       ) : (
         <EmptyState
-          title={q ? `No customers match “${q}”` : 'No customer accounts yet'}
+          title={q ? `No Customers Match “${q}”` : 'No Customer Accounts Yet'}
           action={
             q && (
               <Link className={buttonClass()} href="/admin/customers">
-                Clear search
+                Clear Search
               </Link>
             )
           }

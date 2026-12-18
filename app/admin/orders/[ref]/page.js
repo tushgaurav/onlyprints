@@ -149,7 +149,7 @@ function JobTimeline({ events, kind }) {
           <span className="timeline-node" aria-hidden="true" />
           <div className="timeline-head">
             <strong>
-              {e.fromStatus === e.toStatus ? 'Note added' : statusLabel(e.toStatus, kind)}
+              {e.fromStatus === e.toStatus ? 'Note Added' : statusLabel(e.toStatus, kind)}
             </strong>
             <time dateTime={isoTime(e.createdAt)}>{formatDateTime(e.createdAt)}</time>
           </div>
@@ -174,7 +174,7 @@ function Brief({ order }) {
     <Section id="brief" title="Brief">
       <div className="brief">
         <div className="brief-head">
-          <h3>{order.projectTitle || 'Untitled request'}</h3>
+          <h3>{order.projectTitle || 'Untitled Request'}</h3>
           <p className="muted">{serviceName(order.service)}</p>
         </div>
         {order.brief && <blockquote className="customer-note brief-text">{order.brief}</blockquote>}
@@ -190,7 +190,7 @@ function Brief({ order }) {
         )}
         {links.length > 0 && (
           <div className="brief-links">
-            <h4>{links.length === 1 ? 'Reference link' : `Reference links, ${links.length}`}</h4>
+            <h4>{links.length === 1 ? 'Reference Link' : `Reference Links, ${links.length}`}</h4>
             <ul>
               {links.map((url) => (
                 <li key={url}>
@@ -254,7 +254,7 @@ function ReferenceFiles({ files }) {
   const images = files.filter((file) => isViewableImage(file.contentType))
   const others = files.filter((file) => !isViewableImage(file.contentType))
   return (
-    <Section id="files" title={files.length > 1 ? `Reference files, ${files.length}` : 'Reference file'}>
+    <Section id="files" title={files.length > 1 ? `Reference Files, ${files.length}` : 'Reference File'}>
       {images.length > 0 && (
         <ul className="ref-thumbs">
           {images.map((file) => (
@@ -405,14 +405,14 @@ export default async function AdminOrder({ params }) {
           <>
             <a className={buttonClass({ size: 'sm' })} href={`tel:${order.phone}`}>
               <Icon name="phone" size={14} />
-              Call customer
+              Call Customer
             </a>
             <a
               className={buttonClass({ size: 'sm' })}
               href={`mailto:${order.email}?subject=${encodeURIComponent(`Your OnlyPrints ${nounFor(order.kind)} ${order.reference}`)}`}
             >
               <Icon name="mail" size={14} />
-              Email customer
+              Email Customer
             </a>
           </>
         }
@@ -425,7 +425,7 @@ export default async function AdminOrder({ params }) {
           {project ? (
             <Brief order={order} />
           ) : (
-            <Section id="job" title={models > 1 ? `Job, ${models} models` : 'Job'}>
+            <Section id="job" title={models > 1 ? `Job, ${models} Models` : 'Job'}>
               <div className="job-items">
                 {order.items.map((item) => (
                   <JobItem key={item.id} item={item} />
@@ -434,7 +434,7 @@ export default async function AdminOrder({ params }) {
             </Section>
           )}
           {order.notes && (
-            <Section id="notes" title="Customer’s note">
+            <Section id="notes" title="Customer’s Note">
               <blockquote className="customer-note">{order.notes}</blockquote>
             </Section>
           )}
@@ -477,7 +477,7 @@ export default async function AdminOrder({ params }) {
             </dl>
           </section>
           <section className="pane">
-            <h2 className="pane-title pane-head">Ship to</h2>
+            <h2 className="pane-title pane-head">Ship To</h2>
             {order.shipLine1 ? (
               <address className="ship-to">
                 <strong>{order.shipFullName}</strong>

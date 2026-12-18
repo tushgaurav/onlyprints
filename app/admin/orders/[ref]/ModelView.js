@@ -107,8 +107,8 @@ export default function ModelView({ fileId, color, name }) {
         <button
           type="button"
           className="model-reset"
-          aria-label="Reset view"
-          title="Reset view"
+          aria-label="Reset View"
+          title="Reset View"
           onClick={() => viewer.current?.controls.reset()}
         >
           <Icon name="rotate" size={14} />

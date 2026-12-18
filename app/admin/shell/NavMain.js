@@ -21,10 +21,10 @@ const groups = [
         icon: 'orders',
         badge: 'waiting',
         params: ['status', 'kind'],
-        viewsLabel: 'Order filters',
+        viewsLabel: 'Order Filters',
         views: [
           ...['placed', 'confirmed', 'printing', 'shipped'].map((s) => ({ label: statusLabels[s], query: { status: s } })),
-          { label: 'Project requests', query: { kind: 'project' } },
+          { label: 'Project Requests', query: { kind: 'project' } },
         ],
       },
     ],
@@ -38,7 +38,7 @@ const groups = [
         label: 'Catalog',
         icon: 'catalog',
         params: ['tab'],
-        viewsLabel: 'Catalog tabs',
+        viewsLabel: 'Catalog Tabs',
         // The first tab is the bare URL; the editor drops ?tab= for it too.
         views: tabs.map((t, i) => ({ label: t.label, query: i === 0 ? {} : { tab: t.id } })),
       },

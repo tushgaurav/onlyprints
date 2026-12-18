@@ -137,8 +137,8 @@ export function Sidebar({ children }) {
     <>
       <aside id={SIDEBAR_ID} className="side" aria-label="Workshop" onClick={onClick} onKeyDown={onKeyDown}>
         {children}
-        <button type="button" className="side-rail" tabIndex={-1} title="Toggle sidebar" onClick={() => toggle()}>
-          <span className="visually-hidden">Toggle sidebar</span>
+        <button type="button" className="side-rail" tabIndex={-1} title="Toggle Sidebar" onClick={() => toggle()}>
+          <span className="visually-hidden">Toggle Sidebar</span>
         </button>
       </aside>
       <div className="side-backdrop" aria-hidden="true" onClick={() => closeSheet()} />
@@ -152,7 +152,7 @@ export function SidebarClose() {
   return (
     <button type="button" className="side-close" onClick={() => closeSheet()}>
       <Icon name="close" />
-      <span className="visually-hidden">Close navigation</span>
+      <span className="visually-hidden">Close Navigation</span>
     </button>
   )
 }
@@ -170,7 +170,7 @@ export function SidebarTrigger() {
       onClick={() => toggle()}
     >
       <Icon name="sidebar" />
-      <span className="visually-hidden">{isMobile ? 'Open navigation' : 'Toggle sidebar'}</span>
+      <span className="visually-hidden">{isMobile ? 'Open Navigation' : 'Toggle Sidebar'}</span>
     </button>
   )
 }

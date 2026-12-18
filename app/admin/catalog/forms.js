@@ -16,6 +16,7 @@ import Field from '../ui/Field'
 import { NumberInput, Switch, TextInput } from '../ui/inputs'
 import ColorInput from '../ui/ColorInput'
 import { toast } from '../ui/toast'
+import { titleCase } from '../ui/format'
 import { inkOn } from '@/lib/swatch'
 
 // Drawer contents for one material, color or layer height. Each form saves with
@@ -45,7 +46,7 @@ function DeleteButton({ noun, onConfirm, pending }) {
         timer.current = setTimeout(() => setArmed(false), 4000)
       }}
     >
-      {armed ? 'Confirm delete' : `Delete ${noun}`}
+      {armed ? 'Confirm Delete' : `Delete ${titleCase(noun)}`}
     </Button>
   )
 }
@@ -251,7 +252,7 @@ export function MaterialForm({ material, colors, live, model, onDone }) {
         deleteAction={deleteMaterialAction}
         onDone={onDone}
         onCancel={onDone}
-        saveLabel={material ? 'Save material' : 'Add material'}
+        saveLabel={material ? 'Save Material' : 'Add Material'}
       />
     </form>
   )
@@ -340,7 +341,7 @@ export function ColorForm({ color, materials, onDone }) {
         deleteAction={deleteColorAction}
         onDone={onDone}
         onCancel={onDone}
-        saveLabel={color ? 'Save color' : 'Add color'}
+        saveLabel={color ? 'Save Color' : 'Add Color'}
       />
     </form>
   )
@@ -429,7 +430,7 @@ export function QualityForm({ quality, live, model, onDone }) {
         deleteAction={deleteQualityAction}
         onDone={onDone}
         onCancel={onDone}
-        saveLabel={quality ? 'Save layer height' : 'Add layer height'}
+        saveLabel={quality ? 'Save Layer Height' : 'Add Layer Height'}
       />
     </form>
   )

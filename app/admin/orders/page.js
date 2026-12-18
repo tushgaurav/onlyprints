@@ -7,6 +7,7 @@ import PageHeader from '../ui/PageHeader'
 import EmptyState from '../ui/EmptyState'
 import SearchField from '../ui/SearchField'
 import { buttonClass } from '../ui/Button'
+import { titleCase } from '../ui/format'
 import Icon from '../ui/Icon'
 import { count } from '../ui/format'
 import OrdersTable from '../OrdersTable'
@@ -44,10 +45,10 @@ export default async function AdminOrders({ searchParams }) {
   const filtered = Boolean(q || status || kind)
   const { one } = kinds.find((k) => k.value === kind)
   const many = one + 's'
-  // Status words follow the kind: "Request received" when only projects show.
+  // Status words follow the kind: "Request Received" when only projects show.
   const label = (s) => statusLabel(s, kind)
 
-  // "placed print orders", or "project requests at “Request received”".
+  // "placed print orders", or "project requests at “Request Received”".
   const scope = !status
     ? many
     : kind === 'project'
@@ -104,20 +105,20 @@ export default async function AdminOrders({ searchParams }) {
             now={now}
             sort={sort}
             href={href}
-            caption={status ? scope[0].toUpperCase() + scope.slice(1) : `All ${many}`}
+            caption={titleCase(status ? scope : `All ${many}`)}
           />
         ) : counts.total === 0 ? (
           kind === 'project' ? (
-            <EmptyState title="No project requests yet">
+            <EmptyState title="No Project Requests Yet">
               When a customer asks for design, prototyping or engineering samples, the request lands here waiting
               for review.
             </EmptyState>
           ) : (
             <EmptyState
-              title={`No ${many} yet`}
+              title={titleCase(`No ${many} yet`)}
               action={
                 <NavLink className={buttonClass({ variant: 'secondary' })} href="/order">
-                  Open the order page
+                  Open the Order Page
                 </NavLink>
               }
             >
@@ -126,11 +127,11 @@ export default async function AdminOrders({ searchParams }) {
           )
         ) : (
           <EmptyState
-            title={q ? `No ${many} match “${q}”` : `No ${scope}`}
+            title={q ? `No ${titleCase(many)} Match “${q}”` : titleCase(`No ${scope}`)}
             action={
               filtered && (
                 <NavLink className={buttonClass({ variant: 'secondary' })} href="/admin/orders">
-                  Clear filters
+                  Clear Filters
                 </NavLink>
               )
             }

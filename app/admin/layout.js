@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }) {
   return (
     <SidebarProvider defaultCollapsed={collapsed}>
       <a className="skip-link" href="#admin-main">
-        Skip to content
+        Skip to Content
       </a>
       <Sidebar>
         <div className="side-head">

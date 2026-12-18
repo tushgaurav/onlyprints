@@ -108,7 +108,7 @@ export default function Drawer({ open, onClose, title, meta, children }) {
           <p id="drawer-discard-text">Discard your unsaved changes?</p>
           <div>
             <Button type="button" size="sm" variant="ghost" ref={keepRef} onClick={keepEditing}>
-              Keep editing
+              Keep Editing
             </Button>
             <Button
               type="button"

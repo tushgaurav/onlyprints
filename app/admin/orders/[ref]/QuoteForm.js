@@ -56,7 +56,7 @@ export default function QuoteForm({ reference, quotedTotal, needsQuote }) {
   if (!open)
     return (
       <Button ref={toggleRef} type="button" size="sm" className="quote-toggle" onClick={start}>
-        {quoted ? 'Change quote' : 'Set a quote'}
+        {quoted ? 'Change Quote' : 'Set a Quote'}
       </Button>
     )
 
@@ -97,7 +97,7 @@ export default function QuoteForm({ reference, quotedTotal, needsQuote }) {
       </Field>
       <div className="quote-actions">
         <Button variant="primary" size="sm" pending={form.pending && !clearing}>
-          Save quote
+          Save Quote
         </Button>
         {editing && (
           <Button type="button" variant="ghost" size="sm" onClick={cancel} disabled={form.pending}>
@@ -113,7 +113,7 @@ export default function QuoteForm({ reference, quotedTotal, needsQuote }) {
             onClick={clear}
             pending={form.pending && clearing}
           >
-            Clear quote
+            Clear Quote
           </Button>
         )}
       </div>
