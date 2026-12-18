@@ -6,7 +6,7 @@ import { getUserOrders } from '@/lib/orders'
 import { money } from '@/lib/pricing'
 import { isProject, serviceName } from '@/lib/services'
 
-export const metadata = { title: 'Your Orders — OnlyPrints' }
+export const metadata = { title: 'Your Orders | OnlyPrints' }
 
 function price(order) {
   if (order.quotedTotal != null) return money(order.quotedTotal)

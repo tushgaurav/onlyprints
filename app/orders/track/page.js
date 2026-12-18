@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Interior from '../../Interior'
 import TrackForm from './TrackForm'
 
-export const metadata = { title: 'Track an Order or Request — OnlyPrints' }
+export const metadata = { title: 'Track an Order or Request | OnlyPrints' }
 
 export default async function TrackPage({ searchParams }) {
   const ref = (await searchParams).ref

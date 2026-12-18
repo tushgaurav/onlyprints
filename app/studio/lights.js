@@ -143,21 +143,13 @@ function deskLamp(scene) {
   const glow = new T.PointLight(0xffb56b, 26000, 520, 2)
   glow.position.set(0, -70, 0)
   head.add(glow)
-  return {
-    set(on) {
-      light.intensity = on * 4.2e6
-      glow.intensity = on * 26000
-      bulb.material.emissiveIntensity = on ? 14 : 0.15
-      lining.material.emissiveIntensity = on ? 0.32 : 0
-    },
-  }
 }
 
 export function createLights(scene) {
   RectAreaLightUniformsLib.init()
 
-  // Window light from the right of the room: moonlight at night, low sun by day.
-  const opening = new T.SpotLight(0x9fb8ff, 2.6e7, 0, 0.46, 0.08, 2)
+  // Moonlight through a window on the right of the room.
+  const opening = new T.SpotLight(0x7d9dff, 3.6e7, 0, 0.46, 0.08, 2)
   opening.position.set(3100, 2350, 1650)
   opening.target.position.set(-420, 160, -560)
   opening.map = blinds()
@@ -187,25 +179,9 @@ export function createLights(scene) {
   )
   tape.castShadow = false
 
-  const lamp = deskLamp(scene)
-  const sky = new T.HemisphereLight(0x9fb3d9, 0x4a3a2c, 0.2)
+  deskLamp(scene)
+  const sky = new T.HemisphereLight(0x9fb3d9, 0x4a3a2c, 0.16)
   const rim = new T.DirectionalLight(0xafd9ff, 0.35)
   rim.position.set(150, 550, -830)
   scene.add(sky, rim)
-
-  const moon = new T.Color(0x7d9dff),
-    sun = new T.Color(0xffc489)
-  return {
-    set(day) {
-      opening.color.copy(day ? sun : moon)
-      opening.intensity = day ? 1.05e8 : 3.6e7
-      sky.intensity = day ? 0.95 : 0.16
-      sky.color.set(day ? 0xdfe7f5 : 0x9fb3d9)
-      rim.intensity = day ? 0.15 : 0.35
-      strip.intensity = day ? 2 : 9
-      tape.material.emissiveIntensity = day ? 0.5 : 1.6
-      lamp.set(day ? 0 : 1)
-      scene.environmentIntensity = day ? 0.34 : 0.13
-    },
-  }
 }

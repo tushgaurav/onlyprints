@@ -9,7 +9,7 @@ export function createSign(scene, svg) {
   const paths = new SVGLoader().parse(svg).paths
   const shapes = paths.map((p) => p.toShapes())
   const casework = finish(0x986643, 0.47, 0.31)
-  const letters = finish(0xeee8df, 0.04, 0.29, { emissive: 0xffecd2, emissiveIntensity: 2.2 })
+  const letters = finish(0xeee8df, 0.04, 0.29, { emissive: 0xffecd2, emissiveIntensity: 1.25 })
   const badge = finish(0xfa5519, 0.05, 0.3, { emissive: 0xff2602, emissiveIntensity: 1.45 })
   for (const [i, part] of [shapes.slice(0, 3), shapes.slice(3)].entries()) {
     const geom = new T.ExtrudeGeometry(part.flat(), {
@@ -55,6 +55,7 @@ export function createSign(scene, svg) {
   })
   const glow = panel(sign, spill, 0, 0, -1, 320, 112, true)
   glow.material.blending = T.AdditiveBlending
+  glow.material.opacity = 0.42
   const subline = artwork(1024, 128, (c) => {
     c.textAlign = 'center'
     c.textBaseline = 'middle'
@@ -64,7 +65,8 @@ export function createSign(scene, svg) {
     c.fillText('3D printing on demand', 512, 64)
   })
   const service = panel(sign, subline, 0, -34, 0, 131, 16.375, true)
-  const bounce = new T.PointLight(0xffb565, 160000, 1680, 2)
+  service.material.color.set(0xf6ede5)
+  const bounce = new T.PointLight(0xffb565, 110000, 1680, 2)
   scene.add(bounce)
   const reference = new T.PerspectiveCamera()
   function layout(camera, eye, center) {
@@ -88,11 +90,5 @@ export function createSign(scene, svg) {
     bounce.position.copy(sign.position)
     bounce.position.z += 126
   }
-  function setLight(day) {
-    glow.material.opacity = day ? 0.3 : 0.42
-    service.material.color.set(day ? 0xf1e8de : 0xf6ede5)
-    letters.emissiveIntensity = day ? 0.55 : 1.25
-    bounce.intensity = day ? 40000 : 110000
-  }
-  return { layout, setLight }
+  return { layout }
 }

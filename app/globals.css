@@ -161,7 +161,7 @@ li::marker {
     top: 2%;
     padding: 3px;
   }
-  .bar button {
+  .bar .home {
     min-height: 33px;
   }
   .controls {
@@ -186,7 +186,7 @@ li::marker {
   font-weight: 520;
   border-radius: 10px;
 }
-.bar a:hover {
+.bar nav a:hover {
   background: #ffffff17;
 }
 .bar .order-link {

@@ -4,7 +4,7 @@ import AuthForm from '../AuthForm'
 import { getSession } from '@/lib/session'
 import { safeNext } from '@/lib/safe-next'
 
-export const metadata = { title: 'Sign In — OnlyPrints' }
+export const metadata = { title: 'Sign In | OnlyPrints' }
 
 export default async function SignIn({ searchParams }) {
   const next = safeNext((await searchParams).next)

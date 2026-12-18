@@ -8,7 +8,7 @@ const lens = /* glsl */ `
 uniform sampler2D tColor;
 uniform sampler2D tDepth;
 uniform vec2 resolution;
-uniform float cameraNear, cameraFar, focus, aperture, maxBlur, time, grain, day;
+uniform float cameraNear, cameraFar, focus, aperture, maxBlur, time, grain;
 varying vec2 vUv;
 
 float distanceAt(vec2 uv) {
@@ -55,9 +55,7 @@ void main() {
 
   // Grade in linear light before the tone curve: cool shadows, warm highlights.
   float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-  vec3 shadows = mix(vec3(0.9, 0.98, 1.1), vec3(0.97, 1.0, 1.04), day);
-  vec3 highlights = mix(vec3(1.06, 1.0, 0.9), vec3(1.04, 1.0, 0.94), day);
-  color *= mix(shadows, highlights, smoothstep(0.02, 0.6, luma));
+  color *= mix(vec3(0.9, 0.98, 1.1), vec3(1.06, 1.0, 0.9), smoothstep(0.02, 0.6, luma));
   color = max(color, 0.0);
 
   gl_FragColor = vec4(color, 1.0);
@@ -96,7 +94,6 @@ export function createPost(renderer) {
       maxBlur: { value: 10 },
       time: { value: 0 },
       grain: { value: 0.045 },
-      day: { value: 0 },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;

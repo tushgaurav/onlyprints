@@ -4,7 +4,7 @@ import AddressForm from '../AddressForm'
 import { requireUser } from '@/lib/session'
 import { getAddress } from '@/lib/addresses'
 
-export const metadata = { title: 'Edit Address — OnlyPrints' }
+export const metadata = { title: 'Edit Address | OnlyPrints' }
 
 export default async function EditAddress({ params }) {
   const { id } = await params

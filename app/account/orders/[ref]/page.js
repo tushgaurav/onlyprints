@@ -7,7 +7,7 @@ import { signAttachments } from '@/lib/storage'
 
 export async function generateMetadata({ params }) {
   const { ref } = await params
-  return { title: `Order ${ref.toUpperCase()} — OnlyPrints` }
+  return { title: `Order ${ref.toUpperCase()} | OnlyPrints` }
 }
 
 export default async function AccountOrder({ params }) {

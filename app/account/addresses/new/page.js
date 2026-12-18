@@ -2,7 +2,7 @@ import Link from 'next/link'
 import AddressForm from '../AddressForm'
 import { requireUser } from '@/lib/session'
 
-export const metadata = { title: 'Add Address — OnlyPrints' }
+export const metadata = { title: 'Add Address | OnlyPrints' }
 
 export default async function NewAddress() {
   await requireUser('/account/addresses/new')

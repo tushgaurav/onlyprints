@@ -6,7 +6,7 @@ import { listAddresses } from '@/lib/addresses'
 import { serviceById } from '@/lib/services'
 
 export const metadata = {
-  title: 'Start a Project — OnlyPrints',
+  title: 'Start a Project | OnlyPrints',
   description:
     'Design & CAD, prototyping and engineering samples. Describe what you need, attach photos, sketches or CAD files, and we’ll call you with a quote.',
 }

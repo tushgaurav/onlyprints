@@ -16,7 +16,7 @@ export async function createStudio(context, select, svg, printers, signal) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(37, 1, 15, 10000)
   scene.background = new T.Color(0xd6d2cd)
-  const rig = createLights(scene)
+  createLights(scene)
   // Give navigation and input a turn between the CPU-heavy construction
   // steps. Wait to allocate GPU resources until the scene is still needed.
   async function yieldToBrowser() {
@@ -52,7 +52,7 @@ export async function createStudio(context, select, svg, printers, signal) {
 
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: false, alpha: false })
   renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.04
+  renderer.toneMappingExposure = 1.12
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -61,17 +61,10 @@ export async function createStudio(context, select, svg, printers, signal) {
   const generator = new T.PMREMGenerator(renderer)
   const env = generator.fromScene(source, 0.04)
   scene.environment = env.texture
-  scene.environmentIntensity = 0.29
+  scene.environmentIntensity = 0.13
   generator.dispose()
   source.dispose()
   const post = createPost(renderer)
-  function light(day) {
-    rig.set(day)
-    sign.setLight(day)
-    post.uniforms.day.value = day ? 1 : 0
-    renderer.toneMappingExposure = day ? 1 : 1.12
-  }
-  light(false)
 
   // Pick the machines as a whole, including the open space inside a frame.
   // Avoid raycasting against the CAD triangles on every pointer move.
@@ -181,7 +174,6 @@ export async function createStudio(context, select, svg, printers, signal) {
   })
   observer.observe(canvas)
   resize()
-  let daylight = false
   let dirty = true
   let lastShadow = 0
   function draw(now) {
@@ -245,11 +237,7 @@ export async function createStudio(context, select, svg, printers, signal) {
   }
   draw(performance.now())
   return {
-    update(i, play, day) {
-      if (day !== daylight) {
-        light(day)
-        daylight = day
-      }
+    update(i, play) {
       if (i !== view) leave()
       view = i
       playing = play

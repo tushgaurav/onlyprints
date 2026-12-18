@@ -4,7 +4,7 @@ import { services, MAX_PROJECT_LINKS } from '@/lib/services'
 import { attachmentFormats, MAX_ATTACHMENTS } from '@/lib/attachment-types'
 
 export const metadata = {
-  title: 'Services — OnlyPrints',
+  title: 'Services | OnlyPrints',
   description:
     'Print your own 3D model, or have OnlyPrints design it, prototype it or make engineering samples. Send a brief and we’ll call you with a quote.',
 }

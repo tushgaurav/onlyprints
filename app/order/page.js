@@ -5,7 +5,7 @@ import { getSession } from '@/lib/session'
 import { listAddresses } from '@/lib/addresses'
 
 export const metadata = {
-  title: 'Order a 3D Print — OnlyPrints',
+  title: 'Order a 3D Print | OnlyPrints',
   description:
     'Upload STLs or paste model links for an instant print estimate. No model yet? Start a project for design & CAD, prototyping or engineering samples.',
 }

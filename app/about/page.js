@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Interior, { Arrow } from '../Interior'
 import studio from '../studio/studio.avif'
 export const metadata = {
-  title: 'About Us — OnlyPrints',
+  title: 'About Us | OnlyPrints',
   description:
     'Meet OnlyPrints, a 3D printing and design studio for one-off parts, prototypes, engineering samples and personal projects.',
 }

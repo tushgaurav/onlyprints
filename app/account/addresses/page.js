@@ -5,7 +5,7 @@ import { listAddresses } from '@/lib/addresses'
 import { formatPhone } from '@/lib/validate'
 import { deleteAddressAction, setDefaultAddressAction } from './actions'
 
-export const metadata = { title: 'Your Addresses — OnlyPrints' }
+export const metadata = { title: 'Your Addresses | OnlyPrints' }
 
 export default async function Addresses() {
   const session = await requireUser('/account/addresses')

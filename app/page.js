@@ -16,8 +16,6 @@ function Icon({ name }) {
     left: 'M15 5l-7 7 7 7',
     right: 'M9 5l7 7-7 7',
     out: 'M5 5l14 14M5 19L19 5',
-    sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
-    moon: 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
   }
   return (
     <svg
@@ -40,7 +38,6 @@ export default function Home() {
   const [view, setView] = useState(0),
     [playing, setPlaying] = useState(true),
     [status, setStatus] = useState('loading')
-  const [day, setDay] = useState(false)
   const canvas = useRef(null),
     studio = useRef(null)
   useEffect(() => {
@@ -91,15 +88,15 @@ export default function Home() {
     }
   }, [])
   useEffect(() => {
-    studio.current?.update(view, playing, day)
-  }, [view, playing, status, day])
+    studio.current?.update(view, playing)
+  }, [view, playing, status])
   function step(i) {
     setView((v) => (v + i + names.length) % names.length)
   }
   const ready = status === 'ready'
   return (
     <main className="studio" data-status={status}>
-      <h1>OnlyPrints — 3D Printing, Design &amp; CAD, Prototyping and Engineering Samples</h1>
+      <h1>OnlyPrints: 3D Printing, Design &amp; CAD, Prototyping and Engineering Samples</h1>
       {!ready && (
         <picture>
           <source media="(max-aspect-ratio: 94/100)" srcSet={portrait} />
@@ -111,9 +108,9 @@ export default function Home() {
         aria-label="3D print studio with a Creality K1, Ender-5 Pro, slicer workstation and Bambu Lab A1. Use the arrow keys to explore."
       />
       <header className="bar">
-        <button className="home" aria-label="OnlyPrints Home" onClick={() => setView(0)}>
+        <Link className="home" href="/" aria-label="OnlyPrints Home" onClick={() => setView(0)}>
           <img src="/brand/onlyprints-light.svg" width="140" height="29" alt="" />
-        </button>
+        </Link>
         <nav aria-label="Main">
           <Link className="about-link" href="/services">
             Services
@@ -153,13 +150,6 @@ export default function Home() {
             onClick={() => setPlaying(!playing)}
           >
             <Icon name={playing ? 'pause' : 'play'} />
-          </button>
-          <button
-            onClick={() => setDay(!day)}
-            aria-label={day ? 'Switch to Night' : 'Switch to Daylight'}
-            title={day ? 'Switch to Night' : 'Switch to Daylight'}
-          >
-            <Icon name={day ? 'moon' : 'sun'} />
           </button>
           {view !== 0 && (
             <button aria-label="Back to Studio" onClick={() => setView(0)}>
