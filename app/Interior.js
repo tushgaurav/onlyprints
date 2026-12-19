@@ -68,18 +68,14 @@ export default function Interior({ current, role, children }) {
               <Link href="/about" aria-current={current === 'about' ? 'page' : undefined}>
                 About Us
               </Link>
-              <Link href="/">Explore in 3D</Link>
             </div>
             <div>
-              <AccountLink current={current} role={role} />
+              {/* The header carries the Admin link; the footer only links to the account. */}
+              <AccountLink current={current} role={role} admin={false} />
             </div>
           </nav>
         </div>
-        <div className="foot-base">
-          <p>© {new Date().getFullYear()} OnlyPrints</p>
-          {/* A text file, not a page, so a plain link. */}
-          <a href="/models/credits.txt">Model Credits</a>
-        </div>
+        <p className="foot-base">© {new Date().getFullYear()} OnlyPrints</p>
       </footer>
     </div>
   )

@@ -13,12 +13,13 @@ function SessionLink(props) {
   return <Links role={data?.user ? data.user.role ?? 'user' : null} pending={isPending} {...props} />
 }
 
-function Links({ current, className, role, pending }) {
+// admin={false} leaves out the Admin link, for the footer.
+function Links({ current, className, role, pending, admin = true }) {
   const account = role || pending
   const target = account ? 'account' : 'signin'
   return (
     <>
-      {role === 'admin' && (
+      {admin && role === 'admin' && (
         <NavLink className={className} href="/admin" prefetch>
           Admin
         </NavLink>

@@ -2567,23 +2567,14 @@
   align-items: center;
   min-height: 28px;
 }
-.foot-nav a:is(:hover, [aria-current]),
-.foot-base a:hover {
+.foot-nav a:is(:hover, [aria-current]) {
   color: #c43e08;
 }
-.foot-base {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+.interior .foot-base {
   border-top: 1px solid var(--line);
   padding: 20px 0 28px;
   font-size: 13px;
-  color: var(--soft);
-}
-.interior .foot-base p {
-  font-size: inherit;
-  line-height: inherit;
+  line-height: normal;
 }
 @media (max-width: 780px) {
   .foot-top {
