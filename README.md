@@ -137,6 +137,25 @@ the next load. `npm run db:seed -- --reset-catalog` writes the database
 directly and can't reach a running app's cache: save anything in
 `/admin/catalog` afterwards (or clear `.next/cache` and restart) to see it.
 
+## Policy pages
+
+Payment providers (Razorpay and others) review a site's policies before they
+activate an account. `/terms`, `/privacy`, `/refunds` (cancellation and
+refunds), `/shipping` (shipping and delivery) and `/contact` live in
+`app/(policies)/`, one folder per page, on the frame in `Policy.js`. The footer
+links to all five, and sign-up and both order forms say that going ahead
+accepts the terms.
+
+- `lib/business.js`: the shop's public details (legal name, email, phone,
+  address, GSTIN, grievance officer, the city whose courts hear disputes).
+  The pages leave out whatever is empty, so fill these in before applying to a
+  provider: they compare them with the business's registration.
+- `lib/policies.js`: the list of pages, and the numbers the pages promise
+  (days to report a problem, refund, dispatch and delivery times). Change a
+  number there and every page that quotes it follows.
+- Each page passes `updated`, its "Last updated" date, to `Policy`. Change it
+  when the wording changes.
+
 ## Emails
 
 Templates live in `emails/`, one file per email, built from

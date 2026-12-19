@@ -105,6 +105,19 @@ export default function AuthForm({ mode, next }) {
         <button className="primary" disabled={busy || !ready}>
           {busy ? 'One Moment…' : signup ? 'Create Account' : 'Sign In'} <Arrow />
         </button>
+        {signup && (
+          <p className="auth-agree">
+            By creating an account, you agree to our{' '}
+            <a href="/terms" target="_blank" rel="noopener">
+              Terms
+            </a>{' '}
+            and{' '}
+            <a href="/privacy" target="_blank" rel="noopener">
+              Privacy Policy
+            </a>
+            .
+          </p>
+        )}
       </form>
       {!signup && (
         <p className="auth-switch">
