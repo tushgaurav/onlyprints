@@ -9,3 +9,8 @@ export const SIDEBAR_COOKIE = 'admin_sidebar'
 export const MOBILE_QUERY = '(max-width: 900px)'
 
 export const SIDEBAR_ID = 'admin-sidebar'
+
+// The color theme: one of THEMES, 'system' following the device. Kept in a
+// cookie the layout reads, so the first paint is already in the right colors.
+export const THEME_COOKIE = 'admin_theme'
+export const THEMES = ['light', 'dark', 'system']

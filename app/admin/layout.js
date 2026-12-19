@@ -5,7 +5,7 @@ import WorkspaceSwitcher from './shell/WorkspaceSwitcher'
 import NavMain from './shell/NavMain'
 import NavUser from './shell/NavUser'
 import Breadcrumbs from './shell/Breadcrumbs'
-import { SIDEBAR_COOKIE } from './shell/state'
+import { SIDEBAR_COOKIE, THEME_COOKIE, THEMES } from './shell/state'
 import Toaster from './ui/Toaster'
 import { requireAdmin } from '@/lib/session'
 import { waitingCount } from '@/lib/admin-data'
@@ -23,9 +23,11 @@ export default async function AdminLayout({ children }) {
   const session = await requireAdmin()
   const [waiting, cookieStore] = await Promise.all([waitingCount(), cookies()])
   const collapsed = cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'
+  const savedTheme = cookieStore.get(THEME_COOKIE)?.value
+  const theme = THEMES.includes(savedTheme) ? savedTheme : 'system'
   const user = { name: session.user.name, email: session.user.email, image: session.user.image ?? null }
   return (
-    <SidebarProvider defaultCollapsed={collapsed}>
+    <SidebarProvider defaultCollapsed={collapsed} defaultTheme={theme}>
       <a className="skip-link" href="#admin-main">
         Skip to Content
       </a>
