@@ -44,6 +44,43 @@ export default function Interior({ current, role, children }) {
         </nav>
       </header>
       <main>{children}</main>
+      <footer className="foot">
+        <div className="foot-top">
+          <div className="foot-brand">
+            <Link href="/" aria-label="OnlyPrints Home">
+              <img src="/brand/onlyprints.svg" alt="OnlyPrints" width="116" height="24" />
+            </Link>
+            <p>
+              A 3D printing and design studio for one-off parts, prototypes, engineering samples
+              and personal projects.
+            </p>
+          </div>
+          <nav className="foot-nav" aria-label="Footer">
+            <div>
+              <Link href="/order">Order a Print</Link>
+              <Link href="/order/project">Start a Project</Link>
+              <Link href="/orders/track">Track an Order</Link>
+            </div>
+            <div>
+              <Link href="/services" aria-current={current === 'services' ? 'page' : undefined}>
+                Services
+              </Link>
+              <Link href="/about" aria-current={current === 'about' ? 'page' : undefined}>
+                About Us
+              </Link>
+              <Link href="/">Explore in 3D</Link>
+            </div>
+            <div>
+              <AccountLink current={current} role={role} />
+            </div>
+          </nav>
+        </div>
+        <div className="foot-base">
+          <p>© {new Date().getFullYear()} OnlyPrints</p>
+          {/* A text file, not a page, so a plain link. */}
+          <a href="/models/credits.txt">Model Credits</a>
+        </div>
+      </footer>
     </div>
   )
 }

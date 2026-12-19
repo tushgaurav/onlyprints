@@ -7,6 +7,9 @@
   background: var(--paper);
   color: var(--ink);
   min-height: 100dvh;
+  /* A column, so the footer sits at the bottom of pages shorter than the window. */
+  display: flex;
+  flex-direction: column;
   letter-spacing: -0.025em;
   font-size: 15px;
 }
@@ -38,9 +41,10 @@
   cursor: default;
 }
 .interior .mast,
-.interior main {
+.interior main,
+.interior .foot {
   width: min(1160px, 89vw);
-  margin: auto;
+  margin: 0 auto;
 }
 .mast,
 .mast nav,
@@ -759,7 +763,8 @@
 }
 @media (max-width: 960px) {
   .interior .mast,
-  .interior main {
+  .interior main,
+  .interior .foot {
     width: 92vw;
   }
   .workbench {
@@ -2518,5 +2523,78 @@
   .send-list {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
+  }
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────── */
+/* On the intro's two-column grid: the logo under the left column, the links
+   under the right one, and a ruled line for the copyright. */
+.interior .foot {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.foot-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 6%;
+  padding: clamp(36px, 4.4vw, 56px) 0 clamp(32px, 4vw, 48px);
+}
+.foot-brand img {
+  display: block;
+}
+.interior .foot-brand p {
+  margin-top: 16px;
+  max-width: 46ch;
+  font-size: inherit;
+  text-wrap: balance;
+}
+.foot-nav {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 24px;
+  font-weight: 520;
+}
+.foot-nav div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 2px;
+}
+.foot-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+.foot-nav a:is(:hover, [aria-current]),
+.foot-base a:hover {
+  color: #c43e08;
+}
+.foot-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding: 20px 0 28px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.interior .foot-base p {
+  font-size: inherit;
+  line-height: inherit;
+}
+@media (max-width: 780px) {
+  .foot-top {
+    display: block;
+    padding: 36px 0 28px;
+  }
+  .foot-nav {
+    margin-top: 28px;
+  }
+  /* Finger-sized rows on phones. */
+  .foot-nav a {
+    min-height: 44px;
   }
 }
