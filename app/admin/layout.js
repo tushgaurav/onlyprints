@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }) {
   const session = await requireAdmin()
   const [waiting, cookieStore] = await Promise.all([waitingCount(), cookies()])
   const collapsed = cookieStore.get(SIDEBAR_COOKIE)?.value === 'collapsed'
-  const user = { name: session.user.name, email: session.user.email }
+  const user = { name: session.user.name, email: session.user.email, image: session.user.image ?? null }
   return (
     <SidebarProvider defaultCollapsed={collapsed}>
       <a className="skip-link" href="#admin-main">

@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { assertAdmin } from '@/lib/session'
 import { changeStatus, OrderError, setQuote } from '@/lib/orders'
 import { sendCustomerMessage, sendOrderNote, sendStatusUpdate, trySend } from '@/lib/customer-emails'
+import { addShopFiles, deleteShopFile, shareShopFile } from '@/lib/attachments'
 
 const actorOf = (session) => ({ id: session.user.id, name: session.user.name })
 
@@ -102,4 +103,58 @@ export async function setQuoteAction(_previous, formData) {
   }
   revalidatePath('/admin', 'layout')
   return { ok: true, at: Date.now(), quotedTotal: result?.quotedTotal ?? amount }
+}
+
+// ── The shop's files on an order (lib/attachments.js) ───────────────────────
+
+// Adds files the admin has already uploaded (POST /api/uploads, purpose
+// 'attachment') to an order. Called by the order page with the upload ids,
+// not from a form: input is { reference, files: [{ upload, name }], shared }.
+export async function addOrderFilesAction(input) {
+  const session = await assertAdmin()
+  try {
+    const added = await addShopFiles(String(input?.reference ?? ''), input?.files, {
+      shared: input?.shared === true,
+      actor: actorOf(session),
+    })
+    revalidatePath('/admin', 'layout')
+    return { ok: true, count: added.length }
+  } catch (error) {
+    if (error instanceof OrderError) return { ok: false, error: error.message, status: error.status }
+    throw error
+  }
+}
+
+const fileTarget = (formData) => ({
+  reference: String(formData.get('reference') ?? ''),
+  id: Number(formData.get('id')),
+})
+
+// Shares one of the shop's files with the customer (shared=1) or makes it
+// internal again (shared=0).
+export async function shareOrderFileAction(_previous, formData) {
+  await assertAdmin()
+  const { reference, id } = fileTarget(formData)
+  const shared = formData.get('shared') === '1'
+  try {
+    const file = await shareShopFile(reference, id, shared)
+    revalidatePath('/admin', 'layout')
+    return { ok: true, at: Date.now(), shared, name: file.name }
+  } catch (error) {
+    if (error instanceof OrderError) return { ok: false, error: error.message }
+    throw error
+  }
+}
+
+export async function deleteOrderFileAction(_previous, formData) {
+  await assertAdmin()
+  const { reference, id } = fileTarget(formData)
+  try {
+    const file = await deleteShopFile(reference, id)
+    revalidatePath('/admin', 'layout')
+    return { ok: true, at: Date.now(), name: file.name }
+  } catch (error) {
+    if (error instanceof OrderError) return { ok: false, error: error.message }
+    throw error
+  }
 }

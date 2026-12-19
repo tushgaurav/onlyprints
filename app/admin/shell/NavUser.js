@@ -23,7 +23,7 @@ export default function NavUser({ user }) {
 
   const avatar = (
     <span className="avatar" aria-hidden="true">
-      {initials(user.name)}
+      {user.image ? <img src={user.image} alt="" decoding="async" /> : initials(user.name)}
     </span>
   )
 

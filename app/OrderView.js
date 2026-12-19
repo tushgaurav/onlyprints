@@ -339,7 +339,7 @@ function ProjectQuote({ order }) {
   )
 }
 
-function PrintItems({ order, attachments }) {
+function PrintItems({ order, attachments, fromShop }) {
   const quoted = order.quotedTotal != null
   // Until the team confirms the order on a call, the total is only an estimate.
   const tentative = order.status === 'placed' && !quoted
@@ -374,14 +374,28 @@ function PrintItems({ order, attachments }) {
           {attachments.length > 0 && <AttachmentList attachments={attachments} />}
         </section>
       )}
+      {fromShop.length > 0 && <FromShop files={fromShop} />}
     </div>
   )
 }
 
+// Files the shop shared with the customer (a design, a photo of the print).
+function FromShop({ files }) {
+  return (
+    <section className="panel">
+      <h2>Files From OnlyPrints</h2>
+      <AttachmentList attachments={files} />
+    </section>
+  )
+}
+
 // Customer-facing order detail (account + guest tracking), for both kinds.
+// order.attachments holds only what the customer may see (toCustomerView):
+// their own files and the ones the shop shared.
 export function CustomerOrder({ order }) {
   const project = isProject(order)
-  const attachments = order.attachments || []
+  const attachments = (order.attachments || []).filter((file) => file.addedBy !== 'shop')
+  const fromShop = (order.attachments || []).filter((file) => file.addedBy === 'shop')
   return (
     <div className="order-detail">
       <div className="order-detail-head">
@@ -396,9 +410,12 @@ export function CustomerOrder({ order }) {
       </div>
       <div className="order-detail-grid">
         {project ? (
-          <ProjectBrief order={order} attachments={attachments} />
+          <div className="stack">
+            <ProjectBrief order={order} attachments={attachments} />
+            {fromShop.length > 0 && <FromShop files={fromShop} />}
+          </div>
         ) : (
-          <PrintItems order={order} attachments={attachments} />
+          <PrintItems order={order} attachments={attachments} fromShop={fromShop} />
         )}
         <div className="stack">
           {project && <ProjectQuote order={order} />}

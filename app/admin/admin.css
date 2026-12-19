@@ -179,6 +179,32 @@
   color: var(--graphite);
   box-shadow: inset 0 0 0 1px var(--rule);
 }
+/* A profile picture fills the tile; the hairline sits above it. */
+.admin .avatar:has(img) {
+  position: relative;
+  overflow: hidden;
+  background: var(--wash);
+}
+.admin .avatar:has(img)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #191a1c17;
+}
+.admin .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.admin .avatar-title {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-family: var(--font-text);
+  font-stretch: 100%;
+  font-size: 15px;
+}
 
 /* Navigation */
 .admin .nav {
@@ -1587,6 +1613,91 @@
 .admin .ref-gone {
   font-size: 12px;
   color: var(--graphite);
+}
+
+/* Shop files: the shop's own files on a job, each shared or internal, with an
+   uploader under the list that also takes dropped files. */
+.admin .shop-file-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.admin .shop-file-head .tag {
+  flex: none;
+}
+.admin .shop-file-thumb {
+  position: relative;
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  overflow: hidden;
+}
+.admin .shop-file-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.admin .shop-files + .shop-upload {
+  margin-top: 12px;
+}
+.admin .shop-upload {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.admin .shop-upload.is-over {
+  border-color: var(--signal);
+  background: var(--signal-wash);
+}
+.admin .shop-upload-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.admin .shop-upload-share {
+  margin-left: auto;
+}
+.admin .shop-upload-hint,
+.admin .shop-upload-formats {
+  font-size: 12px;
+}
+@media (pointer: coarse) {
+  .admin .shop-upload-hint {
+    display: none;
+  }
+}
+.admin .shop-upload-progress progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--rule);
+  color: var(--ink);
+  appearance: none;
+  overflow: hidden;
+}
+.admin .shop-upload-progress progress::-webkit-progress-bar {
+  background: var(--rule);
+}
+.admin .shop-upload-progress progress::-webkit-progress-value {
+  background: var(--ink);
+}
+.admin .shop-upload-progress progress::-moz-progress-bar {
+  background: var(--ink);
+}
+@media (max-width: 640px) {
+  .admin .shop-upload-share {
+    margin-left: 0;
+  }
 }
 
 /* Timeline */

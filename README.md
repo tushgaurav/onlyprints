@@ -258,6 +258,20 @@ otherwise.
   and records it in `order_attachments`. Customers and admins see them through
   15-minute signed S3 links (`signAttachments` in `lib/storage.js`), created
   only after the viewer is authorized.
+- The shop adds its own files to an order from the admin order page (Shop
+  Files): the same upload and checks, then `addShopFiles` in
+  `lib/attachments.js` records them with `added_by = 'shop'`. They stay
+  internal until an admin shares one (`shared_with_customer`);
+  `toCustomerView` leaves out every file that isn't shared, so the account
+  page, guest tracking and emails only see what was shared.
+- Profile pictures: `/account/profile` crops the photo to a 288 px square in
+  the browser and sends it to a server action. `lib/avatars.js` checks the
+  bytes (`lib/image-info.js`: JPEG, PNG or WebP, at most 1024 px), stores it
+  at `avatars/<id>` in the same private bucket and sets `user.image` to
+  `/api/avatars/<id>`, which streams it with a one-year cache (a new picture
+  gets a new id). Better Auth's own sign-up and `updateUser` may not set
+  `user.image` (`databaseHooks` in `lib/auth.js`), so it never points
+  anywhere else.
 - `lib/session.js`: `getSession`, `requireUser`, `requireAdmin` (pages) and
   `assertAdmin` (server actions). Admin route handlers check the role
   themselves (`/api/admin/files/[id]` downloads STLs).

@@ -52,7 +52,7 @@ export default async function Customers({ searchParams }) {
                   <td>
                     <div className="person">
                       <span className="avatar avatar-soft" aria-hidden="true">
-                        {initials(c.name)}
+                        {c.image ? <img src={c.image} alt="" loading="lazy" decoding="async" /> : initials(c.name)}
                       </span>
                       <div>
                         <span className="person-name">
