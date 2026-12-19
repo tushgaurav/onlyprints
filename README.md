@@ -119,6 +119,19 @@ Delivered). A quote can also be set on a print order, for example after pricing
 linked models. Print orders can carry reference files too, next to the notes on
 the Review step.
 
+## Print again
+
+A signed-in customer can order a past print order again from its page in
+`/account` ("Print Again"). It opens `/order?again=<reference>` with the same
+models and print settings filled in, priced at today's rates, and the customer
+can change anything or add models before checking out. Stored STLs aren't
+uploaded again: the page downloads each one from `/api/models/<file id>` for
+the preview and estimate, and the new order points at the same stored file.
+Linked models come back as links. If a file is gone or the shop no longer
+offers a material, color, layer height or infill, the page says so and picks
+the default. On the admin order page, a model the customer has ordered before
+links to those orders ("Also ordered in").
+
 Every save calls `updateTag('catalog')`, so the order page shows the change on
 the next load. `npm run db:seed -- --reset-catalog` writes the database
 directly and can't reach a running app's cache: save anything in
@@ -239,6 +252,14 @@ otherwise.
   the order, the uploads are deleted; the bucket's lifecycle rule
   (`npm run s3:setup`) deletes any left behind. Linked items keep their link in
   `order_items.source_url` and leave grams, price and measurements null.
+- Print again (`lib/reorder.js`): `getReorder` gives the order page a past
+  print order's items (file id or link, settings, and the option names then).
+  `items[i]` may then be `{ file }`, a stored model id: checkout only accepts
+  one from the signed-in customer's own orders (`orderedModels`), prices it
+  from the measurements stored with that order and points the new item at the
+  same `files` row, so a model file can belong to several orders.
+  `/api/models/[id]` streams such a file to its owner for the preview (the
+  bucket's CORS rule allows uploads only).
 - `lib/storage.js`: `createUpload` / `readUpload` / `keepUpload` for the flow
   above, `openFile` / `deleteFile` for stored models. Each file's name, size
   and SHA-256 live in `files`, its bytes in S3. The bucket stays private:

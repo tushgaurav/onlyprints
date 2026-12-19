@@ -9,6 +9,7 @@ import NavLink from '../NavLink'
 import { Tentative } from '../OrderView'
 import { readModel } from './mesh'
 import { uploadFiles, UploadError } from './upload'
+import { loadAgain } from './again'
 import {
   Check,
   Cross,
@@ -337,6 +338,63 @@ function Upload({ add, addLink, addSample, next, busy, sample, error, count, max
   )
 }
 
+function Repeat() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 11V9a4 4 0 0 1 4-4h11m-3-3 3 3-3 3M20 13v2a4 4 0 0 1-4 4H5m3 3-3-3 3-3" />
+    </svg>
+  )
+}
+
+// Print again: stands in for the upload step while a past order's models load.
+function Restoring({ reference }) {
+  return (
+    <div className="restoring">
+      <h2>Print Again</h2>
+      <p role="status">
+        Loading the models and settings from <strong className="reference">{reference}</strong>…
+      </p>
+      <div className="restoring-bar" aria-hidden="true" />
+    </div>
+  )
+}
+
+// Print again: where the models came from, and anything that couldn't come
+// back as it was (a file that's gone, an option the shop no longer offers).
+function AgainNote({ reference, notes }) {
+  return (
+    <div className="again-note" role="status">
+      <Repeat />
+      <div>
+        <strong>
+          Printing Again from <span className="reference">{reference}</span>
+        </strong>
+        <p>
+          Same files and settings as last time, priced at today’s rates. Change anything you like
+          or add more models.
+        </p>
+        {notes.length > 0 && (
+          <ul>
+            {notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}
+
 // The models in the order, uploaded or linked. Picking one shows its settings
 // and its preview.
 function Parts({ parts, active, select, remove, add, addLink, busy }) {
@@ -593,6 +651,30 @@ function resolve(catalog, settings, initial) {
   return { material, colorId, quality, infill, quantity }
 }
 
+const listed = (words) =>
+  words.length < 2 ? words[0] : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`
+
+// Print again: what a model can't have as last time because the shop no longer
+// offers it (or not in the material it falls back to), as a line for the
+// customer, or null when nothing changed. entry: { name, settings, was } from
+// loadAgain.
+function withdrawn(catalog, entry, initial) {
+  const { settings, was } = entry
+  const now = resolve(catalog, settings, initial)
+  const layers = (name, height) => `${name} (${height.toFixed(2)} mm)`
+  const swaps = []
+  if (now.material?.id !== settings.materialId) swaps.push([was.material, now.material?.name])
+  if (now.colorId !== settings.colorId)
+    swaps.push([was.color, catalog.colors.find((c) => c.id === now.colorId)?.name])
+  if (now.quality?.id !== settings.qualityId)
+    swaps.push([layers(was.quality, was.layerHeight), layers(now.quality.name, now.quality.layerHeight)])
+  if (now.infill !== settings.infill) swaps.push([`${settings.infill}% infill`, `${now.infill}%`])
+  if (!swaps.length) return null
+  const then = listed(swaps.map(([before]) => before))
+  const picked = listed(swaps.map(([, after]) => after))
+  return `${entry.name}: ${then} ${swaps.length === 1 ? 'isn’t' : 'aren’t'} available now, so we’ve picked ${picked}.`
+}
+
 // A model's price line in the shape Summary shows, for the live estimate and
 // the receipt alike. A linked model has no price yet (lineTotal null).
 const lineOf = (part) => ({
@@ -620,16 +702,19 @@ const steps = ['Upload', 'Configure', 'Review']
 const NOTES_MAX = 1000
 const sizeOf = (files) => files.reduce((sum, file) => sum + file.size, 0)
 
-export default function Order({ catalog, viewer, savedAddresses = [] }) {
+// again: a past print order to fill the page in from ({ reference, items }
+// from getReorder in lib/reorder.js), or null.
+export default function Order({ catalog, viewer, savedAddresses = [], again = null }) {
   const router = useRouter()
   const { settings: shop } = catalog
   const initial = useMemo(() => initialSettings(catalog), [catalog])
   const [stage, setStage] = useState(0),
     [sample, setSample] = useState(null)
   // The models in this order, each with its own print settings:
-  // [{ id, name, model, link, settings, upload }]. An STL has `model` (from
-  // readModel), and `upload` (its upload id) once it's uploaded; a linked model
-  // has `link` (from parseModelLink) instead.
+  // [{ id, name, model, link, settings, upload, stored }]. An STL has `model`
+  // (from readModel), and `upload` (its upload id) once it's uploaded, or
+  // `stored` (its file id) when it comes from a past order and is already
+  // stored; a linked model has `link` (from parseModelLink) instead.
   const [items, setItems] = useState([]),
     [activeId, setActiveId] = useState(null)
   const nextId = useRef(0)
@@ -656,6 +741,10 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     [catalog.colors],
   )
   const ordering = catalog.materials.length > 0 && catalog.qualities.length > 0
+  // Print again: true while the past order's models load, then where they
+  // came from and what changed ({ reference, notes }) until the order is reset.
+  const [restoring, setRestoring] = useState(Boolean(again) && ordering)
+  const [againNote, setAgainNote] = useState(null)
   // Each model's choices, kept valid against the current catalog, and its
   // price. Linked models are priced by the shop, so their price is null.
   const parts = ordering
@@ -713,6 +802,32 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       })
     return () => abort.abort()
   }, [ordering, shop.maxUploadMb])
+
+  // Print again: fill the order in from the past order's models, each with the
+  // settings chosen then. Keyed on the reference, so refreshing the page's
+  // data after the order is placed doesn't add them a second time.
+  const againRef = again?.reference
+  useEffect(() => {
+    if (!againRef || !ordering) return
+    const abort = new AbortController()
+    loadAgain(again, abort.signal).then(
+      ({ entries, problems }) => {
+        setRestoring(false)
+        if (!entries.length) {
+          setError(problems.join('\n'))
+          return
+        }
+        const added = entries.map(({ was, ...entry }) => ({ id: ++nextId.current, ...entry }))
+        const changed = entries.map((entry) => withdrawn(catalog, entry, initial)).filter(Boolean)
+        setItems(added)
+        setActiveId(added[0].id)
+        setAgainNote({ reference: againRef, notes: [...problems, ...changed] })
+        jump(1)
+      },
+      () => {}, // aborted: the page moved on
+    )
+    return () => abort.abort()
+  }, [againRef, ordering]) // only a different order to print again loads again
 
   function jump(i) {
     setStage(i)
@@ -785,6 +900,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     setError('')
     if (!rest.length) {
       setActiveId(null)
+      setAgainNote(null)
       jump(0)
       return
     }
@@ -818,6 +934,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
     setReceipt(null)
     setNotes('')
     setAttachments([])
+    setAgainNote(null)
     jump(0)
   }
 
@@ -843,7 +960,8 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       // detail doesn't upload them again. One progress figure covers both.
       const uploads = new Map(parts.filter((part) => part.upload).map((part) => [part.id, part.upload]))
       const attached = new Map(attachments.filter((file) => file.upload).map((file) => [file.id, file.upload]))
-      const pending = parts.filter((part) => part.model && !part.upload)
+      // Models from a past order are already stored, so they aren't uploaded.
+      const pending = parts.filter((part) => part.model && !part.upload && !part.stored)
       const pendingFiles = attachments.filter((file) => !file.upload)
       const models = pending.map((part) => part.model.file)
       const total = sizeOf(models) + sizeOf(pendingFiles)
@@ -871,13 +989,18 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       }
       setUploading(null)
       // items[i] holds the settings for the i-th model, plus its upload id and
-      // file name, or its link if it's a linked model.
+      // file name, its stored file id if it comes from a past order, or its
+      // link if it's a linked model.
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: parts.map((part) => ({
-            ...(part.link ? { link: part.link.url } : { upload: uploads.get(part.id), name: part.name }),
+            ...(part.link
+              ? { link: part.link.url }
+              : part.stored
+                ? { file: part.stored, name: part.name }
+                : { upload: uploads.get(part.id), name: part.name }),
             materialId: part.material.id,
             colorId: part.colorId,
             qualityId: part.quality.id,
@@ -970,10 +1093,15 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
       </div>
     )
 
-  // Before any model is added, the preview shows the sample in the default color.
-  const shown = active || { model: sample || null, color: colorsById[initial.colorId] }
-  const previewLabel =
-    parts.length > 1
+  // Before any model is added, the preview shows the sample in the default
+  // color, except while a past order's models load.
+  const shown = active || {
+    model: restoring ? null : sample || null,
+    color: colorsById[initial.colorId],
+  }
+  const previewLabel = restoring
+    ? 'Your Models'
+    : parts.length > 1
       ? `Model ${parts.indexOf(active) + 1} of ${parts.length}`
       : active?.link
         ? 'Linked Model'
@@ -1005,7 +1133,8 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
           />
         )}
         <section className="options" aria-label="Print Order">
-          {stage === 0 && (
+          {stage === 0 && restoring && <Restoring reference={again.reference} />}
+          {stage === 0 && !restoring && (
             <Upload
               sample={sample}
               add={addFiles}
@@ -1022,6 +1151,7 @@ export default function Order({ catalog, viewer, savedAddresses = [] }) {
           {stage === 1 && active && (
             <>
               <h2>Print Settings</h2>
+              {againNote && <AgainNote {...againNote} />}
               <Parts
                 parts={parts}
                 active={active}

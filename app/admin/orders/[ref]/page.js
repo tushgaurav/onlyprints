@@ -11,6 +11,7 @@ import { attachmentType, extensionOf, formatBytes, isViewableImage } from '@/lib
 import { signAttachments } from '@/lib/storage'
 import { replyAddress } from '@/lib/email'
 import { getCatalog } from '@/lib/catalog'
+import { otherOrdersWithFiles } from '@/lib/reorder'
 import PageHeader from '../../ui/PageHeader'
 import Section from '../../ui/Section'
 import Icon from '../../ui/Icon'
@@ -46,7 +47,28 @@ function LinkedModel({ item }) {
   )
 }
 
-function JobItem({ item }) {
+// The customer's other orders with this same stored file: they printed it
+// again (lib/reorder.js), so the earlier job's notes and settings may help.
+function OtherOrders({ orders }) {
+  const shown = orders.slice(0, 3)
+  return (
+    <p className="muted job-repeat">
+      Also ordered in{' '}
+      {shown.map((other, i) => (
+        <span key={other.reference}>
+          {i > 0 && ', '}
+          <Link className="link" href={`/admin/orders/${other.reference}`}>
+            {other.reference}
+          </Link>{' '}
+          <span className="figure">({formatDay(other.createdAt)})</span>
+        </span>
+      ))}
+      {orders.length > shown.length && ` and ${orders.length - shown.length} more`}
+    </p>
+  )
+}
+
+function JobItem({ item, others }) {
   const linked = Boolean(item.sourceUrl)
   const total = item.grams * item.quantity
   return (
@@ -72,6 +94,7 @@ function JobItem({ item }) {
               <span className="figure">{item.triangles.toLocaleString('en-IN')} triangles</span>
             </p>
           )}
+          {others?.length > 0 && <OtherOrders orders={others} />}
         </div>
         <dl className="spec">
           <div>
@@ -375,13 +398,14 @@ export default async function AdminOrder({ params }) {
   const quoteOnly = linked === models
   // Signed after requireAdmin. If S3 can't sign, the files still list and
   // open through the admin file route.
-  const [files, settings] = await Promise.all([
+  const [files, settings, repeats] = await Promise.all([
     order.attachments?.length
       ? signAttachments(order.attachments).catch(() =>
           order.attachments.map((file) => ({ ...file, url: null, downloadUrl: null })),
         )
       : [],
     getCatalog().then((catalog) => catalog.settings),
+    project ? new Map() : otherOrdersWithFiles(order),
   ])
   // What the customer sent, and what the shop added since (lib/attachments.js).
   const customerFiles = files.filter((file) => file.addedBy !== 'shop')
@@ -440,7 +464,7 @@ export default async function AdminOrder({ params }) {
             <Section id="job" title={models > 1 ? `Job, ${models} Models` : 'Job'}>
               <div className="job-items">
                 {order.items.map((item) => (
-                  <JobItem key={item.id} item={item} />
+                  <JobItem key={item.id} item={item} others={repeats.get(item.fileId)} />
                 ))}
               </div>
             </Section>

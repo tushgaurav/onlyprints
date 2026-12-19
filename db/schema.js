@@ -186,6 +186,9 @@ export const settings = sqliteTable('settings', {
 // Bytes live in S3 at models/<id> (lib/s3.js, lib/storage.js). Files uploaded
 // before that have storage 'db' and their bytes in file_chunks, until
 // `npm run files:to-s3` moves them; then file_chunks can be dropped.
+// A model can belong to several orders: printing an order again
+// (lib/reorder.js) points the new items at the same file. Never delete a
+// model file along with one order.
 
 export const files = sqliteTable('files', {
   id: text('id').primaryKey(),

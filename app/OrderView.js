@@ -2,6 +2,8 @@
 // No server-only imports, so client components can render them too.
 // An order is a print order or a project request (lib/services.js); status
 // words differ by kind, so pass the order's kind wherever a status is shown.
+import NavLink from './NavLink'
+import { Arrow } from './Interior'
 import { money } from '@/lib/pricing'
 import { statusDescription, statusLabel } from '@/lib/status'
 import { formatPhone } from '@/lib/validate'
@@ -339,7 +341,9 @@ function ProjectQuote({ order }) {
   )
 }
 
-function PrintItems({ order, attachments, fromShop }) {
+// printAgain: where "Print Again" leads (the order page filled in from this
+// order, lib/reorder.js), or null where it isn't offered.
+function PrintItems({ order, attachments, fromShop, printAgain }) {
   const quoted = order.quotedTotal != null
   // Until the team confirms the order on a call, the total is only an estimate.
   const tentative = order.status === 'placed' && !quoted
@@ -348,7 +352,16 @@ function PrintItems({ order, attachments, fromShop }) {
   return (
     <div className="stack">
       <section className="panel">
-        <h2>Items</h2>
+        {printAgain ? (
+          <div className="panel-head">
+            <h2>Items</h2>
+            <NavLink className="primary small" href={printAgain}>
+              Print Again <Arrow />
+            </NavLink>
+          </div>
+        ) : (
+          <h2>Items</h2>
+        )}
         <Items items={order.items} />
         <Totals order={order} tentative={tentative} />
         {quoted ? (
@@ -391,8 +404,8 @@ function FromShop({ files }) {
 
 // Customer-facing order detail (account + guest tracking), for both kinds.
 // order.attachments holds only what the customer may see (toCustomerView):
-// their own files and the ones the shop shared.
-export function CustomerOrder({ order }) {
+// their own files and the ones the shop shared. printAgain: see PrintItems.
+export function CustomerOrder({ order, printAgain = null }) {
   const project = isProject(order)
   const attachments = (order.attachments || []).filter((file) => file.addedBy !== 'shop')
   const fromShop = (order.attachments || []).filter((file) => file.addedBy === 'shop')
@@ -415,7 +428,7 @@ export function CustomerOrder({ order }) {
             {fromShop.length > 0 && <FromShop files={fromShop} />}
           </div>
         ) : (
-          <PrintItems order={order} attachments={attachments} fromShop={fromShop} />
+          <PrintItems order={order} attachments={attachments} fromShop={fromShop} printAgain={printAgain} />
         )}
         <div className="stack">
           {project && <ProjectQuote order={order} />}
