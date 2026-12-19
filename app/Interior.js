@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import AccountLink from './AccountLink'
 import NavLink from './NavLink'
+import { policyPages } from '@/lib/policies'
 import './interior.css'
 
 export function Arrow() {
@@ -68,6 +69,9 @@ export default function Interior({ current, role, children }) {
               <Link href="/about" aria-current={current === 'about' ? 'page' : undefined}>
                 About Us
               </Link>
+              <Link href="/contact" aria-current={current === 'contact' ? 'page' : undefined}>
+                Contact Us
+              </Link>
             </div>
             <div>
               {/* The header carries the Admin link; the footer only links to the account. */}
@@ -75,7 +79,23 @@ export default function Interior({ current, role, children }) {
             </div>
           </nav>
         </div>
-        <p className="foot-base">© {new Date().getFullYear()} OnlyPrints</p>
+        <div className="foot-base">
+          <p>© {new Date().getFullYear()} OnlyPrints</p>
+          {/* Contact Us is with the page links above. */}
+          <nav className="foot-policies" aria-label="Policies">
+            {policyPages
+              .filter((page) => page.id !== 'contact')
+              .map((page) => (
+                <Link
+                  key={page.id}
+                  href={page.href}
+                  aria-current={current === page.id ? 'page' : undefined}
+                >
+                  {page.name}
+                </Link>
+              ))}
+          </nav>
+        </div>
       </footer>
     </div>
   )

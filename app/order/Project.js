@@ -12,7 +12,7 @@ import { Arrow } from '../Interior'
 import NavLink from '../NavLink'
 import Attachments, { FileThumb, useAttachments } from './Attachments'
 import { uploadFiles, UploadError } from './upload'
-import { Check, Cross, Field, InlineSignIn, OrderPaths, Phone, Progress, confirmLeave } from './shared'
+import { Agreement, Check, Cross, Field, InlineSignIn, OrderPaths, Phone, Progress, confirmLeave } from './shared'
 import {
   MAX_PROJECT_LINKS,
   PROJECT_LIMITS,
@@ -970,6 +970,7 @@ export default function Project({ catalog, viewer, preset }) {
                   <Arrow />
                 </button>
                 {failure}
+                <Agreement action="sending this request" />
               </form>
             </>
           )}

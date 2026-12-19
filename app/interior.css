@@ -1498,6 +1498,7 @@
 }
 .interior .page-head a,
 .interior .auth-switch a,
+.interior .auth-agree a,
 .interior .note a {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1561,6 +1562,11 @@
 .track-form .primary {
   height: 50px;
   margin-top: 6px;
+}
+/* Under Create Account: what signing up agrees to. */
+.interior .auth-agree {
+  font-size: 12.5px;
+  margin-bottom: 14px;
 }
 .auth-switch {
   font-size: 14px;
@@ -2526,6 +2532,199 @@
   }
 }
 
+/* ── Policies ───────────────────────────────────────────────────────── */
+/* Terms, privacy, refunds, shipping and contact (app/(policies)/Policy.js).
+   On the intro's two-column grid: the text in the wide column, which keeps
+   its lines a comfortable length, and the lists of sections and policies
+   beside it, where the footer's links start. */
+.policy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 6%;
+  padding: clamp(40px, 5.5vw, 84px) 0 clamp(56px, 7vw, 104px);
+}
+.policy-head,
+.policy-text {
+  grid-column: 1;
+}
+.interior .policy-head .kicker {
+  margin-bottom: 16px;
+}
+.policy-head h1 {
+  font-size: clamp(36px, 4vw, 54px);
+}
+.interior .policy-lede {
+  margin-top: 18px;
+  max-width: 54ch;
+  font-size: clamp(16px, 1.32vw, 18px);
+  color: #444543;
+  letter-spacing: -0.03em;
+}
+.interior .policy-updated {
+  margin-top: 14px;
+  font-size: 13.5px;
+}
+.policy-text {
+  margin-top: clamp(32px, 4vw, 52px);
+}
+.policy-text section {
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 8px;
+}
+.policy-text section:last-child {
+  padding-bottom: 0;
+}
+.interior .policy-text h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  margin-bottom: 12px;
+}
+/* Long text is read, not skimmed: a step darker than the site's soft grey. */
+.interior .policy-text :is(p, li, dd) {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #444543;
+}
+.interior .policy-text :is(p, ul, dl) + :is(p, ul, dl) {
+  margin-top: 12px;
+}
+.interior .policy-text ul {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  margin-bottom: 0;
+  padding: 0;
+}
+.interior .policy-text li {
+  position: relative;
+  padding-left: 18px;
+}
+.policy-text li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b4b4ae;
+}
+.policy-text strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.interior .policy-text a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #c9c9c3;
+  text-underline-offset: 3px;
+}
+.interior .policy-text a:hover {
+  color: #c43e08;
+}
+/* Contact and business details: a label, then its value. */
+.interior .policy-facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.policy-facts div {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 12px;
+}
+.policy-facts dt {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--soft);
+}
+.interior .policy-facts dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.policy-facts address {
+  font-style: normal;
+}
+.policy-facts address span {
+  display: block;
+}
+.policy-aside {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  position: sticky;
+  top: 28px;
+  display: grid;
+  gap: 30px;
+  /* Level with the title rather than the kicker above it. */
+  margin-top: 36px;
+}
+.interior .policy-aside h2 {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
+}
+.interior .policy-aside :is(ol, ul) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--line);
+}
+.interior .policy-aside li {
+  padding: 0;
+}
+/* Each link draws over the list's rule, so the current page marks its place on it. */
+.policy-aside a {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  margin-left: -1px;
+  padding-left: 16px;
+  border-left: 1px solid transparent;
+  font-size: 14px;
+  color: var(--soft);
+}
+.policy-aside a:hover {
+  color: var(--ink);
+}
+.policy-aside a[aria-current] {
+  border-left-color: var(--ink);
+  color: var(--ink);
+  font-weight: 560;
+}
+/* Too short for both lists to stay in view: let them scroll with the page. */
+@media (max-height: 700px) {
+  .policy-aside {
+    position: static;
+  }
+}
+@media (max-width: 780px) {
+  .policy {
+    display: block;
+    padding: 36px 0 56px;
+  }
+  /* In one column the section list would stand between the title and the
+     text, and the footer lists the policies. */
+  .policy-aside {
+    display: none;
+  }
+  .policy-text {
+    margin-top: 28px;
+  }
+  .policy-text section {
+    padding: 24px 0;
+  }
+  .policy-facts div {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+}
+
 /* ── Footer ─────────────────────────────────────────────────────────── */
 /* On the intro's two-column grid: the logo under the left column, the links
    under the right one, and a ruled line for the copyright. */
@@ -2570,11 +2769,34 @@
 .foot-nav a:is(:hover, [aria-current]) {
   color: #c43e08;
 }
-.interior .foot-base {
+/* The copyright, and the policies a payment provider looks for on every page. */
+.foot-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 28px;
   border-top: 1px solid var(--line);
-  padding: 20px 0 28px;
+  padding: 14px 0 22px;
   font-size: 13px;
+}
+.interior .foot-base p {
+  font-size: inherit;
   line-height: normal;
+}
+.foot-policies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.foot-policies a {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  color: var(--soft);
+}
+.foot-policies a:is(:hover, [aria-current]) {
+  color: #c43e08;
 }
 @media (max-width: 780px) {
   .foot-top {
@@ -2585,7 +2807,15 @@
     margin-top: 28px;
   }
   /* Finger-sized rows on phones. */
-  .foot-nav a {
+  .foot-nav a,
+  .foot-policies a {
     min-height: 44px;
+  }
+  /* The policies first, then the copyright under them. */
+  .foot-base {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 0 26px;
   }
 }

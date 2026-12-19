@@ -11,6 +11,7 @@ import { readModel } from './mesh'
 import { uploadFiles, UploadError } from './upload'
 import { loadAgain } from './again'
 import {
+  Agreement,
   Check,
   Cross,
   Field,
@@ -1490,6 +1491,7 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
                   )}{' '}
                   <Arrow />
                 </button>
+                <Agreement action="placing this order" />
               </form>
             </>
           )}

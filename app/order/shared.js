@@ -8,6 +8,24 @@ import NavLink from '../NavLink'
 import { authClient } from '@/lib/auth-client'
 import './project.css'
 
+// Under the button that places an order or sends a request: what doing so
+// agrees to. The links open in a new tab, so the order being written stays open.
+export function Agreement({ action }) {
+  return (
+    <p className="note">
+      By {action}, you agree to our{' '}
+      <a href="/terms" target="_blank" rel="noopener">
+        Terms
+      </a>{' '}
+      and{' '}
+      <a href="/privacy" target="_blank" rel="noopener">
+        Privacy Policy
+      </a>
+      .
+    </p>
+  )
+}
+
 export function Check() {
   return (
     <svg
