@@ -2,7 +2,7 @@
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import Icon from '../ui/Icon'
-import { MOBILE_QUERY, SIDEBAR_COOKIE, SIDEBAR_ID } from './state'
+import { MOBILE_QUERY, SIDEBAR_COOKIE, SIDEBAR_ID, THEME_COOKIE } from './state'
 
 // The workshop shell: a sidebar that collapses to icons on desktop and becomes
 // an off-canvas sheet below 900px.
@@ -14,9 +14,22 @@ import { MOBILE_QUERY, SIDEBAR_COOKIE, SIDEBAR_ID } from './state'
 //
 // ⌘B / Ctrl+B toggles it from anywhere. The collapsed state is kept in a cookie
 // the layout reads, so a reload paints at the right width.
+//
+// The root also carries the color theme (data-theme: light, dark or system),
+// starting from defaultTheme, kept in a cookie the same way and changed from
+// the account menu (NavUser.js). The colors are the light-dark() pairs in
+// ui/ui.css.
 
 const SidebarContext = createContext(null)
 export const useSidebar = () => use(SidebarContext)
+
+const ThemeContext = createContext(null)
+// const { theme, setTheme } = useTheme()
+export const useTheme = () => use(ThemeContext)
+
+const remember = (name, value) => {
+  document.cookie = `${name}=${value}; path=/admin; max-age=31536000; samesite=lax`
+}
 
 function subscribe(onChange) {
   const query = window.matchMedia(MOBILE_QUERY)
@@ -29,14 +42,16 @@ const isMobileNow = () => window.matchMedia(MOBILE_QUERY).matches
 const useIsMobile = () => useSyncExternalStore(subscribe, isMobileNow, () => false)
 
 // Keyboard actions aren't animated: drop transitions for the frame that changes.
-function withoutTransitions(element) {
+// A theme change does the same for the whole page (scope 'all').
+function withoutTransitions(element, scope = '') {
   if (!element) return
-  element.dataset.instant = ''
+  element.dataset.instant = scope
   requestAnimationFrame(() => requestAnimationFrame(() => delete element.dataset.instant))
 }
 
-export function SidebarProvider({ defaultCollapsed = false, children }) {
+export function SidebarProvider({ defaultCollapsed = false, defaultTheme = 'system', children }) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
+  const [theme, setThemeState] = useState(defaultTheme)
   const [mobileOpen, setMobileOpen] = useState(false)
   const isMobile = useIsMobile()
   const pathname = usePathname()
@@ -61,10 +76,17 @@ export function SidebarProvider({ defaultCollapsed = false, children }) {
       if (instant) withoutTransitions(root.current)
       const next = !collapsed
       setCollapsed(next)
-      document.cookie = `${SIDEBAR_COOKIE}=${next ? 'collapsed' : 'expanded'}; path=/admin; max-age=31536000; samesite=lax`
+      remember(SIDEBAR_COOKIE, next ? 'collapsed' : 'expanded')
     },
     [collapsed],
   )
+
+  const setTheme = useCallback((next) => {
+    withoutTransitions(root.current, 'all')
+    setThemeState(next)
+    remember(THEME_COOKIE, next)
+  }, [])
+  const themeValue = useMemo(() => ({ theme, setTheme }), [theme, setTheme])
 
   // Closing from the sheet (Escape, backdrop, close button) hands focus back to
   // the trigger; following a link doesn't, the new page takes it.
@@ -108,14 +130,17 @@ export function SidebarProvider({ defaultCollapsed = false, children }) {
 
   return (
     <SidebarContext value={value}>
-      <div
-        ref={root}
-        className="admin"
-        data-sidebar={collapsed ? 'collapsed' : 'expanded'}
-        data-sheet={sheetOpen ? 'open' : undefined}
-      >
-        {children}
-      </div>
+      <ThemeContext value={themeValue}>
+        <div
+          ref={root}
+          className="admin"
+          data-theme={theme}
+          data-sidebar={collapsed ? 'collapsed' : 'expanded'}
+          data-sheet={sheetOpen ? 'open' : undefined}
+        >
+          {children}
+        </div>
+      </ThemeContext>
     </SidebarContext>
   )
 }

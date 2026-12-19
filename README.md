@@ -303,7 +303,9 @@ otherwise.
 - `lib/session.js`: `getSession`, `requireUser`, `requireAdmin` (pages) and
   `assertAdmin` (server actions). Admin route handlers check the role
   themselves (`/api/admin/files/[id]` downloads STLs).
-- `app/admin/`: dashboard with its own layout and `admin.css`. Customer pages
+- `app/admin/`: dashboard with its own layout and `admin.css`. It has a light
+  and a dark theme, chosen in the account menu at the foot of the sidebar
+  (`docs/admin-design.md`, "Themes"). Customer pages
   (`/account`, `/orders/track`, `/signin`, `/signup`) use the storefront shell in
   `app/Interior.js` and `app/interior.css`.
 

@@ -5,12 +5,18 @@ import { useRouter } from 'next/navigation'
 import { authClient } from '@/lib/auth-client'
 import Icon from '../ui/Icon'
 import { initials } from '../ui/format'
+import { useTheme } from './Sidebar'
+import { THEMES } from './state'
 import useMenu from './useMenu'
 
+const themeNames = { light: 'Light', dark: 'Dark', system: 'System' }
+
 // Sidebar footer: the signed-in admin, opening a menu beside the sidebar
-// (above the button in the mobile sheet). Collapses to the avatar.
+// (above the button in the mobile sheet). Collapses to the avatar. The menu
+// also sets the color theme; it stays open so the change can be seen.
 export default function NavUser({ user }) {
   const menu = useMenu()
+  const { theme, setTheme } = useTheme()
   const [busy, setBusy] = useState(false)
   const router = useRouter()
 
@@ -53,6 +59,23 @@ export default function NavUser({ user }) {
             <span>{user.email}</span>
           </span>
         </div>
+        <p className="menu-label" aria-hidden="true">
+          Theme
+        </p>
+        <div className="segmented menu-choices" role="group" aria-label="Theme">
+          {THEMES.map((name) => (
+            <button
+              key={name}
+              role="menuitemradio"
+              type="button"
+              aria-checked={theme === name}
+              onClick={() => setTheme(name)}
+            >
+              {themeNames[name]}
+            </button>
+          ))}
+        </div>
+        <div className="menu-sep" role="separator" />
         <Link role="menuitem" href="/account" className="menu-item" onClick={menu.close}>
           <Icon name="customers" />
           Your Account

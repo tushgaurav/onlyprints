@@ -22,17 +22,23 @@ listed there and are the ones to reuse for future record editors.
 
 ### Palette
 
-| Name     | Hex       | Role |
-| -------- | --------- | ---- |
-| Paper    | `#f7f7f4` | Canvas and sidebar. Shared with the storefront. |
-| Sheet    | `#ffffff` | The work surface every page sits on. |
-| Ink      | `#191a1c` | Text, primary buttons, the "on the printer" tag. |
-| Graphite | `#62635f` | Secondary text (6.0:1 on Sheet, 5.6:1 on Paper). |
-| Rule     | `#e4e3dd` | Hairlines and control borders. |
-| Signal   | `#f45b22` | Brand orange. Means "needs you": waiting orders, focus rings, the active station. Text uses the darker `#b8400c` (5.6:1). |
+| Name     | Light     | Dark      | Role |
+| -------- | --------- | --------- | ---- |
+| Paper    | `#f7f7f4` | `#111214` | Canvas and sidebar. The light one is shared with the storefront. |
+| Sheet    | `#ffffff` | `#18191c` | The work surface every page sits on. |
+| Ink      | `#191a1c` | `#eeeeea` | Text, primary buttons, the "on the printer" tag. |
+| Graphite | `#62635f` | `#a1a29c` | Secondary text (light: 6.0:1 on Sheet, 5.6:1 on Paper; dark: 6.8:1 and 7.3:1). |
+| Rule     | `#e4e3dd` | `#2a2b2f` | Hairlines and control borders. |
+| Signal   | `#f45b22` | `#f45b22` | Brand orange. Means "needs you": waiting orders, focus rings, the active station. Text uses the darker `#b8400c` (5.6:1), or the lighter `#ff8a57` in the dark (7.5:1). |
+
+The dark theme is the same system turned over: the sheet is one step lighter
+than the paper in both, ink stays the strongest neutral (so a primary button
+is a light button with dark text), and a hovered row moves a step toward the
+text color. See "Themes" under Primitives for how it is built.
 
 Status tags derive from these plus two subject colors, each tinted for a
-background with dark text on top (all at least 5.8:1):
+background with dark text on top (all at least 5.8:1; in the dark the tint is
+deep and the text light, all at least 8:1):
 
 | Status    | Treatment | Why |
 | --------- | --------- | --- |
@@ -94,7 +100,8 @@ system's tokens rather than its Tailwind classes:
   Catalog). Each section is a link; sections with views (order filters by status, catalog
   tabs) get a chevron that folds them open under the link, and the section you're in
   opens by itself. The waiting count sits on Orders.
-- **Footer:** the signed-in admin, with a menu for their account and signing out.
+- **Footer:** the signed-in admin, with a menu for the theme (Light, Dark or
+  System), their account and signing out.
 - **Collapse to icons** with the trigger in the top bar, the rail on the sidebar's edge,
   or ⌘B / Ctrl+B. Labels clip away rather than slide (every icon stays on one axis),
   each item names itself in a tooltip, and the waiting count becomes an orange dot. The
@@ -168,6 +175,7 @@ Everything else stays quiet so this carries the personality.
 | Status tag after a change | Color crossfade | background/color 200ms `ease` |
 | Production line progress | Moves on screen | transform 320ms `--ease-in-out` |
 | Keyboard shortcuts (`/`, arrows) | None | Never animate keyboard actions |
+| Theme change | None | Every color swaps in one frame; transitions are off for it, or each control would cross over at its own speed |
 | Drawer open | Slides in from the right edge, backdrop fades | translateX(100%) → 0, 280ms `cubic-bezier(0.32, 0.72, 0, 1)` |
 | Drawer close (button, backdrop, after save) | Faster than open | 200ms, same curve |
 | Drawer close (Escape) | None | Keyboard action, closes instantly |
@@ -196,6 +204,32 @@ and every rule is scoped under `.admin`, so nothing leaks into the storefront.
 `--paper --sheet --ink --graphite --rule --rule-strong --signal --signal-text --wash`
 (row hover), `--danger --danger-wash`, `--radius-sheet/panel/control/tag`, `--ease-out --ease-in-out`,
 `--font-display` (Archivo condensed), `--font-text` (Inter).
+
+Added with the dark theme: `--on-ink` and `--on-danger` (text on an ink or danger
+fill), `--raised` (a pill lifted off the paper: the current nav item, a selected
+segment), `--veil` (hover on the paper), `--rule-hover`, `--edge` (hairline over a
+photo), `--slab` (toasts and tooltips, dark in both themes) and the shadows
+`--shadow-pill` and `--shadow-chip`.
+
+### Themes
+
+Light, dark, or the device's setting. The choice is `data-theme` on `.admin`
+(`light`, `dark` or `system`), set from the account menu and kept in the
+`admin_theme` cookie, which the layout reads so the first paint is already in the
+right colors. No cookie means `system`.
+
+- Every color token is a `light-dark(light, dark)` pair in `ui.css`, and
+  `data-theme` only sets `color-scheme`, so there is one list of colors and
+  `system` needs no script. Native parts (select lists, scrollbars, the color
+  picker) follow `color-scheme` too.
+- **A new color is a token, or a `light-dark()` pair where it is used.** A bare
+  hex stays the same in both themes: right for things that are dark in both (text
+  on a toast) or real-world colors (a filament), wrong for anything else.
+- Text on an `--ink` fill is `--on-ink`, never `#fff`: ink is light in the dark.
+- Check a new screen in both themes. `/admin/kit` shows every primitive.
+- Browsers from before `light-dark()` (2024) are covered: the build compiles each
+  pair down to plain custom properties, so the CSS that ships has no
+  `light-dark()` in it.
 
 ### Components and classes
 
