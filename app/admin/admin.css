@@ -1386,6 +1386,9 @@
   margin-top: 3px;
   font-size: 13px;
 }
+.admin .job-file .job-repeat {
+  display: block;
+}
 /* Spec grid: the print settings, read like a slicer summary. */
 .admin .spec {
   display: grid;

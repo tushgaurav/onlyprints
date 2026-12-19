@@ -668,6 +668,67 @@
   font-weight: 480;
   white-space: pre-line;
 }
+/* Print again: loading a past order's models, then where they came from. */
+.restoring p {
+  font-size: 15px;
+}
+.restoring-bar {
+  position: relative;
+  height: 4px;
+  margin-top: 26px;
+  border-radius: 4px;
+  background: #ecebe7;
+  overflow: hidden;
+}
+.restoring-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--orange);
+  animation: restoring 1.3s ease-in-out infinite;
+}
+@keyframes restoring {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .restoring-bar::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+.again-note {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f6f6f3;
+}
+.again-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--orange);
+}
+.again-note strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.again-note p,
+.again-note li {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.interior .again-note ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: #8a300b;
+}
 .options form label {
   display: block;
   margin-top: 16px;
@@ -1801,6 +1862,24 @@
 .panel h2 {
   font-size: 20px;
   margin-bottom: 16px;
+}
+/* A panel heading with an action beside it, e.g. Print Again on Items. */
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.panel-head h2 {
+  margin-bottom: 0;
+}
+.interior .primary.small {
+  min-height: 36px;
+  padding: 0 14px;
+  gap: 10px;
+  font-size: 14px;
+  border-radius: 9px;
 }
 .address-top {
   display: flex;
