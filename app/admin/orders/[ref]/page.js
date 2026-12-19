@@ -10,6 +10,7 @@ import { describeDetails, isProject, serviceName } from '@/lib/services'
 import { attachmentType, extensionOf, formatBytes, isViewableImage } from '@/lib/attachment-types'
 import { signAttachments } from '@/lib/storage'
 import { replyAddress } from '@/lib/email'
+import { getCatalog } from '@/lib/catalog'
 import PageHeader from '../../ui/PageHeader'
 import Section from '../../ui/Section'
 import Icon from '../../ui/Icon'
@@ -19,6 +20,7 @@ import { LiveStatusTag, StatusScope } from './StatusScope'
 import StatusPanel from './StatusPanel'
 import ModelView from './ModelView'
 import QuoteForm from './QuoteForm'
+import ShopFiles from './ShopFiles'
 import EmailCustomer from '../../EmailCustomer'
 
 export async function generateMetadata({ params }) {
@@ -373,11 +375,18 @@ export default async function AdminOrder({ params }) {
   const quoteOnly = linked === models
   // Signed after requireAdmin. If S3 can't sign, the files still list and
   // open through the admin file route.
-  const files = order.attachments?.length
-    ? await signAttachments(order.attachments).catch(() =>
-        order.attachments.map((file) => ({ ...file, url: null, downloadUrl: null })),
-      )
-    : []
+  const [files, settings] = await Promise.all([
+    order.attachments?.length
+      ? signAttachments(order.attachments).catch(() =>
+          order.attachments.map((file) => ({ ...file, url: null, downloadUrl: null })),
+        )
+      : [],
+    getCatalog().then((catalog) => catalog.settings),
+  ])
+  // What the customer sent, and what the shop added since (lib/attachments.js).
+  const customerFiles = files.filter((file) => file.addedBy !== 'shop')
+  const shopFiles = files.filter((file) => file.addedBy === 'shop')
+  const sharedCount = shopFiles.filter((file) => file.sharedWithCustomer).length
   return (
     <StatusScope status={order.status} kind={order.kind}>
       <PageHeader
@@ -441,7 +450,18 @@ export default async function AdminOrder({ params }) {
               <blockquote className="customer-note">{order.notes}</blockquote>
             </Section>
           )}
-          {files.length > 0 && <ReferenceFiles files={files} />}
+          {customerFiles.length > 0 && <ReferenceFiles files={customerFiles} />}
+          <Section
+            id="shop-files"
+            title={shopFiles.length > 1 ? `Shop Files, ${shopFiles.length}` : 'Shop Files'}
+            description={
+              shopFiles.length
+                ? `${sharedCount ? `${sharedCount} shared with the customer` : 'None shared with the customer'}. The rest are only for the shop.`
+                : `Design files, photos of the print and anything else to keep with this ${project ? 'request' : 'order'}. Only the shop sees them until you share one.`
+            }
+          >
+            <ShopFiles reference={order.reference} files={shopFiles} maxMb={settings.maxUploadMb} />
+          </Section>
           <Section id="timeline" title="Timeline">
             <JobTimeline events={order.events} kind={order.kind} />
           </Section>

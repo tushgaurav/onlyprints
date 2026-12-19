@@ -362,6 +362,13 @@ export const orderAttachments = sqliteTable(
     name: text('name').notNull(),
     contentType: text('content_type').notNull(),
     size: integer('size').notNull(),
+    // 'customer': sent with the order or request. 'shop': added later from the
+    // admin (a design file, a photo of the print), by addedByName.
+    addedBy: text('added_by').notNull().default('customer'),
+    addedByName: text('added_by_name'),
+    // Whether the customer sees the file on their order page. A customer's own
+    // files always are; the shop's stay internal until it shares them.
+    sharedWithCustomer: flag('shared_with_customer', true),
     createdAt: createdAt(),
   },
   (t) => [index('order_attachments_order_idx').on(t.orderId)],

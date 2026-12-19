@@ -1527,6 +1527,106 @@
 .account-bar .kicker {
   margin-bottom: 4px;
 }
+.account-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* A profile picture, or initials in its place (app/ProfilePhoto.js). */
+.profile-photo {
+  --photo-size: 40px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--photo-size);
+  height: var(--photo-size);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #ecece8;
+  color: var(--soft);
+  font-size: calc(var(--photo-size) * 0.36);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+}
+/* The hairline sits above the photo, so a light photo keeps its edge. */
+.profile-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #0000000f;
+}
+.profile-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-photo.is-draft {
+  outline: 2px dashed #c9c9c3;
+  outline-offset: 4px;
+}
+
+/* Profile page */
+.interior .profile {
+  display: grid;
+  gap: 24px;
+  max-width: 640px;
+}
+.photo-editor {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.photo-editor-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.interior .photo-editor-text h2 {
+  font-size: 20px;
+}
+.interior .photo-editor-text p {
+  font-size: 14px;
+}
+.photo-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 8px;
+}
+.interior .photo-editor-text .failure {
+  margin-top: 4px;
+}
+.interior .photo-editor-status:empty {
+  display: none;
+}
+.profile-facts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.profile-facts div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 12px;
+  font-size: 15px;
+}
+.profile-facts dt {
+  color: var(--soft);
+}
+.profile-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .account-actions,
 .interior .tabs {
   display: flex;
@@ -2053,6 +2153,10 @@
   .order-detail-head {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .photo-editor {
+    flex-direction: column;
+    gap: 16px;
   }
   .track-form,
   .order-detail-grid,

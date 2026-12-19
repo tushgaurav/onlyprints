@@ -7,7 +7,7 @@ import { replyAddress } from '@/lib/email'
 import PageHeader from '../../ui/PageHeader'
 import Section from '../../ui/Section'
 import EmptyState from '../../ui/EmptyState'
-import { ago, count, formatDay, money } from '../../ui/format'
+import { ago, count, formatDay, initials, money } from '../../ui/format'
 import OrdersTable from '../../OrdersTable'
 import EmailCustomer from '../../EmailCustomer'
 
@@ -31,6 +31,9 @@ export default async function Customer({ params }) {
       <PageHeader
         title={
           <>
+            <span className="avatar avatar-soft avatar-title" aria-hidden="true">
+              {customer.image ? <img src={customer.image} alt="" decoding="async" /> : initials(customer.name)}
+            </span>
             {customer.name}
             {customer.role === 'admin' && <span className="tag tag-outline tag-lg">Admin</span>}
           </>
