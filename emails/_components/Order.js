@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { Column, Link, Row, Section, Text } from 'react-email'
 import { money } from '../../lib/pricing.js'
 import { productionLine, statusLabel } from '../../lib/status.js'
@@ -34,38 +35,52 @@ function reachedDates(events = []) {
 // ── Status track ────────────────────────────────────────────────────────────
 // The admin's progress line (app/admin/orders/[ref]/StatusPanel.js) in tables:
 // done steps are ink, the current one orange with a halo, the rest open rings.
-// Each step is a column of [line][node][line], so the halves meet between
-// steps. Outlook for Windows ignores border-radius and draws squares. A
-// cancelled order is off the line, so it has no track.
+// A cancelled order is off the line, so it has no track.
+//
+// It is drawn twice. Five steps side by side need about 80px each for their
+// names, and a phone gives them 50, so the one every client shows is a list,
+// one step a row, which fits any width. On a wide screen the stylesheet in
+// Layout.js swaps it for the line (.op-narrow, .op-wide). Outlook for Windows
+// ignores border-radius and draws squares.
 
 const NODE_ROW = '26px'
 
-function Node({ state }) {
-  if (state === 'current')
+function Node({ state, small }) {
+  const dot = small ? 10 : 14
+  const centre = small ? { margin: '0 auto' } : null
+  if (state === 'current') {
+    const halo = small ? 2 : 3
     return (
       <div
         style={{
-          width: '14px',
-          height: '14px',
-          padding: '3px',
-          border: `3px solid ${brand.signalHalo}`,
+          width: `${dot}px`,
+          height: `${dot}px`,
+          padding: `${halo}px`,
+          border: `${halo}px solid ${brand.signalHalo}`,
           borderRadius: '50%',
           backgroundColor: brand.sheet,
+          ...centre,
         }}
       >
-        <div style={{ width: '14px', height: '14px', borderRadius: '50%', backgroundColor: brand.signal }} />
+        <div style={{ width: `${dot}px`, height: `${dot}px`, borderRadius: '50%', backgroundColor: brand.signal }} />
       </div>
     )
+  }
   if (state === 'done')
-    return <div style={{ width: '14px', height: '14px', borderRadius: '50%', backgroundColor: brand.ink }} />
+    return (
+      <div
+        style={{ width: `${dot}px`, height: `${dot}px`, borderRadius: '50%', backgroundColor: brand.ink, ...centre }}
+      />
+    )
   return (
     <div
       style={{
-        width: '10px',
-        height: '10px',
+        width: `${dot - 4}px`,
+        height: `${dot - 4}px`,
         border: `2px solid ${brand.ruleStrong}`,
         borderRadius: '50%',
         backgroundColor: brand.sheet,
+        ...centre,
       }}
     />
   )
@@ -86,55 +101,115 @@ function Line({ color }) {
   )
 }
 
+const lineColor = (filled) => (filled ? brand.ink : brand.ruleStrong)
+
+// index: where the order is on the production line. reached: status → date.
+function trackSteps(order, index, reached) {
+  return productionLine.map((status, i) => ({
+    status,
+    label: statusLabel(status, order.kind),
+    state: i < index ? 'done' : i === index ? 'current' : 'next',
+    date: i <= index && reached[status] ? shortDay.format(new Date(reached[status])) : '',
+  }))
+}
+
 export function StatusTrack({ order, style }) {
   const index = productionLine.indexOf(order.status)
   if (index < 0) return null
-  const reached = reachedDates(order.events)
-  const last = productionLine.length - 1
-  const lineColor = (filled) => (filled ? brand.ink : brand.ruleStrong)
+  const steps = trackSteps(order, index, reachedDates(order.events))
   return (
     <Section style={{ margin: '4px 0 32px', ...style }} data-skip-in-text="true">
-      <table
-        role="presentation"
-        width="100%"
-        cellPadding="0"
-        cellSpacing="0"
-        border="0"
-        style={{ tableLayout: 'fixed' }}
-      >
-        <tbody>
-          <tr>
-            {productionLine.map((status, i) => {
-              const state = i < index ? 'done' : i === index ? 'current' : 'next'
-              const date = i <= index && reached[status]
-              return (
-                <td key={status} width="20%" style={{ verticalAlign: 'top', textAlign: 'center' }}>
-                  <table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0">
-                    <tbody>
-                      <tr>
-                        <td style={{ width: '50%', height: NODE_ROW, verticalAlign: 'middle' }}>
-                          <Line color={i > 0 && lineColor(i <= index)} />
-                        </td>
-                        <td style={{ height: NODE_ROW, verticalAlign: 'middle' }}>
-                          <Node state={state} />
-                        </td>
-                        <td style={{ width: '50%', height: NODE_ROW, verticalAlign: 'middle' }}>
-                          <Line color={i < last && lineColor(i < index)} />
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <p style={{ ...stepName, color: i <= index ? brand.ink : brand.graphite }}>
-                    {statusLabel(status, order.kind)}
-                  </p>
-                  <p style={stepDate}>{date ? shortDay.format(new Date(date)) : '\u00a0'}</p>
-                </td>
-              )
-            })}
-          </tr>
-        </tbody>
-      </table>
+      <div className="op-narrow">
+        <TrackList steps={steps} index={index} />
+      </div>
+      <div className="op-wide" style={hiddenUntilWide}>
+        <TrackLine steps={steps} index={index} />
+      </div>
     </Section>
+  )
+}
+
+// One step a row: its node, its name, and the day it was reached at the right.
+// A short rule joins each node to the next. The gaps either side of the rule
+// are meant: a row grows with the reader's text size, and a rule drawn to
+// touch the nodes would come apart.
+function TrackList({ steps, index }) {
+  return (
+    <table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0">
+      <tbody>
+        {steps.map((step, i) => (
+          <Fragment key={step.status}>
+            {i > 0 && (
+              <tr>
+                <td style={listRail}>
+                  <div style={{ ...listRule, backgroundColor: lineColor(i <= index) }}>&nbsp;</div>
+                </td>
+                <td style={listGap} colSpan={2}>
+                  &nbsp;
+                </td>
+              </tr>
+            )}
+            <tr>
+              <td style={listRail}>
+                <Node state={step.state} small />
+              </td>
+              <td style={{ ...listName, ...(step.state === 'next' ? listNameNext : null) }}>{step.label}</td>
+              <td style={listDate} align="right">
+                {step.date}
+              </td>
+            </tr>
+          </Fragment>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+// Each step is a column of [line][node][line], so the halves meet between steps.
+function TrackLine({ steps, index }) {
+  const last = steps.length - 1
+  return (
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding="0"
+      cellSpacing="0"
+      border="0"
+      style={{ tableLayout: 'fixed', msoHide: 'all' }}
+    >
+      <tbody>
+        <tr>
+          {steps.map((step, i) => (
+            <td key={step.status} width="20%" style={{ verticalAlign: 'top', textAlign: 'center' }}>
+              <table
+                role="presentation"
+                width="100%"
+                cellPadding="0"
+                cellSpacing="0"
+                border="0"
+                style={{ msoHide: 'all' }}
+              >
+                <tbody>
+                  <tr>
+                    <td style={{ width: '50%', height: NODE_ROW, verticalAlign: 'middle' }}>
+                      <Line color={i > 0 && lineColor(i <= index)} />
+                    </td>
+                    <td style={{ height: NODE_ROW, verticalAlign: 'middle' }}>
+                      <Node state={step.state} />
+                    </td>
+                    <td style={{ width: '50%', height: NODE_ROW, verticalAlign: 'middle' }}>
+                      <Line color={i < last && lineColor(i < index)} />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p style={{ ...stepName, color: i <= index ? brand.ink : brand.graphite }}>{step.label}</p>
+              <p style={stepDate}>{step.date || '\u00a0'}</p>
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
   )
 }
 
@@ -185,7 +260,9 @@ const round = (n) => Number(n.toFixed(1))
 
 // One row per model: a swatch in the filament's colour where a receipt shows
 // a product picture, what was ordered, and its price. A linked model has no
-// price or measurements until the shop quotes it on the call.
+// price or measurements until the shop quotes it on the call. The price sits
+// beside the name, not in a column of its own, so on a phone the lines under
+// the name run the full width instead of wrapping in what a price column leaves.
 export function ItemList({ items, prices = true }) {
   return (
     <Section>
@@ -197,7 +274,24 @@ export function ItemList({ items, prices = true }) {
             </div>
           </Column>
           <Column style={{ padding: '14px 12px 14px 0', verticalAlign: 'top' }}>
-            <Text style={itemName}>{item.fileName}</Text>
+            {prices ? (
+              <table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0">
+                <tbody>
+                  <tr>
+                    <td style={{ verticalAlign: 'top' }}>
+                      <Text style={itemName}>{item.fileName}</Text>
+                    </td>
+                    <td align="right" style={{ paddingLeft: '12px', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                      <Text style={item.lineTotal == null ? itemOnCall : itemPrice}>
+                        {item.lineTotal == null ? 'On call' : money(item.lineTotal)}
+                      </Text>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            ) : (
+              <Text style={itemName}>{item.fileName}</Text>
+            )}
             <Text style={itemSpec}>
               {item.materialName} · {item.colorName} · {item.qualityName} ({item.layerHeight.toFixed(2)} mm) ·{' '}
               {item.infill}% infill
@@ -218,13 +312,6 @@ export function ItemList({ items, prices = true }) {
               )}
             </Text>
           </Column>
-          {prices && (
-            <Column align="right" style={{ width: '84px', padding: '14px 12px 14px 0', verticalAlign: 'top' }}>
-              <Text style={item.lineTotal == null ? itemOnCall : itemPrice}>
-                {item.lineTotal == null ? 'On call' : money(item.lineTotal)}
-              </Text>
-            </Column>
-          )}
         </Row>
       ))}
     </Section>
@@ -321,6 +408,55 @@ export function BriefSummary({ order }) {
 
 // ── Styles ──────────────────────────────────────────────────────────────────
 
+// Hidden until the stylesheet shows it: display for most clients, the rest
+// for the ones that ignore it on a div. mso-hide is Outlook for Windows, which
+// wants it again on each table inside.
+const hiddenUntilWide = {
+  display: 'none',
+  maxHeight: 0,
+  overflow: 'hidden',
+  msoHide: 'all',
+}
+const listRail = {
+  width: '18px', // the current node: a 10px dot, 2px of white and a 2px halo
+  padding: 0,
+  fontSize: 0,
+  lineHeight: 0,
+  verticalAlign: 'middle',
+}
+const listRule = {
+  width: '2px',
+  height: '10px',
+  margin: '0 auto',
+  fontSize: 0,
+  lineHeight: 0,
+}
+const listGap = {
+  padding: 0,
+  fontSize: 0,
+  lineHeight: 0,
+}
+const listName = {
+  padding: '0 12px',
+  fontSize: '13px',
+  lineHeight: '20px',
+  fontWeight: 600,
+  color: brand.ink,
+  verticalAlign: 'middle',
+}
+const listNameNext = {
+  fontWeight: 400,
+  color: brand.graphite,
+}
+const listDate = {
+  padding: 0,
+  fontSize: '12px',
+  lineHeight: '20px',
+  textAlign: 'right',
+  color: brand.graphite,
+  whiteSpace: 'nowrap',
+  verticalAlign: 'middle',
+}
 const stepName = {
   margin: '8px 2px 0',
   fontSize: '12px',

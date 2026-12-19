@@ -54,6 +54,24 @@ export function asset(name) {
   return base ? `${base.replace(/\/$/, '')}/${name}` : `/static/${name}`
 }
 
+// Phone and wide-screen adjustments. Some clients drop <style> (the Gmail app
+// on a non-Gmail account, Outlook for Windows), so every email has to read
+// well without this block: it only turns the side-by-side layouts into
+// stacked ones on a phone, and swaps the status track (StatusTrack in
+// Order.js) from its list, which fits any width, to its line on a wide screen.
+// Keep it to classes and plain media queries: Gmail drops the whole block if
+// it meets something it doesn't know.
+const responsive = `
+@media only screen and (max-width:480px){
+.op-label{font-size:18px!important}
+.op-fact{display:block!important;width:100%!important;border-left:0!important}
+.op-fact-next{border-top:2px solid ${brand.sheet}!important}
+}
+@media only screen and (min-width:481px){
+.op-wide{display:block!important;max-height:none!important;overflow:visible!important}
+.op-narrow{display:none!important}
+}`
+
 // The mark is an image (PNG: Gmail and Outlook don't render SVG); the name is
 // text, so it stays readable when images are blocked and when a client
 // recolours the email for dark mode. The orange mark reads on light and dark.
@@ -82,8 +100,10 @@ export function Layout({ preview, label, reason, children }) {
   return (
     <Html lang="en">
       <Head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light" />
         <meta name="supported-color-schemes" content="light" />
+        <style dangerouslySetInnerHTML={{ __html: responsive }} />
       </Head>
       <Preview>{preview}</Preview>
       <Body style={body}>
@@ -95,7 +115,7 @@ export function Layout({ preview, label, reason, children }) {
               </Column>
               {label && (
                 <Column align="right" style={{ verticalAlign: 'middle' }}>
-                  <Text style={headerLabel} data-skip-in-text="true">
+                  <Text className="op-label" style={headerLabel} data-skip-in-text="true">
                     {label}
                   </Text>
                 </Column>
@@ -109,6 +129,10 @@ export function Layout({ preview, label, reason, children }) {
     </Html>
   )
 }
+
+// Two spaces each side of the dot. Only the last is a plain space, so that is
+// where the row breaks when it doesn't fit (a small phone with large text).
+const footerDot = '\u00a0\u00a0•\u00a0 '
 
 function Footer({ reason }) {
   return (
@@ -125,11 +149,11 @@ function Footer({ reason }) {
         <Link href={`${siteUrl}/account`} style={footerLink}>
           Your Account
         </Link>
-        {'  •  '}
+        {footerDot}
         <Link href={`${siteUrl}/orders/track`} style={footerLink}>
           Track an Order
         </Link>
-        {'  •  '}
+        {footerDot}
         <Link href={`${siteUrl}/services`} style={footerLink}>
           Services
         </Link>
@@ -192,7 +216,8 @@ export function Rule({ style }) {
 // The receipt's grey panel of facts: small capitalised labels over values,
 // split by white rules. `columns` is a list of columns; each is a list of
 // { label, value } cells stacked top to bottom. A value may be any node.
-// Falsy cells are left out, and so are columns left empty.
+// Falsy cells are left out, and so are columns left empty. On a phone the
+// columns stack too (.op-fact), so an address or an email gets the full width.
 export function FactPanel({ columns: given, style }) {
   const columns = given.map((cells) => cells.filter(Boolean)).filter((cells) => cells.length)
   const width = `${Math.floor(100 / columns.length)}%`
@@ -202,6 +227,7 @@ export function FactPanel({ columns: given, style }) {
         {columns.map((cells, c) => (
           <Column
             key={c}
+            className={c > 0 ? 'op-fact op-fact-next' : 'op-fact'}
             style={{
               width,
               verticalAlign: 'top',
@@ -394,11 +420,11 @@ const footerLinks = {
   lineHeight: '22px',
   textAlign: 'center',
   color: brand.graphite,
-  whiteSpace: 'pre',
 }
 const footerLink = {
   color: brand.graphite,
   textDecoration: 'underline',
+  whiteSpace: 'nowrap',
 }
 const footerText = {
   margin: '14px 0 0',

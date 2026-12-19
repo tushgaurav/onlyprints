@@ -168,6 +168,13 @@ absolutely from `BETTER_AUTH_URL` (or `EMAIL_ASSET_URL`), so they only load in
 an inbox once the site serving them is live. `emails/static` links to the same
 folder for the preview server.
 
+On a phone the fact panels stack, the header label shrinks, and the status
+track is a list (one step a row) instead of a line. One `<style>` block in
+`Layout.js` does the switching, with media queries at 480px. Some clients drop
+`<style>` (the Gmail app on a non-Gmail account, Outlook for Windows), so the
+list is what the HTML shows by default and the line is the upgrade: an email
+has to read well on a phone without the block.
+
 - **Preview:** `npm run email:dev` and open http://localhost:3001. Each
   template renders with its `PreviewProps` and reloads on save. To add one,
   create `emails/<name>.js` with a default export and `PreviewProps`.
