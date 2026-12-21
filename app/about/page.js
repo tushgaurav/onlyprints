@@ -30,7 +30,7 @@ export default function About() {
             </p>
             <div className="link-row">
               <Link className="text-link" href="/order">
-                Price a Print <Arrow />
+                Order a Print <Arrow />
               </Link>
               <Link className="text-link" href="/services">
                 See Our Services <Arrow />
@@ -62,8 +62,8 @@ export default function About() {
               see.
             </p>
             <p>
-              Upload your own STL or try our sample vase. You can compare finishes and
-              prices before deciding what to print.
+              Upload your own STL or try our sample vase. You can compare materials and finishes
+              before deciding what to print, and our team will price it for you.
             </p>
             <p>
               Don’t have a file? Send us a brief instead and we’ll call you, usually within one

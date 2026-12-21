@@ -2,7 +2,7 @@ import { money } from '../../lib/pricing.js'
 import { statusDescription, statusLabel } from '../../lib/status.js'
 import { isProject, serviceName } from '../../lib/services.js'
 import { ActionButton, FactPanel, Layout, Paragraph, Quote, Rule, SectionBar, Title } from './Layout'
-import { ItemList, ReferenceLink, ShipTo, StatusTrack, Summary, formatDay, trackUrl } from './Order'
+import { ItemList, ReferenceLink, ShipTo, StatusTrack, Summary, formatDay, printTotals, trackUrl } from './Order'
 
 // The email for an order or project request that changed status. The status
 // is the order's own (order.status), so one component serves every status;
@@ -136,20 +136,14 @@ export default function OrderUpdate({ order, note, orderUrl = trackUrl(order.ref
   )
 }
 
-// What's in the order, without per-model prices: the total is what matters now.
+// What's in the order, and the price our team set (if it has).
 function PrintRecap({ order }) {
   const count = order.items.length
-  const priced = order.items.some((item) => item.lineTotal != null)
-  const total =
-    order.quotedTotal != null
-      ? ['Total', money(order.quotedTotal)]
-      : priced
-        ? ['Estimated Total', money(order.total)]
-        : ['Total', 'On our call']
+  const { total } = printTotals(order)
   return (
     <>
       <SectionBar aside={`${count} ${count === 1 ? 'model' : 'models'}`}>In This Order</SectionBar>
-      <ItemList items={order.items} prices={false} />
+      <ItemList items={order.items} />
       {order.status !== 'cancelled' && (
         <>
           <Rule style={{ margin: '4px 0 8px' }} />

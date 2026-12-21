@@ -18,7 +18,7 @@ const offerings = [
     name: '3D Printing',
     tagline: 'You have a 3D model. We print it.',
     description:
-      'Upload STL files for an instant estimate, or paste links to model pages. Choose a material, color and layer height for each part. We call to confirm the price before printing.',
+      'Upload STL files or paste links to model pages. Choose a material, color and layer height for each part. Our team checks your models and calls to confirm the price before printing.',
     goodFor: [
       'Models you’ve designed or downloaded',
       'Links from Printables, Thingiverse and similar sites',
@@ -166,9 +166,9 @@ export default function Services() {
             <div>
               <dt>I already have a 3D model. Do I need a project?</dt>
               <dd>
-                No. Upload it on the <Link href="/order">order page</Link>, choose your settings and
-                you’ll see an estimate right away. Start a project when you need a part designed,
-                prototyped or made as samples.
+                No. Upload it on the <Link href="/order">order page</Link> and choose your settings.
+                Our team checks your model and updates the price. Start a project when you need a
+                part designed, prototyped or made as samples.
               </dd>
             </div>
             <div>

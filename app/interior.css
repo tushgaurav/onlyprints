@@ -621,14 +621,7 @@
   margin-top: 7px;
   white-space: pre-line;
 }
-/* Prices stay tentative until the team confirms them on a call. */
-.tentative {
-  font-size: 0.6em;
-  line-height: 0;
-  margin-left: 0.08em;
-  font-weight: inherit;
-}
-.interior .footnote {
+/* The price row under the list: no charges above it. */.interior .footnote {
   font-size: 12.5px;
   margin-top: 6px;
 }
@@ -1053,12 +1046,6 @@
   color: var(--soft);
   font-weight: 430;
 }
-.part-price {
-  font-size: 14px;
-  font-weight: 560;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .options .part-remove {
   flex: none;
   width: 40px;
@@ -1151,13 +1138,6 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.summary .line-price {
-  flex: none;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 560;
-  font-variant-numeric: tabular-nums;
-}
 
 /* ── Model links ───────────────────────────────────────────────────── */
 /* A link to a model page (Printables, Thingiverse…) in place of an STL. */
@@ -1234,14 +1214,14 @@
   background: #fff5ef;
   border-color: var(--orange);
 }
-/* Linked models are priced on the shop's call, not on this page. */
+/* Prices aren't shown here: our team sets them. */
 .options .on-call {
   color: var(--soft);
   font-size: 13px;
   font-weight: 480;
   white-space: nowrap;
 }
-/* With only linked models there are no charges between the list and the total. */
+/* The price row under the list: no charges above it. */
 .summary .row.on-call-total {
   padding-top: 0;
   border-top: 0;

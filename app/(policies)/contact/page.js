@@ -61,7 +61,7 @@ const sections = [
           about it.
         </p>
         <p>
-          Want something made? <Link href="/order">Order a print</Link> for an instant estimate, or{' '}
+          Want something made? <Link href="/order">Order a print</Link> and our team will price it, or{' '}
           <Link href="/order/project">start a project</Link> and we’ll call you.
         </p>
       </>

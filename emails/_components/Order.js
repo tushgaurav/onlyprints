@@ -259,11 +259,9 @@ export function ShipTo({ order }) {
 const round = (n) => Number(n.toFixed(1))
 
 // One row per model: a swatch in the filament's colour where a receipt shows
-// a product picture, what was ordered, and its price. A linked model has no
-// price or measurements until the shop quotes it on the call. The price sits
-// beside the name, not in a column of its own, so on a phone the lines under
-// the name run the full width instead of wrapping in what a price column leaves.
-export function ItemList({ items, prices = true }) {
+// a product picture, then what was ordered. No prices: our team sets the
+// order's price. A linked model has no measurements until the shop downloads it.
+export function ItemList({ items }) {
   return (
     <Section>
       {items.map((item, i) => (
@@ -274,24 +272,7 @@ export function ItemList({ items, prices = true }) {
             </div>
           </Column>
           <Column style={{ padding: '14px 12px 14px 0', verticalAlign: 'top' }}>
-            {prices ? (
-              <table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0">
-                <tbody>
-                  <tr>
-                    <td style={{ verticalAlign: 'top' }}>
-                      <Text style={itemName}>{item.fileName}</Text>
-                    </td>
-                    <td align="right" style={{ paddingLeft: '12px', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
-                      <Text style={item.lineTotal == null ? itemOnCall : itemPrice}>
-                        {item.lineTotal == null ? 'On call' : money(item.lineTotal)}
-                      </Text>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            ) : (
-              <Text style={itemName}>{item.fileName}</Text>
-            )}
+            <Text style={itemName}>{item.fileName}</Text>
             <Text style={itemSpec}>
               {item.materialName} · {item.colorName} · {item.qualityName} ({item.layerHeight.toFixed(2)} mm) ·{' '}
               {item.infill}% infill
@@ -306,8 +287,7 @@ export function ItemList({ items, prices = true }) {
                 </>
               ) : (
                 <>
-                  Qty {item.quantity} · ~{item.grams} g each ·{' '}
-                  {[item.sizeX, item.sizeY, item.sizeZ].map(round).join(' × ')} mm
+                  Qty {item.quantity} · {[item.sizeX, item.sizeY, item.sizeZ].map(round).join(' × ')} mm
                 </>
               )}
             </Text>
@@ -320,8 +300,7 @@ export function ItemList({ items, prices = true }) {
 
 // ── Totals ──────────────────────────────────────────────────────────────────
 // Right-aligned like a receipt: labels, a hairline, amounts. The last row is
-// the one that counts: the quote once there is one, otherwise the estimate
-// (marked * while the shop still has to confirm it).
+// the one that counts.
 
 export function Summary({ rows, total }) {
   return (
@@ -344,27 +323,12 @@ export function Summary({ rows, total }) {
   )
 }
 
-export function printTotals(order, { tentative = false } = {}) {
-  const linked = order.items.filter((item) => item.lineTotal == null).length
-  const priced = order.items.length - linked
-  const quoted = order.quotedTotal != null
-  const star = tentative && !quoted ? '*' : ''
-  if (!priced)
-    return {
-      rows: [],
-      total: quoted ? ['Quoted Price', money(order.quotedTotal)] : ['Total', 'On our call'],
-    }
+// A print order's price: the one our team sets, or a line saying it's coming.
+export function printTotals(order) {
   return {
-    rows: [
-      ['Prints', money(order.subtotal)],
-      order.setupFee > 0 && ['Setup & printer time', money(order.setupFee)],
-      ['Shipping', order.shipping ? money(order.shipping) : 'Free'],
-      linked > 0 && [`Linked ${linked === 1 ? 'model' : 'models'}`, 'On call'],
-      quoted && ['Estimate', money(order.total)],
-    ],
-    total: quoted
-      ? ['Quoted Price', money(order.quotedTotal)]
-      : [tentative ? 'Estimated Total' : 'Total', money(order.total) + star],
+    rows: [],
+    total:
+      order.quotedTotal != null ? ['Price', money(order.quotedTotal)] : ['Price', 'Updated by our team'],
   }
 }
 
@@ -499,19 +463,6 @@ const itemSpec = {
 const specLink = {
   color: brand.graphite,
   textDecoration: 'underline',
-}
-const itemPrice = {
-  margin: 0,
-  fontSize: '14px',
-  lineHeight: '20px',
-  fontWeight: 600,
-  color: brand.ink,
-  whiteSpace: 'nowrap',
-}
-const itemOnCall = {
-  ...itemPrice,
-  fontWeight: 500,
-  color: brand.graphite,
 }
 const briefText = {
   margin: 0,

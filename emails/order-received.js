@@ -37,7 +37,7 @@ export default function OrderReceived({ order, orderUrl = trackUrl(order.referen
       preview={
         project
           ? `We’ve received your request ${order.reference} and will call you about your brief.`
-          : `We’ve received order ${order.reference}. We’ll confirm the price with you before printing.`
+          : `We’ve received order ${order.reference}. Our team will update the price once we’ve checked your models.`
       }
       reason={`You’re receiving this because you ${project ? 'sent a request' : 'placed an order'} at OnlyPrints.`}
     >
@@ -45,7 +45,7 @@ export default function OrderReceived({ order, orderUrl = trackUrl(order.referen
       <Paragraph style={{ margin: '0 0 28px' }}>
         {project
           ? `${thanks}We’ll read your brief and call you, usually within one working day, to talk it through and quote a price and timeline. Nothing is charged until you approve the quote.`
-          : `${thanks}We’ll check your models and call you to confirm the final price before anything is printed. No payment has been taken yet.`}
+          : `${thanks}Our team will check your models and update the price, then call you to confirm it before anything is printed. No payment has been taken yet.`}
       </Paragraph>
 
       <StatusTrack order={order} />
@@ -81,8 +81,7 @@ export default function OrderReceived({ order, orderUrl = trackUrl(order.referen
 }
 
 function PrintSummary({ order }) {
-  const { rows, total } = printTotals(order, { tentative: true })
-  const linked = order.items.filter((item) => item.lineTotal == null).length
+  const { rows, total } = printTotals(order)
   const count = order.items.length
   return (
     <>
@@ -93,9 +92,8 @@ function PrintSummary({ order }) {
       <Rule style={{ margin: '12px 0 16px' }} />
       {order.quotedTotal == null && (
         <Fine style={{ margin: '0 0 28px' }}>
-          * Prices are tentative. Our team will call you to go over shipping
-          {linked > 0 && `, price your linked ${linked === 1 ? 'model' : 'models'}`} and confirm the final
-          price before printing.
+          Prices will be updated by our team. We’ll call you to go over the price and shipping
+          before printing.
         </Fine>
       )}
     </>

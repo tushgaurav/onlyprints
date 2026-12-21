@@ -20,19 +20,6 @@ const dayFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZo
 export const formatDate = (value) => (value ? dateFormat.format(new Date(value)) : '')
 export const formatDay = (value) => (value ? dayFormat.format(new Date(value)) : '')
 
-// Marks a price the shop still has to confirm with the customer by phone.
-// Put a footnote starting with "*" nearby to explain it.
-export function Tentative() {
-  return (
-    <>
-      <sup className="tentative" aria-hidden="true">
-        *
-      </sup>
-      <span className="visually-hidden"> (tentative)</span>
-    </>
-  )
-}
-
 export function StatusBadge({ status, kind }) {
   return <span className={'status status-' + status}>{statusLabel(status, kind)}</span>
 }
@@ -65,8 +52,8 @@ export function Timeline({ events, kind, showActors = false }) {
   )
 }
 
-// A linked model (sourceUrl) hasn't been downloaded or measured: the shop
-// prices it on its call, so it has no weight, size or line total yet.
+// No prices here: our team prices every model and sets the order's price.
+// A linked model (sourceUrl) hasn't been downloaded or measured, so it has no size.
 export function Items({ items, fileLink }) {
   return (
     <ul className="order-items">
@@ -93,83 +80,28 @@ export function Items({ items, fileLink }) {
               </p>
             ) : (
               <p>
-                {item.quantity} × ~{item.grams} g · {money(item.ratePerGram)}/g
-                {item.priceMultiplier !== 1 && ` × ${item.priceMultiplier}`} ·{' '}
+                {item.quantity} {item.quantity === 1 ? 'print' : 'prints'} ·{' '}
                 {[item.sizeX, item.sizeY, item.sizeZ].map((n) => Number(n.toFixed(1))).join(' × ')}{' '}
                 mm
               </p>
             )}
             {fileLink && item.fileId && fileLink(item)}
           </div>
-          {item.lineTotal == null ? (
-            <span className="on-call">On call</span>
-          ) : (
-            <b>{money(item.lineTotal)}</b>
-          )}
         </li>
       ))}
     </ul>
   )
 }
 
-// Linked models the shop still has to price, and whether any model has a price.
-export function linkedCount(items = []) {
-  const linked = items.filter((item) => item.lineTotal == null).length
-  return { linked, priced: items.length - linked }
-}
-
-// Once the shop quotes a print order, the quote is the price and the page's
-// total is only the estimate it started from.
-export function Totals({ order, tentative = false }) {
-  const { linked, priced } = linkedCount(order.items)
+// The order's price: the one our team sets once it has checked the models.
+export function Totals({ order }) {
   const quoted = order.quotedTotal != null
-  const quote = quoted && (
-    <div className="grand">
-      <dt>Quoted Price</dt>
-      <dd>{money(order.quotedTotal)}</dd>
-    </div>
-  )
-  if (!priced && linked)
-    return (
-      <dl className="totals">
-        {quote || (
-          <div className="grand">
-            <dt>Total</dt>
-            <dd>Priced on our call</dd>
-          </div>
-        )}
-      </dl>
-    )
   return (
     <dl className="totals">
-      <div>
-        <dt>Prints</dt>
-        <dd>{money(order.subtotal)}</dd>
+      <div className="grand">
+        <dt>Price</dt>
+        <dd>{quoted ? money(order.quotedTotal) : 'Price pending'}</dd>
       </div>
-      {order.setupFee > 0 && (
-        <div>
-          <dt>Setup &amp; Printer Time</dt>
-          <dd>{money(order.setupFee)}</dd>
-        </div>
-      )}
-      <div>
-        <dt>Shipping</dt>
-        <dd>{order.shipping ? money(order.shipping) : 'Free'}</dd>
-      </div>
-      {linked > 0 && (
-        <div>
-          <dt>Linked {linked === 1 ? 'model' : 'models'}</dt>
-          <dd>On call</dd>
-        </div>
-      )}
-      <div className={quoted ? undefined : 'grand'}>
-        <dt>{quoted ? 'Estimate' : 'Total'}</dt>
-        <dd>
-          {money(order.total)}
-          {tentative && !quoted && <Tentative />}
-        </dd>
-      </div>
-      {quote}
     </dl>
   )
 }
@@ -345,9 +277,6 @@ function ProjectQuote({ order }) {
 // order, lib/reorder.js), or null where it isn't offered.
 function PrintItems({ order, attachments, fromShop, printAgain }) {
   const quoted = order.quotedTotal != null
-  // Until the team confirms the order on a call, the total is only an estimate.
-  const tentative = order.status === 'placed' && !quoted
-  const { linked } = linkedCount(order.items)
   const notes = order.notes?.trim()
   return (
     <div className="stack">
@@ -363,22 +292,17 @@ function PrintItems({ order, attachments, fromShop, printAgain }) {
           <h2>Items</h2>
         )}
         <Items items={order.items} />
-        <Totals order={order} tentative={tentative} />
-        {quoted ? (
-          <p className="note">Placed {formatDate(order.createdAt)}. No payment has been taken yet.</p>
-        ) : tentative ? (
-          <p className="note">
-            Placed {formatDate(order.createdAt)}. No payment has been taken yet.
-            <br />* Prices are tentative. Our team will call you soon to go over shipping charges
-            {linked > 0 && ', price your linked models'} and confirm the final price before
-            printing.
-          </p>
-        ) : (
-          <p className="note">
-            Placed {formatDate(order.createdAt)}. No payment has been taken yet: we’ll confirm the
-            final price with you before printing.
-          </p>
-        )}
+        <Totals order={order} />
+        <p className="note">
+          Placed {formatDate(order.createdAt)}. No payment has been taken yet.
+          {!quoted && order.status !== 'cancelled' && (
+            <>
+              <br />
+              Our team will check your models and update the price here. We’ll confirm it with you
+              before printing.
+            </>
+          )}
+        </p>
       </section>
       {(notes || attachments.length > 0) && (
         <section className="panel">

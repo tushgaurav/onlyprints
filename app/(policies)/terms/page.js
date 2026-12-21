@@ -37,13 +37,13 @@ const sections = [
   },
   {
     id: 'orders',
-    title: 'Orders, Estimates and Quotes',
+    title: 'Orders and Quotes',
     body: (
       <>
         <p>
-          For a print order, the price on the order page is an estimate, worked out from your file
-          and the settings you choose. Models you link to, and shipping, are priced after we’ve
-          looked at them.
+          The order page doesn’t show prices. For a print order, our team prices your models,
+          uploaded or linked, and shipping after we’ve looked at them and the settings you
+          chose.
         </p>
         <p>
           After you place an order we check your models and call you to confirm the final price,

@@ -8,11 +8,10 @@ import { isProject, serviceName } from '@/lib/services'
 
 export const metadata = { title: 'Your Orders | OnlyPrints' }
 
+// The only price a customer sees is the one our team sets.
 function price(order) {
   if (order.quotedTotal != null) return money(order.quotedTotal)
-  if (isProject(order)) return 'Quote pending'
-  // An order of only linked models has no price until the shop calls.
-  return order.linked && !order.subtotal ? 'Priced on call' : money(order.total)
+  return isProject(order) ? 'Quote pending' : 'Price pending'
 }
 
 export default async function AccountPage() {
@@ -59,7 +58,7 @@ export default async function AccountPage() {
       ) : (
         <div className="empty">
           <p>
-            No orders yet. Upload an STL to get an instant estimate, or tell us about a part you need
+            No orders yet. Upload an STL or paste a model link and our team will price it, or tell us about a part you need
             designed, prototyped or made as samples.
           </p>
           <div className="link-row">

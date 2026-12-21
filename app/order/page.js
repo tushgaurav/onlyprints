@@ -8,7 +8,7 @@ import { getReorder } from '@/lib/reorder'
 export const metadata = {
   title: 'Order a 3D Print | OnlyPrints',
   description:
-    'Upload STLs or paste model links for an instant print estimate. No model yet? Start a project for design & CAD, prototyping or engineering samples.',
+    'Upload STLs or paste model links and our team will price your print. No model yet? Start a project for design & CAD, prototyping or engineering samples.',
 }
 
 // ?again=<reference> fills the order in from one of the customer's past print
