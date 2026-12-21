@@ -22,34 +22,31 @@ export default async function Products() {
     <Interior current="products">
       <div className="story products-page">
         <div className="intro">
-          <div>
-            <p className="kicker">Products</p>
-            <h1>
-              Made to order,
-              <br /> made for you.
-            </h1>
-          </div>
-          <div>
+          <p className="kicker">Products</p>
+          <div className="statement">
+            <h1>Made to order, made for you.</h1>{' '}
             <p>
               The things we’re asked for most: gifts made from your photos, pieces that carry your
               name or logo, and useful parts for your desk and workshop.
             </p>
-            <p>
-              Pick a product and send us the details. We’ll call you with a price before we make
-              anything.
-            </p>
           </div>
+          <p>
+            Pick a product and send us the details. We’ll call you with a price before we make
+            anything.
+          </p>
         </div>
 
         {products.length ? (
           <ProductBrowser products={products} />
         ) : (
           <section className="products-browser products-empty">
-            <h2>Our product list is on its way.</h2>
-            <p>
-              Until it’s here, tell us what you’d like made. We’ll call you to talk it through and
-              send a quote.
-            </p>
+            <div className="statement">
+              <h2>Our product list is on its way.</h2>{' '}
+              <p>
+                Until it’s here, tell us what you’d like made. We’ll call you to talk it through and
+                send a quote.
+              </p>
+            </div>
             <Link className="text-link" href="/order/project">
               Start a Project <Arrow />
             </Link>
@@ -59,24 +56,21 @@ export default async function Products() {
         {products.length > 0 && <ProductSteps />}
 
         <div className="intro bottom">
-          <h2>
-            Don’t see it
-            <br /> here?
-          </h2>
-          <div>
+          <div className="statement">
+            <h2>Don’t see it here?</h2>{' '}
             <p>
               These are the things we make most often, not the only ones. Send a sketch, a photo or
               a few sentences, and we’ll design and print it for you.
             </p>
-            <p>Already have a 3D model? Upload it and choose your material and color.</p>
-            <div className="link-row">
-              <Link className="primary" href="/order/project">
-                Start a Project <Arrow />
-              </Link>
-              <Link className="text-link" href="/order">
-                Order a Print <Arrow />
-              </Link>
-            </div>
+          </div>
+          <p>Already have a 3D model? Upload it and choose your material and color.</p>
+          <div className="link-row">
+            <Link className="primary" href="/order/project">
+              Start a Project <Arrow />
+            </Link>
+            <Link className="text-link" href="/order">
+              Order a Print <Arrow />
+            </Link>
           </div>
         </div>
       </div>

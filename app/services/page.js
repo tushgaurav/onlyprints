@@ -67,31 +67,26 @@ export default function Services() {
     <Interior current="services">
       <div className="story services-page">
         <div className="intro">
-          <div>
-            <p className="kicker">Services</p>
-            <h1>
-              Bring a model,
-              <br /> or just the idea.
-            </h1>
-          </div>
-          <div>
+          <p className="kicker">Services</p>
+          <div className="statement">
+            <h1>Bring a model, or just the idea.</h1>{' '}
             <p>
               We print the 3D models you send us. We can also design the part for you, build
               prototypes you can test, and make engineering samples in small batches.
             </p>
-            <p>
-              Tell us what you need. We’ll call you to talk it through and send a quote. Nothing is
-              charged until you approve it.
-            </p>
-            <Link className="text-link" href="/order/project">
-              Start a Project <Arrow />
-            </Link>
           </div>
+          <p>
+            Tell us what you need. We’ll call you to talk it through and send a quote. Nothing is
+            charged until you approve it.
+          </p>
+          <Link className="text-link" href="/order/project">
+            Start a Project <Arrow />
+          </Link>
         </div>
 
         <section className="services-section" aria-labelledby="offerings-title">
-          <div className="services-head">
-            <h2 id="offerings-title">What we do.</h2>
+          <div className="services-head statement">
+            <h2 id="offerings-title">What we do.</h2>{' '}
             <p>
               Pick the one closest to what you need. Not sure which fits? Start a project anyway and
               tell us what you’re making. We’ll suggest the best way to make it.
@@ -100,9 +95,8 @@ export default function Services() {
           <ul className="offerings">
             {offerings.map((offering) => (
               <li key={offering.id} id={offering.id}>
-                <div className="offering-name">
-                  <h3>{offering.name}</h3>
-                  <p>{offering.tagline}</p>
+                <div className="offering-name statement">
+                  <h3>{offering.name}</h3> <p>{offering.tagline}</p>
                 </div>
                 <div className="offering-body">
                   <p>{offering.description}</p>
@@ -134,9 +128,9 @@ export default function Services() {
           <p className="services-process-note">Nothing is charged until you approve the quote.</p>
         </section>
 
-        <section className="services-section split" aria-labelledby="send-title">
-          <div className="services-head">
-            <h2 id="send-title">What to send us.</h2>
+        <section className="services-section" aria-labelledby="send-title">
+          <div className="services-head statement">
+            <h2 id="send-title">What to send us.</h2>{' '}
             <p>
               Anything that shows the size, shape or job of the part helps us understand it before we
               call.
@@ -158,8 +152,8 @@ export default function Services() {
           </div>
         </section>
 
-        <section className="services-section split" aria-labelledby="faq-title">
-          <div className="services-head">
+        <section className="services-section" aria-labelledby="faq-title">
+          <div className="services-head statement">
             <h2 id="faq-title">Questions.</h2>
           </div>
           <dl className="faq">
@@ -204,23 +198,20 @@ export default function Services() {
         </section>
 
         <div className="intro bottom">
-          <h2>
-            Have something
-            <br /> in mind?
-          </h2>
-          <div>
+          <div className="statement">
+            <h2>Have something in mind?</h2>{' '}
             <p>
               Send a brief with whatever you have: a few sentences, a sketch, photos of the old part.
               We’ll call you, usually within one working day.
             </p>
-            <div className="link-row">
-              <Link className="primary" href="/order/project">
-                Start a Project <Arrow />
-              </Link>
-              <Link className="text-link" href="/order">
-                Order a Print <Arrow />
-              </Link>
-            </div>
+          </div>
+          <div className="link-row">
+            <Link className="primary" href="/order/project">
+              Start a Project <Arrow />
+            </Link>
+            <Link className="text-link" href="/order">
+              Order a Print <Arrow />
+            </Link>
           </div>
         </div>
       </div>

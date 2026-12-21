@@ -231,14 +231,10 @@
   margin-top: 8px;
 }
 
-.products-empty h2 {
-  font-size: clamp(28px, 3vw, 40px);
-}
-.interior .products-empty p {
-  margin: 14px 0 26px;
-  max-width: 520px;
-  font-size: 17px;
-  color: #444543;
+.products-empty .statement {
+  --size: clamp(26px, 2.9vw, 40px);
+  max-width: 860px;
+  margin-bottom: 28px;
 }
 .product-process {
   margin-bottom: clamp(8px, 1.5vw, 20px);
