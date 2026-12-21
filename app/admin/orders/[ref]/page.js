@@ -12,6 +12,10 @@ import { signAttachments } from '@/lib/storage'
 import { replyAddress } from '@/lib/email'
 import { getCatalog } from '@/lib/catalog'
 import { otherOrdersWithFiles } from '@/lib/reorder'
+import { getOrderReview } from '@/lib/review-data'
+import { reviewPath } from '@/lib/review-key'
+import { ratingLabels } from '@/lib/reviews'
+import Stars from '../../../reviews/Stars'
 import PageHeader from '../../ui/PageHeader'
 import Section from '../../ui/Section'
 import Icon from '../../ui/Icon'
@@ -384,6 +388,51 @@ function priceText(order, project, quoteOnly) {
   return project || quoteOnly ? 'To quote' : money(order.total)
 }
 
+// The customer's review of a delivered order, or the link to write one.
+function ReviewPane({ order, review }) {
+  return (
+    <section className="pane review-pane">
+      <h2 className="pane-title pane-head">Review</h2>
+      {review ? (
+        <>
+          <p className="review-pane-rating">
+            <Stars value={review.rating} size={15} label={null} />
+            <strong>
+              {ratingLabels[review.rating]}
+              <span className="visually-hidden">, {review.rating} of 5 stars</span>
+            </strong>
+            {review.hidden && <span className="tag tag-outline">Hidden</span>}
+          </p>
+          {review.body ? (
+            <p className="review-pane-body">
+              {review.body.length > 180 ? review.body.slice(0, 177).trimEnd() + '…' : review.body}
+            </p>
+          ) : (
+            <p className="muted">Stars only, no words.</p>
+          )}
+          <p className="review-pane-foot">
+            <span className="muted">{formatDay(review.createdAt)}</span>
+            <Link className="link" href={`/admin/reviews?q=${encodeURIComponent(order.reference)}`}>
+              Open in Reviews
+            </Link>
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="muted">
+            No review yet. The Delivered email asks for one; the customer can also review from their order page.
+          </p>
+          <p className="review-pane-foot">
+            <a className="link" href={reviewPath(order.reference)} target="_blank" rel="noreferrer">
+              Review link for the customer
+            </a>
+          </p>
+        </>
+      )}
+    </section>
+  )
+}
+
 export default async function AdminOrder({ params }) {
   const { ref } = await params
   const session = await requireAdmin(`/admin/orders/${encodeURIComponent(ref)}`)
@@ -399,7 +448,7 @@ export default async function AdminOrder({ params }) {
   const quoteOnly = linked === models
   // Signed after requireAdmin. If S3 can't sign, the files still list and
   // open through the admin file route.
-  const [files, settings, repeats] = await Promise.all([
+  const [files, settings, repeats, review] = await Promise.all([
     order.attachments?.length
       ? signAttachments(order.attachments).catch(() =>
           order.attachments.map((file) => ({ ...file, url: null, downloadUrl: null })),
@@ -407,6 +456,7 @@ export default async function AdminOrder({ params }) {
       : [],
     getCatalog().then((catalog) => catalog.settings),
     project ? new Map() : otherOrdersWithFiles(order),
+    getOrderReview(order.id),
   ])
   // What the customer sent, and what the shop added since (lib/attachments.js).
   const customerFiles = files.filter((file) => file.addedBy !== 'shop')
@@ -542,6 +592,7 @@ export default async function AdminOrder({ params }) {
             )}
           </section>
           <PricePane order={order} project={project} linked={linked} quoteOnly={quoteOnly} />
+          {(review || order.status === 'delivered') && <ReviewPane order={order} review={review} />}
         </aside>
       </div>
     </StatusScope>
