@@ -1,7 +1,9 @@
+import './stars.css'
+
 // A row of five stars filled to `value` (a rating, or an average like 4.8),
 // shared by the reviews page, product pages, order pages and the admin. Two
 // rows on top of each other: the grey one, and the orange one clipped to the
-// value. Styled in app/reviews/reviews.css (.stars), sized by `size` in px.
+// value. Styled in ./stars.css (.stars), sized by `size` in px.
 // The label reads the value out; pass label={null} where the text beside it
 // already says it.
 

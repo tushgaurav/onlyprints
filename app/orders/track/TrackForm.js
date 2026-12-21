@@ -40,7 +40,7 @@ export default function TrackForm({ reference }) {
           {state.error}
         </p>
       )}
-      {state.order && <CustomerOrder order={state.order} />}
+      {state.order && <CustomerOrder order={state.order} review={state.review} />}
     </>
   )
 }

@@ -1,38 +1,8 @@
 /* ── Reviews ────────────────────────────────────────────────────────── */
-/* The reviews page (/reviews), review cards on product pages, the review
-   panel on order pages, and the review form (/reviews/write). Builds on
-   app/interior.css: the same intro statement, ruled sections and pills as
-   the products page. */
-
-/* Stars (app/reviews/Stars.js): a grey row with an orange one clipped over it. */
-.stars {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  line-height: 0;
-  vertical-align: middle;
-}
-.stars-off,
-.stars-row {
-  display: flex;
-}
-.stars svg {
-  display: block;
-  flex: none;
-  width: var(--star);
-  height: var(--star);
-}
-.stars-off svg {
-  fill: var(--star-off, #dcdbd4);
-}
-.stars-on {
-  position: absolute;
-  inset: 0 auto 0 0;
-  overflow: hidden;
-}
-.stars-on svg {
-  fill: var(--star-on, #f45b22);
-}
+/* The reviews page (/reviews), review cards on product pages and the review
+   form (/reviews/write). Builds on app/interior.css: the same intro
+   statement, ruled sections and pills as the products page. The stars are
+   in ./stars.css, and the review panel on order pages in interior.css. */
 
 /* ── The page ───────────────────────────────────────────────────────── */
 .reviews-page > .intro:first-child {

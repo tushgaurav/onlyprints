@@ -2028,6 +2028,52 @@
   font-size: 13px;
   margin-top: 16px;
 }
+/* A delivered order's review (OrderReview in app/OrderView.js): five star
+   links, filled up to the one under the pointer or focus. */
+.order-review > p:not(.note) {
+  font-size: 14.5px;
+}
+.rate-links {
+  display: flex;
+  margin: 12px 0 0 -5px;
+}
+.rate-links a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+.rate-links svg {
+  fill: #dcdbd4;
+  transition: fill 0.12s ease;
+}
+.rate-links:hover svg,
+.rate-links:has(a:focus-visible) svg {
+  fill: var(--orange);
+}
+.rate-links a:hover ~ a svg,
+.rate-links a:focus-visible ~ a svg {
+  fill: #dcdbd4;
+}
+.rate-links a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.order-review .panel-head .text-link {
+  font-size: 14px;
+}
+.interior .order-review-rating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.order-review .note {
+  margin-top: 10px;
+}
 .timeline li {
   position: relative;
   padding: 0 0 18px 22px;
