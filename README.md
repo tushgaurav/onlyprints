@@ -180,6 +180,42 @@ the next load. `npm run db:seed -- --reset-catalog` writes the database
 directly and can't reach a running app's cache: save anything in
 `/admin/catalog` afterwards (or clear `.next/cache` and restart) to see it.
 
+## Reviews
+
+Customers review delivered orders, and the reviews go on `/reviews` and on the
+product pages.
+
+- **Asking**: the Delivered email has five tappable stars, each a link to the
+  order's review page with that rating chosen. A delivered order's page in
+  `/account` and on `/orders/track` has the same stars, and later the review
+  with a link to edit it.
+- **The review link** is `/reviews/write/<reference>?key=<key>`. The key is an
+  HMAC of the reference (`lib/review-key.js`), so guests can review without an
+  account and nobody can review an order that isn't theirs. It never expires,
+  and it only works once the order is delivered. The secret is `REVIEW_SECRET`
+  when set, otherwise `BETTER_AUTH_SECRET`; changing it turns off the links in
+  emails already sent.
+- **Writing**: stars (required), what stood out (tags), what they'd tell other
+  customers, up to 4 photos, the name to show (first name and an initial by
+  default) and whether to show their city. Photos are shrunk in the browser to
+  1600 px plus a 480 px thumbnail, posted to `POST /api/reviews` (a route
+  handler, because server actions take 1 MB at most), stored in the private
+  bucket under `reviews/` and `reviews/thumbs/`, and served from
+  `/api/review-photos/<id>`. The same link edits the review later.
+- **What's public**: the name and city the customer chose, never their email,
+  file names or project titles. A review of a product request names the
+  product; a print order shows "Custom print" with its materials and colors; a
+  project shows its service.
+- **Moderation** at `/admin/reviews`: reviews go live as soon as they're
+  posted. Hide takes one off the reviews page and the product pages (its photos
+  stop loading for everyone but admins), and Show on Site puts it back. A reply
+  shows under the review, from OnlyPrints. The admin order page shows the
+  order's review, or its review link while there's none.
+
+Reviews need migration `0006_reviews` (`npm run db:migrate`). Until it runs,
+the pages show no reviews and the form says it can't take them yet, so a
+deploy ahead of the migration doesn't break anything.
+
 ## Policy pages
 
 Payment providers (Razorpay and others) review a site's policies before they
@@ -290,8 +326,8 @@ otherwise.
 - `db/schema.js`: Drizzle schema. Better Auth tables (`user`, `session`,
   `account`, `verification`), catalog (`materials`, `colors`, `material_colors`,
   `qualities`, single-row `settings`), `orders`, `order_items`, `order_events`,
-  `addresses`, and `files` for STL uploads (`file_chunks` holds the bytes of
-  files from before the move to S3). `db/index.js` is the
+  `addresses`, `reviews` and `review_photos`, and `files` for STL uploads
+  (`file_chunks` holds the bytes of files from before the move to S3). `db/index.js` is the
   server-only client; `db/client.js` is shared with scripts.
 - `lib/catalog.js`: `getCatalog()` (cached, tag `catalog`) and `loadCatalog()`
   (uncached, used at checkout) return a plain object of active materials, colors,
@@ -311,6 +347,12 @@ otherwise.
   `/products/[slug]` are static pages rebuilt on those saves. A product request
   is a project order with `service = 'product'` and `details.product =
   { slug, name }` (`lib/projects.js`).
+- Reviews: `lib/reviews.js` (pure: ratings, tags, limits, the page's summary
+  and filters), `lib/review-key.js` (the signed review links) and
+  `lib/review-data.js` (`getPublishedReviews()`, cached with tag `reviews` and
+  for five minutes, the review form's validated save, and the admin's list,
+  hide and reply). `POST /api/reviews` and `app/admin/reviews/actions.js` call
+  `revalidateTag`/`updateTag('reviews')` after each write.
 - `lib/pricing.js`: pure pricing math shared by the browser estimate and the
   server. `lib/stl.js`: pure STL parser (binary and ASCII) used by both, so the
   server re-measures every upload.

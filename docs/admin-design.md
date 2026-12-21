@@ -361,3 +361,36 @@ editor: one table of records, each opened in a `Drawer`, saved through
   unsaved-changes check sees it.
 - **Lists are textareas**, one entry per line, rather than a row-per-entry
   editor: quicker to type and to paste into.
+
+## 7. Reviews
+
+`/admin/reviews` is where the shop looks after customers' reviews. Reviews go
+live as soon as they're posted, so this is a moderation list, not an approval
+queue.
+
+- **A list, not a table**: a review is mostly text and photos, so each one is a
+  row of its own (`.review-entry`): the review as the reviews page shows it on
+  the left, and who it really came from (the name shown, the order, the
+  customer's account and email) on the right. Below 760px the two stack.
+- **Filters**: tabs for All, On Show and Hidden with their counts; a rating
+  segmented control (`.segmented-links`, as the order kinds); the search box
+  looks at the name shown, the words, the order reference and the customer's
+  name and email.
+- **Hide / Show on Site** is optimistic (`useOptimistic`): the `Hidden` outline
+  tag appears and the row dims at once, and the toast confirms once saved. A
+  hidden review stays in the list, like hidden catalog rows.
+- **Reply** opens a `Drawer` with the review on top and one textarea, saved
+  through `useCatalogForm`. "Remove Reply" clears it. The reply is signed
+  "OnlyPrints" on the site; the admin sees who wrote it.
+- **Stars** are the storefront's `Stars` (`app/reviews/Stars.js`); `admin.css`
+  sets the empty ones to `--rule-strong` so they work in the dark theme.
+- The order page shows a **Review** pane under Price once the order is
+  delivered: the rating and the start of the review with a link to it here, or
+  the order's review link while there's none.
+
+### Toast vocabulary
+
+Review hidden ("It's off the reviews page and the product pages.") / Review
+shown ("It's back on the reviews page."), Reply saved / Reply removed. A
+failed hide or show reverts the row and shows an error toast ("Couldn't hide
+the review"); reply errors stay in the sheet.
