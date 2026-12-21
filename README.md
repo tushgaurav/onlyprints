@@ -12,7 +12,8 @@ order flow with instant estimates (several files per order, each with its own
 print settings, plus links to models on Printables, Thingiverse and similar
 sites), a custom project request for Design & CAD, Prototyping and Engineering
 Samples (a brief with photos, sketches, drawings or CAD attached, quoted by the
-shop), customer accounts, guest checkout and an admin dashboard. Next.js 16
+shop), a products page of made-to-order items the shop edits itself, customer
+accounts, guest checkout and an admin dashboard. Next.js 16
 (App Router, plain JavaScript), Turso (libSQL) with Drizzle ORM, and Better Auth.
 
 ## Setup
@@ -48,6 +49,7 @@ shop), customer accounts, guest checkout and an admin dashboard. Next.js 16
 | `npm run db:migrate`  | Apply migrations to the Turso database                    |
 | `npm run db:seed`     | Seed catalog, settings, admin, demo customers and orders  |
 | `npm run db:seed -- --reset-catalog` | Put the catalog and pricing back to the seeded values |
+| `npm run db:seed:products` | Add only the starter products, and only when there are none (no demo customers or orders) |
 | `npm run db:studio`   | Browse the database with Drizzle Studio                   |
 | `npm run s3:setup -- <site> …` | Allow those sites to upload to the bucket (CORS) and delete unordered uploads after a day. Needs bucket-config permissions the app's key may not have |
 | `npm run files:to-s3` | Move STLs stored in Turso by older versions to S3 (run once after deploying) |
@@ -102,6 +104,41 @@ material needs at least one offered color, and anything used by an order can't
 be deleted, only hidden. Orders store their own price snapshot, so edits only
 affect new orders. The first offered material and its first color are
 preselected on the order page, so reorder to change the default.
+
+## Products
+
+`/products` lists the made-to-order things the shop offers (head busts from
+photos, 3D printed business cards, keychains, QR stands, planters and so on),
+with category filters and a page per product at `/products/<slug>`. Products
+have no prices: "Request This Product" opens the project request form for that
+product (`/order/project?product=<slug>`), and the shop calls with a quote as
+for any other request. The order is a project request with service "Product
+Order" that keeps the product's name, so it reads the same in the admin, on the
+customer's order page and in the emails.
+
+Everything on those pages is edited at `/admin/products`:
+
+- **Add, edit, hide or delete** a product: name, category, summary,
+  description, what the customer sends, what they can choose, material and
+  "Ready in". The two lists are typed one entry per line. Products with the
+  same category share a filter; a new category is just a new name.
+- **Picture**: each product has a built-in drawing (pick one and its color)
+  until you upload a photo. Photos are shrunk in the browser, stored in the
+  private bucket under `products/` and served from `/api/product-images/<id>`.
+- **Order and featured**: the arrows set the order of the cards. The first two
+  products marked Featured get the large cards at the top.
+- **Address**: a product's address is made from its first name and never
+  changes, so links survive a rename. A hidden product's page shows "not found".
+
+Saves show on the storefront straight away; rows written to the database any
+other way (the seed) show within five minutes. `npm run db:seed` adds 14 starter
+products to an empty list (`scripts/product-seed.js`); after that the list is
+yours, and a re-seed leaves it alone. To add them to a database without the
+demo data, run `npm run db:seed:products`. Their "Ready in" times are starting
+points, so check them against your own turnaround.
+
+To add a drawing: draw it in `app/products/ProductArt.js` and list it in
+`productArts` in `lib/products.js`.
 
 ## Services and project requests
 
@@ -258,6 +295,16 @@ otherwise.
   catalog editor (all rows including hidden ones, order-usage counts). It throws
   `CatalogError` with per-field messages; `app/admin/catalog/actions.js` wraps
   each write with `assertAdmin()` and `updateTag('catalog')`.
+- Products: `lib/products.js` (pure: the drawings, limits and addresses),
+  `lib/product-data.js` (`getProducts()`, cached with tag `products` and for
+  five minutes; it answers an empty list when the `products` table isn't there
+  yet, so a deploy ahead of its migration doesn't take the pages down) and
+  `lib/products-admin.js` (validated writes and photo storage, reusing the
+  catalog editor's form helpers). `app/admin/products/actions.js` wraps each
+  write with `assertAdmin()` and `updateTag('products')`. `/products` and
+  `/products/[slug]` are static pages rebuilt on those saves. A product request
+  is a project order with `service = 'product'` and `details.product =
+  { slug, name }` (`lib/projects.js`).
 - `lib/pricing.js`: pure pricing math shared by the browser estimate and the
   server. `lib/stl.js`: pure STL parser (binary and ASCII) used by both, so the
   server re-measures every upload.

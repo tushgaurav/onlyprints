@@ -3,7 +3,8 @@ import Project from '../Project'
 import { getCatalog } from '@/lib/catalog'
 import { getSession } from '@/lib/session'
 import { listAddresses } from '@/lib/addresses'
-import { serviceById } from '@/lib/services'
+import { productService, services } from '@/lib/services'
+import { getProduct } from '@/lib/product-data'
 
 export const metadata = {
   title: 'Start a Project | OnlyPrints',
@@ -12,10 +13,26 @@ export const metadata = {
 }
 
 // ?service=design|prototype|samples|other (from the services pages) picks the
-// service and opens on the details step.
+// service and opens on the details step. ?product=<slug> (from a product's
+// page) asks for that product instead.
 export default async function ProjectPage({ searchParams }) {
-  const [{ service }, catalog, session] = await Promise.all([searchParams, getCatalog(), getSession()])
-  const preset = typeof service === 'string' && serviceById(service) ? service : null
+  const [{ service, product: slug }, catalog, session] = await Promise.all([
+    searchParams,
+    getCatalog(),
+    getSession(),
+  ])
+  const listed = await getProduct(slug)
+  const product = listed && {
+    slug: listed.slug,
+    name: listed.name,
+    tagline: listed.tagline,
+    sends: listed.sends,
+  }
+  const preset = product
+    ? productService.id
+    : services.some((s) => s.id === service)
+      ? service
+      : null
   const addresses = session ? await listAddresses(session.user.id) : []
   const viewer = session && {
     name: session.user.name,
@@ -25,8 +42,14 @@ export default async function ProjectPage({ searchParams }) {
   }
   return (
     <Interior current="order" role={session ? session.user.role ?? 'user' : null}>
-      {/* A link to another service remounts the form; the draft brings back the text. */}
-      <Project key={preset || 'any'} catalog={catalog} viewer={viewer} preset={preset} />
+      {/* A link to another service or product remounts the form; the draft brings back the text. */}
+      <Project
+        key={product ? 'product:' + product.slug : preset || 'any'}
+        catalog={catalog}
+        viewer={viewer}
+        preset={preset}
+        product={product}
+      />
     </Interior>
   )
 }

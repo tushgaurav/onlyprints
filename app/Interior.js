@@ -29,6 +29,9 @@ export default function Interior({ current, role, children }) {
           <img src="/brand/onlyprints.svg" alt="OnlyPrints" width="145" height="30" />
         </Link>
         <nav aria-label="Main">
+          <Link href="/products" aria-current={current === 'products' ? 'page' : undefined}>
+            Products
+          </Link>
           <Link href="/services" aria-current={current === 'services' ? 'page' : undefined}>
             Services
           </Link>
@@ -63,6 +66,9 @@ export default function Interior({ current, role, children }) {
               <Link href="/orders/track">Track an Order</Link>
             </div>
             <div>
+              <Link href="/products" aria-current={current === 'products' ? 'page' : undefined}>
+                Products
+              </Link>
               <Link href="/services" aria-current={current === 'services' ? 'page' : undefined}>
                 Services
               </Link>

@@ -212,9 +212,16 @@ a:focus-visible {
     width: 92vw;
   }
 }
-/* Admins get an Admin link too, which takes About Us's place when space is short. */
-@media (max-width: 720px) {
+/* When space is short About Us goes first: it's in the footer of every other
+   page. Admins get an Admin link too, which takes Services's place as well. */
+@media (max-width: 860px) {
   .bar nav:has([href='/admin']) [href='/about'] {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .bar nav [href='/about'],
+  .bar nav:has([href='/admin']) [href='/services'] {
     display: none;
   }
 }

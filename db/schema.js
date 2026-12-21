@@ -182,6 +182,35 @@ export const settings = sqliteTable('settings', {
   updatedAt: updatedAt(),
 })
 
+// ── Products ────────────────────────────────────────────────────────────────
+// Made-to-order items listed on /products and edited at /admin/products
+// (lib/products.js). A product has no price: the customer asks for it through
+// the project request form and the shop quotes, like every other order.
+
+export const products = sqliteTable('products', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  slug: text('slug').notNull().unique(), // its address, /products/<slug>; set once
+  name: text('name').notNull(),
+  category: text('category').notNull(), // free text; products with the same one are grouped
+  tagline: text('tagline').notNull().default(''),
+  description: text('description').notNull().default(''),
+  // Lists, one entry per line: what the customer sends, and the choices offered.
+  sends: text('sends').notNull().default(''),
+  options: text('options').notNull().default(''),
+  material: text('material').notNull().default(''),
+  leadTime: text('lead_time').notNull().default(''), // "5 to 7 days", after "Ready in"
+  // The picture: a built-in drawing (app/products/ProductArt.js) in `color`,
+  // until a photo is added. image is the photo's id, stored at products/<id>.
+  art: text('art').notNull().default('vase'),
+  color: text('color').notNull().default('#f45b22'),
+  image: text('image'),
+  featured: flag('featured', false),
+  active: flag('active', true),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})
+
 // ── Files (STL uploads) ─────────────────────────────────────────────────────
 // Bytes live in S3 at models/<id> (lib/s3.js, lib/storage.js). Files uploaded
 // before that have storage 'db' and their bytes in file_chunks, until
@@ -275,7 +304,8 @@ export const orders = sqliteTable(
     projectTitle: text('project_title').notNull().default(''),
     brief: text('brief').notNull().default(''),
     // Project answers: { quantity, timeline, budget, material, size,
-    // deliverables, links }, see validateProject in lib/services.js.
+    // deliverables, links }, see validateProject in lib/services.js. A request
+    // for a listed product also has product: { slug, name } (lib/projects.js).
     details: text('details', { mode: 'json' }),
     company: text('company').notNull().default(''),
     // The price the shop quoted, whole rupees, once it has one (either kind).

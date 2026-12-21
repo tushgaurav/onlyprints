@@ -9,6 +9,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node --env-file=.env.local scripts/seed.js",
+    "db:seed:products": "node --env-file=.env.local scripts/seed.js --products",
     "db:studio": "drizzle-kit studio",
     "email:dev": "email dev --dir emails --port 3001",
     "email:test": "node --env-file=.env.local scripts/email-test.js",

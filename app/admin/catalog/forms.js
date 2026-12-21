@@ -85,7 +85,8 @@ function Removal({ row, noun, action, onDone }) {
   )
 }
 
-function Footer({ form, row, noun, deleteAction, onDone, onCancel, saveLabel }) {
+// Also the foot of the product editor's form (app/admin/products/ProductForm.js).
+export function Footer({ form, row, noun, deleteAction, onDone, onCancel, saveLabel }) {
   return (
     <div className="drawer-foot">
       {form.message && (

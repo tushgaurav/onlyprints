@@ -6,8 +6,11 @@
 // `npm run db:seed -- --reset-catalog` puts the catalog and pricing back to the
 // values below: seeded rows are restored, rows added in the admin are deleted
 // (or hidden, if orders use them). Orders are never touched.
+//
+// `npm run db:seed:products` adds only the starter products (scripts/product-seed.js),
+// and only when there are none: no demo customers or orders.
 import { readFileSync } from 'node:fs'
-import { and, eq, inArray, notInArray } from 'drizzle-orm'
+import { and, count, eq, inArray, notInArray } from 'drizzle-orm'
 import { hashPassword, verifyPassword } from 'better-auth/crypto'
 import { createDb } from '../db/client.js'
 import {
@@ -20,6 +23,7 @@ import {
   orderEvents,
   orderItems,
   orders,
+  products,
   qualities,
   settings,
   user,
@@ -29,6 +33,7 @@ import { createS3, modelKey, putObject } from '../lib/s3.js'
 import { parseStl } from '../lib/stl.js'
 import { money, priceLine, totals } from '../lib/pricing.js'
 import { RECOMMEND_MATERIAL, validateProject } from '../lib/services.js'
+import { productSeed } from './product-seed.js'
 
 const { db, client } = createDb()
 const log = (...args) => console.log('·', ...args)
@@ -127,6 +132,18 @@ async function seedCatalog() {
   )
   await db.insert(materialColors).values(links).onConflictDoNothing()
   log('catalog ready')
+}
+
+// The starter products, for an empty list only. Once the shop has products of
+// its own, a re-seed mustn't bring back the ones it deleted.
+async function seedProducts() {
+  const [{ n }] = await db.select({ n: count() }).from(products)
+  if (n) return log(`products: ${n} already there, left alone`)
+  await db
+    .insert(products)
+    .values(productSeed.map((product, i) => ({ ...product, sortOrder: i })))
+    .onConflictDoNothing()
+  log(`products: added ${productSeed.length}`)
 }
 
 // Restore the seeded catalog exactly (see the note at the top).
@@ -667,6 +684,10 @@ async function ensureAddresses(userId, list) {
 }
 
 async function main() {
+  if (process.argv.includes('--products')) {
+    await seedProducts()
+    return log('done')
+  }
   const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env
   if (!ADMIN_EMAIL || !ADMIN_PASSWORD) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env.local')
   if (ADMIN_PASSWORD.length < 8) throw new Error('ADMIN_PASSWORD must be at least 8 characters')
@@ -674,6 +695,7 @@ async function main() {
 
   if (process.argv.includes('--reset-catalog')) await resetCatalog()
   await seedCatalog()
+  await seedProducts()
   const adminId = await ensureUser({
     email: ADMIN_EMAIL,
     name: 'OnlyPrints Admin',
