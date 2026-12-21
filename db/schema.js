@@ -200,7 +200,9 @@ export const products = sqliteTable('products', {
   material: text('material').notNull().default(''),
   leadTime: text('lead_time').notNull().default(''), // "5 to 7 days", after "Ready in"
   // The picture: a built-in drawing (app/products/ProductArt.js) in `color`,
-  // until a photo is added. image is the photo's id, stored at products/<id>.
+  // until a photo is added. image is an uploaded photo's id, stored at
+  // products/<id>, or a starter photo's path, /product-photos/<slug>.webp
+  // (lib/products.js productImageUrl).
   art: text('art').notNull().default('vase'),
   color: text('color').notNull().default('#f45b22'),
   image: text('image'),

@@ -122,9 +122,10 @@ Everything on those pages is edited at `/admin/products`:
   description, what the customer sends, what they can choose, material and
   "Ready in". The two lists are typed one entry per line. Products with the
   same category share a filter; a new category is just a new name.
-- **Picture**: each product has a built-in drawing (pick one and its color)
-  until you upload a photo. Photos are shrunk in the browser, stored in the
-  private bucket under `products/` and served from `/api/product-images/<id>`.
+- **Picture**: upload a photo, or use a built-in drawing (pick one and its
+  color), which shows whenever a product has no photo. Photos are shrunk in the
+  browser, stored in the private bucket under `products/` and served from
+  `/api/product-images/<id>`.
 - **Order and featured**: the arrows set the order of the cards. The first two
   products marked Featured get the large cards at the top.
 - **Address**: a product's address is made from its first name and never
@@ -136,6 +137,11 @@ products to an empty list (`scripts/product-seed.js`); after that the list is
 yours, and a re-seed leaves it alone. To add them to a database without the
 demo data, run `npm run db:seed:products`. Their "Ready in" times are starting
 points, so check them against your own turnaround.
+
+The starter products come with photos (`public/product-photos/<slug>.webp`,
+4:3). They are stand-ins collected from the web, with no license cleared:
+replace each with a photo of your own work before relying on them, either with
+"Replace Photo" in the admin or by saving your photo over the file.
 
 To add a drawing: draw it in `app/products/ProductArt.js` and list it in
 `productArts` in `lib/products.js`.

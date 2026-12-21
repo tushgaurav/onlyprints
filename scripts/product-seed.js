@@ -4,6 +4,12 @@
 // blank line separates a description's paragraphs.
 //
 // Lead times here are starting points; set your own in the admin.
+//
+// Each starter product's photo is public/product-photos/<slug>.webp (4:3,
+// WebP). They are stand-ins found online: replace each with a photo of your
+// own work, in the admin or by swapping the file.
+
+import { starterPhoto } from '../lib/products.js'
 
 const lines = (...entries) => entries.join('\n')
 const text = (...paragraphs) => paragraphs.join('\n\n')
@@ -17,7 +23,7 @@ const BONE = '#efeae0'
 const TERRACOTTA = '#c9673f'
 const TEAL = '#3f8f86'
 
-export const productSeed = [
+const starters = [
   // ── Personalized ──────────────────────────────────────────────────────────
   {
     slug: 'custom-head-bust',
@@ -41,7 +47,7 @@ export const productSeed = [
       'One bust, or a set for a family or team',
     ),
     material: 'PLA, in one color',
-    leadTime: '7 to 10 days',
+    leadTime: '3 to 5 days',
     art: 'bust',
     color: ORANGE,
     featured: true,
@@ -67,7 +73,7 @@ export const productSeed = [
       'A lit base, on request',
     ),
     material: 'White PLA',
-    leadTime: '4 to 6 days',
+    leadTime: '2 to 3 days',
     art: 'lithophane',
     color: CHARCOAL,
   },
@@ -91,7 +97,7 @@ export const productSeed = [
       'Singles, or batches for events and teams',
     ),
     material: 'PLA or PETG, in two colors',
-    leadTime: '3 to 5 days',
+    leadTime: '1 to 2 days',
     art: 'keychain',
     color: MUSTARD,
   },
@@ -116,7 +122,7 @@ export const productSeed = [
       'Widths from 15 cm to 40 cm; longer signs are made in sections',
     ),
     material: 'PLA; PETG for outdoors',
-    leadTime: '4 to 6 days',
+    leadTime: '2 to 3 days',
     art: 'letters',
     color: SLATE,
   },
@@ -144,7 +150,7 @@ export const productSeed = [
       'Batches from 10 cards',
     ),
     material: 'PLA, in two colors',
-    leadTime: '4 to 6 days',
+    leadTime: '2 to 3 days',
     art: 'card',
     color: CHARCOAL,
     featured: true,
@@ -170,7 +176,7 @@ export const productSeed = [
       'A line of text such as “Scan to Pay”',
     ),
     material: 'PLA, in two colors',
-    leadTime: '3 to 5 days',
+    leadTime: '1 to 2 days',
     art: 'qr',
     color: ORANGE,
   },
@@ -195,7 +201,7 @@ export const productSeed = [
       'Matching sets for teams',
     ),
     material: 'PLA, in two colors',
-    leadTime: '4 to 6 days',
+    leadTime: '2 to 3 days',
     art: 'nameplate',
     color: SAGE,
   },
@@ -221,7 +227,7 @@ export const productSeed = [
       'Medals to match',
     ),
     material: 'PLA, in one or two colors',
-    leadTime: '5 to 8 days',
+    leadTime: '2 to 4 days',
     art: 'trophy',
     color: MUSTARD,
   },
@@ -245,7 +251,7 @@ export const productSeed = [
       'Sections that lift off to show the inside',
     ),
     material: 'PLA, in white or grey',
-    leadTime: '7 to 12 days',
+    leadTime: '3 to 6 days',
     art: 'building',
     color: BONE,
   },
@@ -272,7 +278,7 @@ export const productSeed = [
       'Matching sets',
     ),
     material: 'PLA; PETG for outdoors',
-    leadTime: '3 to 5 days',
+    leadTime: '1 to 2 days',
     art: 'planter',
     color: TERRACOTTA,
   },
@@ -296,7 +302,7 @@ export const productSeed = [
       'Solid or translucent colors',
     ),
     material: 'PLA or PETG',
-    leadTime: '3 to 5 days',
+    leadTime: '1 to 2 days',
     art: 'vase',
     color: TEAL,
   },
@@ -320,7 +326,7 @@ export const productSeed = [
       'A name or logo on the base',
     ),
     material: 'PLA or PETG',
-    leadTime: '4 to 6 days',
+    leadTime: '2 to 3 days',
     art: 'stand',
     color: SLATE,
   },
@@ -348,7 +354,7 @@ export const productSeed = [
       'One-offs or small batches',
     ),
     material: 'PETG or PLA',
-    leadTime: '5 to 8 days',
+    leadTime: '2 to 4 days',
     art: 'enclosure',
     color: CHARCOAL,
   },
@@ -373,8 +379,10 @@ export const productSeed = [
       'A test piece to check the fit first',
     ),
     material: 'PETG, PLA or TPU',
-    leadTime: '5 to 8 days',
+    leadTime: '2 to 4 days',
     art: 'part',
     color: ORANGE,
   },
 ]
+
+export const productSeed = starters.map((product) => ({ ...product, image: starterPhoto(product.slug) }))
