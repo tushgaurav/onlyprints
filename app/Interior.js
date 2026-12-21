@@ -72,6 +72,9 @@ export default function Interior({ current, role, children }) {
               <Link href="/services" aria-current={current === 'services' ? 'page' : undefined}>
                 Services
               </Link>
+              <Link href="/reviews" aria-current={current === 'reviews' ? 'page' : undefined}>
+                Reviews
+              </Link>
               <Link href="/about" aria-current={current === 'about' ? 'page' : undefined}>
                 About Us
               </Link>
