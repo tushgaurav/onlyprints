@@ -1,3 +1,8 @@
+/* The canvas is the paper, so an overscroll bounce past the header or footer
+   doesn't show the studio's dark body color. */
+:root:has(.interior) body {
+  background: #f7f7f4;
+}
 .interior {
   --paper: #f7f7f4;
   --ink: #191a1c;

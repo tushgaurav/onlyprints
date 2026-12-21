@@ -74,6 +74,16 @@
 :root:has(.admin[data-theme='dark']) {
   color-scheme: dark;
 }
+/* A trackpad's overscroll bounce dragged the whole shell, sidebar included,
+   past its end and showed the storefront's dark body color behind it. The
+   workshop is an app, so it doesn't bounce, and the canvas is the paper in
+   case a browser bounces anyway. */
+:root:has(.admin) {
+  overscroll-behavior-y: none;
+}
+:root:has(.admin) body {
+  background: light-dark(#f7f7f4, #111214); /* --paper */
+}
 
 /* ── Resets against the storefront's global element styles ──────────────── */
 .admin *,
