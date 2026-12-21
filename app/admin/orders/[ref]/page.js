@@ -316,15 +316,16 @@ function ReferenceFiles({ files }) {
 
 // Price pane. A project has no estimate, only the price agreed on the call; a
 // print order shows its estimate and, once quoted, the quoted price below it.
+// Customers never see the estimate: every job shows "Price pending" until it
+// has a quote, so the quote form is open until there is one.
 function PricePane({ order, project, linked, quoteOnly }) {
   const quoted = order.quotedTotal != null
-  const needsQuote = project || linked > 0
   let note
   if (quoted) note = 'Not yet paid. The customer sees the quoted price on their order page.'
   else if (project) note = 'Not yet paid. Call the customer about the brief, then save the price you agree on.'
   else if (linked > 0)
-    note = `Not yet paid. Download and price the linked ${linked === 1 ? 'model' : 'models'}, then confirm the total with the customer before printing.`
-  else note = 'Not yet paid. Confirm the price with the customer before printing.'
+    note = `Not yet paid. The customer sees no price until you quote. Download and price the linked ${linked === 1 ? 'model' : 'models'}, then save the total you confirm with them.`
+  else note = 'Not yet paid. The customer sees no price until you quote. The estimate is for you only: save the total you confirm with them.'
   return (
     <section className="pane">
       <h2 className="pane-title pane-head">Price</h2>
@@ -372,7 +373,7 @@ function PricePane({ order, project, linked, quoteOnly }) {
         )}
       </dl>
       <p className="price-note">{note}</p>
-      <QuoteForm reference={order.reference} quotedTotal={order.quotedTotal} needsQuote={needsQuote} />
+      <QuoteForm reference={order.reference} quotedTotal={order.quotedTotal} needsQuote />
     </section>
   )
 }

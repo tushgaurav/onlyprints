@@ -6,7 +6,6 @@ import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { Arrow } from '../Interior'
 import NavLink from '../NavLink'
-import { Tentative } from '../OrderView'
 import { readModel } from './mesh'
 import { uploadFiles, UploadError } from './upload'
 import { loadAgain } from './again'
@@ -24,15 +23,7 @@ import {
 } from './shared'
 import Attachments, { AttachedFiles, useAttachments } from './Attachments'
 import sampleUrl from './twist-vase.stl.gz'
-import {
-  MAX_MODELS,
-  defaultInfill,
-  defaultQuality,
-  infillOptions,
-  money,
-  priceLine,
-  totals,
-} from '@/lib/pricing'
+import { MAX_MODELS, defaultInfill, defaultQuality, infillOptions } from '@/lib/pricing'
 import { inkOn } from '@/lib/swatch'
 import { ModelLinkError, modelSiteList, parseModelLink } from '@/lib/model-links'
 import {
@@ -102,11 +93,8 @@ function External() {
   )
 }
 
-// Every order gets a call from the shop to settle shipping and the final price,
-// so the prices on this page are only estimates (the asterisks point here).
-// linked: how many models are links the shop prices on that call; priced:
-// whether any model has a price on this page at all.
-function CallNotice({ phone, linked, priced }) {
+// Every order gets a call from the shop to go over the price and shipping.
+function CallNotice({ phone }) {
   return (
     <div className="call-notice">
       <Phone />
@@ -120,12 +108,44 @@ function CallNotice({ phone, linked, priced }) {
               on <b>{phone}</b>
             </>
           ) : null}{' '}
-          to go over shipping charges{linked > 0 && ', price your linked models'} and confirm the
-          final price.
+          to go over the price and shipping charges before anything is printed.
         </p>
-        {priced > 0 && (
-          <p className="footnote">* Prices shown are tentative until we confirm them with you.</p>
-        )}
+      </div>
+    </div>
+  )
+}
+
+function Tag() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 12.6V4a1 1 0 0 1 1-1h8.6a1 1 0 0 1 .7.3l7.4 7.4a1 1 0 0 1 0 1.4l-8.6 8.6a1 1 0 0 1-1.4 0l-7.4-7.4a1 1 0 0 1-.3-.7Z" />
+      <circle cx="8" cy="8" r="1.4" />
+    </svg>
+  )
+}
+
+// Shown once models are added: the page has no prices. Our team checks every
+// model, uploaded or linked, and sets the order's price.
+function PriceNotice({ count }) {
+  return (
+    <div className="call-notice price-notice" role="note">
+      <Tag />
+      <div>
+        <strong>Prices Will Be Updated by Our Team</strong>
+        <p>
+          We’ll check your {count === 1 ? 'model' : 'models'} and share the price, with shipping,
+          before anything is printed. Nothing is charged now.
+        </p>
       </div>
     </div>
   )
@@ -178,7 +198,7 @@ function FileDrop({ onFiles, disabled, className, label, children }) {
 
 // Takes a link to a model page on a site like Printables or Thingiverse, for a
 // model the customer found online. We don't download it here: the shop fetches
-// the files and prices a linked model on its call.
+// the files and our team prices it.
 function LinkForm({ onAdd, disabled, label, onCancel, autoFocus }) {
   const id = useId()
   const [value, setValue] = useState('')
@@ -240,7 +260,7 @@ function LinkForm({ onAdd, disabled, label, onCancel, autoFocus }) {
         </small>
       ) : (
         <small className="link-hint" id={id + '-hint'}>
-          From {modelSiteList}. We’ll price linked models when we call you.
+          From {modelSiteList}. Our team will check the model and update the price.
         </small>
       )}
     </form>
@@ -283,7 +303,10 @@ function Upload({ add, addLink, addSample, next, busy, sample, error, count, max
   return (
     <>
       <h2>Add Your Models</h2>
-      <p>Upload STLs for an instant estimate, or paste a link to a model you found online.</p>
+      <p>
+        Upload STLs or paste a link to a model you found online. Our team will check your models
+        and update the price.
+      </p>
       <FileDrop className="dropzone" label="Upload STL Files" onFiles={add} disabled={busy}>
         <svg
           width="40"
@@ -381,8 +404,8 @@ function AgainNote({ reference, notes }) {
           Printing Again from <span className="reference">{reference}</span>
         </strong>
         <p>
-          Same files and settings as last time, priced at today’s rates. Change anything you like
-          or add more models.
+          Same files and settings as last time. Change anything you like or add more models. Our
+          team will update the price.
         </p>
         {notes.length > 0 && (
           <ul>
@@ -424,11 +447,6 @@ function Parts({ parts, active, select, remove, add, addLink, busy }) {
                   {part.quantity === 1 ? 'print' : 'prints'}
                 </small>
               </span>
-              {part.price ? (
-                <span className="part-price">{money(part.price.lineTotal)}</span>
-              ) : (
-                <span className="part-price on-call">On call</span>
-              )}
             </button>
             <button
               className="part-remove"
@@ -493,8 +511,8 @@ function LinkPreview({ link, color, label }) {
         </span>
         <strong>{link.name}</strong>
         <p>
-          Linked from {link.site}. We’ll download the files, check the model and price it when we
-          call you.
+          Linked from {link.site}. We’ll download the files and check the model. Our team will
+          update the price.
         </p>
         <a className="text-link" href={link.url} target="_blank" rel="noopener noreferrer">
           Open on {link.site} <External />
@@ -504,72 +522,8 @@ function LinkPreview({ link, color, label }) {
   )
 }
 
-// How one file's price is worked out, e.g. "~42 g × ₹6/g × 2 prints".
-function Formula({ line }) {
-  return (
-    <>
-      ~{line.grams} g × {money(line.rate)}/g
-      {line.multiplier !== 1 && <> × {line.multiplier}</>} × {line.quantity}{' '}
-      {line.quantity === 1 ? 'print' : 'prints'}
-    </>
-  )
-}
-
-const unpriced = (line) => line.lineTotal == null
-
-// Order-wide charges and the combined total. sums: totals() from lib/pricing.
-// Linked models have no price until the shop quotes them on its call, so they
-// get their own row, and an order of only linked models has no total yet.
-function Charges({ sums, lines, label = 'Estimated Total', freeFrom }) {
-  const linked = lines.filter(unpriced).length
-  const priced = lines.length - linked
-  if (!priced)
-    return (
-      <div className="row on-call-total">
-        <strong>{label}</strong>
-        <span className="on-call">Priced on our call</span>
-      </div>
-    )
-  return (
-    <>
-      {sums.setupFee > 0 && (
-        <p className="row">
-          <span>
-            Setup &amp; Printer Time
-            {priced > 1 && <small> · {priced} models</small>}
-          </span>
-          <span>{money(sums.setupFee)}</span>
-        </p>
-      )}
-      <p className="row">
-        <span>
-          Shipping
-          {sums.shipping > 0 && freeFrom != null && <small> · Free over {money(freeFrom)}</small>}
-        </span>
-        <span>{sums.shipping ? money(sums.shipping) : 'Free'}</span>
-      </p>
-      {linked > 0 && (
-        <p className="row">
-          <span>
-            Linked {linked === 1 ? 'Model' : 'Models'}
-            {linked > 1 && <small> · {linked}</small>}
-          </span>
-          <span>On call</span>
-        </p>
-      )}
-      <div className="row">
-        <strong>{label}</strong>
-        <b>
-          {money(sums.total)}
-          <Tentative />
-        </b>
-      </div>
-    </>
-  )
-}
-
-// Every model with its settings and price, then the order's charges and total.
-function Summary({ lines, sums, label, freeFrom }) {
+// Every model with its settings. No prices: our team sets the order's price.
+function Summary({ lines }) {
   return (
     <div className="summary">
       <ul className="summary-lines">
@@ -577,49 +531,31 @@ function Summary({ lines, sums, label, freeFrom }) {
           <li key={line.key}>
             <div className="row">
               <strong className="line-name">{line.name}</strong>
-              {unpriced(line) ? (
-                <span className="line-price on-call">On call</span>
-              ) : (
-                <span className="line-price">{money(line.lineTotal)}</span>
-              )}
             </div>
             <p>
               {line.material} · {line.color} · {line.quality} {line.layerHeight.toFixed(2)} mm ·{' '}
               {line.infill}% infill
             </p>
             <p>
-              {line.link ? (
+              {line.quantity} {line.quantity === 1 ? 'print' : 'prints'}
+              {line.link && (
                 <>
-                  {line.quantity} {line.quantity === 1 ? 'print' : 'prints'} ·{' '}
+                  {' · '}
                   <a className="line-link" href={line.link} target="_blank" rel="noopener noreferrer">
                     Linked from {line.site} <External />
                   </a>
                 </>
-              ) : (
-                <Formula line={line} />
               )}
             </p>
           </li>
         ))}
       </ul>
-      <Charges sums={sums} lines={lines} label={label} freeFrom={freeFrom} />
+      <div className="row on-call-total">
+        <strong>Price</strong>
+        <span className="on-call">Updated by our team</span>
+      </div>
     </div>
   )
-}
-
-// The footnote under the live estimate, which depends on what's priced yet.
-function estimateNote(lines, infill) {
-  const linked = lines.filter(unpriced).length
-  if (linked === lines.length)
-    return linked === 1
-      ? 'We’ll download your linked model and price it, with shipping, when we call you.'
-      : 'We’ll download your linked models and price them, with shipping, when we call you.'
-  const basis =
-    lines.length === 1 ? `estimated at ${infill}% infill` : 'estimated from each file’s settings'
-  const call = linked
-    ? 'price linked models and confirm shipping and the final price'
-    : 'confirm shipping and the final price'
-  return `* Tentative, ${basis}. Our team will call you to ${call}.`
 }
 
 // Everything comes from the catalog the shop edits in /admin/catalog: the first
@@ -676,8 +612,7 @@ function withdrawn(catalog, entry, initial) {
   return `${entry.name}: ${then} ${swaps.length === 1 ? 'isn’t' : 'aren’t'} available now, so we’ve picked ${picked}.`
 }
 
-// A model's price line in the shape Summary shows, for the live estimate and
-// the receipt alike. A linked model has no price yet (lineTotal null).
+// A model's line in the shape Summary shows, for the review and the receipt alike.
 const lineOf = (part) => ({
   key: part.id,
   name: part.name,
@@ -689,9 +624,6 @@ const lineOf = (part) => ({
   layerHeight: part.quality.layerHeight,
   infill: part.infill,
   quantity: part.quantity,
-  rate: part.material.rate,
-  lineTotal: null,
-  ...part.price, // grams, multiplier, lineTotal
 })
 
 const readError = (err) =>
@@ -746,8 +678,7 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
   // came from and what changed ({ reference, notes }) until the order is reset.
   const [restoring, setRestoring] = useState(Boolean(again) && ordering)
   const [againNote, setAgainNote] = useState(null)
-  // Each model's choices, kept valid against the current catalog, and its
-  // price. Linked models are priced by the shop, so their price is null.
+  // Each model's choices, kept valid against the current catalog.
   const parts = ordering
     ? items.map((item) => {
         const choice = resolve(catalog, item.settings, initial)
@@ -755,7 +686,6 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
           ...item,
           ...choice,
           color: colorsById[choice.colorId],
-          price: item.model ? priceLine(item.model, choice) : null,
         }
       })
     : []
@@ -763,8 +693,6 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
   const active = parts.find((part) => part.id === activeId) || parts[0] || null
   const { material, quality, colorId, color, quantity, infill } = active || {}
   const lines = parts.map(lineOf)
-  const sums = totals(lines, shop)
-  const priced = lines.filter((line) => !unpriced(line)).length
   const allMatch = parts.every(
     (part) =>
       part.material === material &&
@@ -1200,10 +1128,6 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
                       }
                     >
                       <strong>{m.name}</strong>
-                      <span>
-                        {m.compareAtRate > m.rate && <s>{money(m.compareAtRate)}</s>}
-                        {money(m.rate)}/g
-                      </span>
                     </button>
                   ))}
                 </div>
@@ -1282,34 +1206,10 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
                   </div>
                 </div>
               </div>
-              <div className="estimate" aria-live="polite">
-                {lines.length === 1 && priced === 1 ? (
-                  <p className="row">
-                    <span>
-                      <Formula line={lines[0]} />
-                    </span>
-                    <span>{money(lines[0].lineTotal)}</span>
-                  </p>
-                ) : (
-                  priced > 0 && (
-                    <p className="row">
-                      <span>
-                        Prints
-                        <small>
-                          {' '}
-                          · {priced} {priced === 1 ? 'file' : 'files'}
-                        </small>
-                      </span>
-                      <span>{money(sums.subtotal)}</span>
-                    </p>
-                  )
-                )}
-                <Charges sums={sums} lines={lines} freeFrom={shop.freeShippingThreshold} />
-              </div>
+              <PriceNotice count={parts.length} />
               <button className="primary full" disabled={busy} onClick={() => jump(2)}>
                 Review Order <Arrow />
               </button>
-              <p className="note">{estimateNote(lines, infill)}</p>
             </>
           )}
           {stage === 2 && active && (
@@ -1320,7 +1220,7 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
                   Edit Settings
                 </button>
               </div>
-              <Summary lines={lines} sums={sums} freeFrom={shop.freeShippingThreshold} />
+              <Summary lines={lines} />
               {viewer ? (
                 <p className="checkout-account">
                   Signed in as <strong>{viewer.email}</strong>. This order will appear in{' '}
@@ -1465,11 +1365,7 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
                   disabled={busy}
                   error={fieldErrors.attachments}
                 />
-                <CallNotice
-                  phone={contact.phone.trim()}
-                  linked={lines.length - priced}
-                  priced={priced}
-                />
+                <CallNotice phone={contact.phone.trim()} />
                 {shop.checkoutNote && <p className="notice">{shop.checkoutNote}</p>}
                 {error && (
                   <p className="failure" role="alert">
@@ -1481,11 +1377,6 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
                     `Uploading Files… ${Math.floor(uploading * 100)}%`
                   ) : busy ? (
                     'Placing Order…'
-                  ) : priced ? (
-                    <span>
-                      Place Order · {money(sums.total)}
-                      <Tentative />
-                    </span>
                   ) : (
                     'Place Order'
                   )}{' '}
@@ -1504,7 +1395,7 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
               <p>
                 Reference <strong className="reference">{receipt.reference}</strong>
               </p>
-              <Summary lines={receipt.lines} sums={receipt} label="Order Total" />
+              <Summary lines={receipt.lines} />
               {receipt.attachments.length > 0 && (
                 <div className="receipt-files">
                   <h3>Reference Files</h3>
@@ -1519,13 +1410,9 @@ export default function Order({ catalog, viewer, savedAddresses = [], again = nu
                     on <strong>{receipt.phone}</strong>
                   </>
                 ) : null}{' '}
-                soon to go over shipping charges
-                {receipt.lines.some(unpriced) ? ', price your linked models' : ''} and confirm the
-                final price before printing. No payment has been taken.
+                soon. Prices will be updated by our team once we’ve checked your models, and we’ll
+                confirm the price and shipping with you before printing. No payment has been taken.
               </p>
-              {!receipt.lines.every(unpriced) && (
-                <p className="footnote">* Prices are tentative until we confirm them on that call.</p>
-              )}
               <Link
                 className="primary full"
                 prefetch

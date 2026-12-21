@@ -9,8 +9,8 @@ import { toast } from '../../ui/toast'
 import { money } from '../../ui/format'
 
 // Sets, changes or clears the price agreed with the customer on the call.
-// Open from the start while a job has no price at all (a project, or linked
-// models); otherwise behind a button, so a priced order's pane stays quiet.
+// Open from the start while a job needs a quote (customers see no price until
+// then); otherwise behind a button, so a priced order's pane stays quiet.
 // useCatalogForm submits without resetting the form, so a typo survives an error.
 export default function QuoteForm({ reference, quotedTotal, needsQuote }) {
   const quoted = quotedTotal != null
