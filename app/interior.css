@@ -119,12 +119,10 @@
 .minor:hover {
   color: #c43e08;
 }
+/* A page's opening and closing blocks. The heading runs straight into the
+   sentence after it, in two tones, with any further text and links below. */
 .intro {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  align-items: center;
-  gap: 6%;
-  padding: clamp(58px, 7vw, 112px) 0;
+  padding: clamp(64px, 8vw, 128px) 0 clamp(52px, 6vw, 96px);
 }
 .intro .kicker {
   font-size: 15px;
@@ -142,14 +140,40 @@
   background: var(--orange);
   border-radius: 50%;
 }
-.intro h1 {
-  font-size: clamp(46px, 5.8vw, 84px);
+.statement {
+  max-width: 1040px;
+  font-size: var(--size, clamp(30px, 3.7vw, 52px));
+  font-weight: 570;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  text-wrap: pretty;
 }
-.intro p {
+/* The heading and its sentence share one run of text. */
+.interior .statement > * {
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+}
+/* 3.4:1 on the paper, enough for text this size (never under 24px). */
+.interior .statement p {
+  color: #858682;
+}
+.intro > p:not(.kicker) {
+  max-width: 32em;
+  margin-top: 32px;
   font-size: clamp(17px, 1.46vw, 21px);
-  margin-bottom: 20px;
   color: #444543;
   letter-spacing: -0.033em;
+  text-wrap: pretty;
+}
+.intro > p:not(.kicker) + p {
+  margin-top: 16px;
+}
+.intro > .text-link {
+  display: flex;
+  width: fit-content;
+  margin-top: 32px;
 }
 .story figure {
   position: relative;
@@ -176,12 +200,6 @@
   gap: 9px;
   font-weight: 550;
 }
-.intro.bottom {
-  align-items: start;
-}
-.intro h2 {
-  font-size: clamp(41px, 5vw, 66px);
-}
 .intro .primary {
   width: fit-content;
   padding: 0 24px;
@@ -196,7 +214,7 @@
   gap: 16px 30px;
 }
 .intro .link-row {
-  margin-top: 28px;
+  margin-top: 32px;
 }
 .intro .link-row .primary {
   margin-top: 0;
@@ -778,9 +796,6 @@
   .caption strong {
     max-width: 100%;
   }
-  .intro {
-    gap: 4%;
-  }
 }
 @media (max-width: 780px) {
   .interior .mast {
@@ -837,12 +852,7 @@
     width: 34px;
   }
   .intro {
-    display: block;
-    padding: 40px 0;
-  }
-  .intro h1,
-  .intro h2 {
-    margin-bottom: 24px;
+    padding: 48px 0 40px;
   }
   .intro .kicker {
     margin-bottom: 15px;
@@ -2253,11 +2263,9 @@
 }
 
 /* ── Services ───────────────────────────────────────────────────────── */
-/* Extends the About page: paper sections on the intro's two-column grid, and
-   one dark block for the project steps, like the About page's studio figure. */
-.services-page > .intro:first-child {
-  padding-bottom: clamp(40px, 5vw, 72px);
-}
+/* Extends the About page: ruled paper sections, each opening with a statement
+   like the intro's, and one dark block for the project steps, like the About
+   page's studio figure. */
 .services-section,
 .services-page .intro.bottom {
   border-top: 1px solid var(--line);
@@ -2268,36 +2276,13 @@
 .services-process + .services-section {
   border-top: 0;
 }
-.services-head,
-.offerings > li,
-.services-section.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 6%;
-}
 .services-head {
-  align-items: end;
+  --size: clamp(26px, 2.9vw, 40px);
+  max-width: 980px;
   margin-bottom: clamp(28px, 3.5vw, 48px);
 }
-.services-section.split {
-  align-items: start;
-}
-.split .services-head {
-  display: block;
-  margin: 0;
-}
-.services-head h2,
 .services-process h2 {
   font-size: clamp(34px, 4vw, 54px);
-}
-.interior .services-head p {
-  font-size: 17px;
-  color: #444543;
-  letter-spacing: -0.03em;
-}
-.split .services-head p {
-  margin-top: 18px;
-  max-width: 420px;
 }
 .interior .offerings,
 .interior .good-for,
@@ -2307,22 +2292,21 @@
   padding: 0;
   margin: 0;
 }
+.offerings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 4vw, 56px);
+}
 .offerings > li {
   padding: clamp(28px, 3vw, 40px) 0;
   border-top: 1px solid var(--line);
   scroll-margin-top: 16px;
 }
-.offering-name h3 {
-  font-size: clamp(28px, 2.9vw, 40px);
-  font-weight: 570;
-  line-height: 1.1;
-  letter-spacing: -0.055em;
+.offering-name {
+  --size: clamp(24px, 2.2vw, 30px);
 }
-.interior .offering-name p {
-  margin-top: 10px;
-  font-size: 17px;
-  color: #444543;
-  letter-spacing: -0.03em;
+.offering-body {
+  margin-top: 18px;
 }
 .interior .offering-body > p:first-child {
   color: #444543;
@@ -2424,7 +2408,7 @@
 }
 .send-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 26px 28px;
 }
 .send-list h3,
@@ -2447,6 +2431,7 @@
   font-size: 13.5px;
 }
 .interior .faq {
+  max-width: 820px;
   margin: 0;
 }
 .faq div {
@@ -2475,6 +2460,9 @@
   color: #c43e08;
 }
 @media (max-width: 1000px) {
+  .send-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .services-steps {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -2496,19 +2484,8 @@
   }
 }
 @media (max-width: 780px) {
-  .services-head,
-  .offerings > li,
-  .services-section.split {
-    display: block;
-  }
-  .services-head h2 {
-    margin-bottom: 16px;
-  }
-  .split .services-head {
-    margin-bottom: 28px;
-  }
-  .offering-body {
-    margin-top: 16px;
+  .offerings {
+    grid-template-columns: minmax(0, 1fr);
   }
   .services-process {
     border-radius: 18px;
@@ -2524,9 +2501,9 @@
 
 /* ── Policies ───────────────────────────────────────────────────────── */
 /* Terms, privacy, refunds, shipping and contact (app/(policies)/Policy.js).
-   On the intro's two-column grid: the text in the wide column, which keeps
-   its lines a comfortable length, and the lists of sections and policies
-   beside it, where the footer's links start. */
+   Two columns: the text in the wide one, which keeps its lines a comfortable
+   length, and the lists of sections and policies beside it, where the
+   footer's links start. */
 .policy {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -2716,8 +2693,8 @@
 }
 
 /* ── Footer ─────────────────────────────────────────────────────────── */
-/* On the intro's two-column grid: the logo under the left column, the links
-   under the right one, and a ruled line for the copyright. */
+/* Two columns, the policy pages' grid: the logo on the left, the links on the
+   right, and a ruled line for the copyright. */
 .interior .foot {
   margin-top: auto;
   border-top: 1px solid var(--line);
