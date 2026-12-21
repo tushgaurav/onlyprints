@@ -1,3 +1,8 @@
+/* The canvas is the paper, so an overscroll bounce past the header or footer
+   doesn't show the studio's dark body color. */
+:root:has(.interior) body {
+  background: #f7f7f4;
+}
 .interior {
   --paper: #f7f7f4;
   --ink: #191a1c;
@@ -794,6 +799,10 @@
     min-height: 38px;
     gap: 6px;
   }
+  /* Admins get an Admin link, which takes About Us's place. */
+  .mast nav:has([href='/admin']) [href='/about'] {
+    display: none;
+  }
   .order-heading {
     flex-direction: column;
     align-items: flex-start;
@@ -851,8 +860,9 @@
     gap: 11px;
     white-space: nowrap;
   }
-  /* Admins get an Admin link, which takes About Us's place. */
-  .mast nav:has([href='/admin']) [href='/about'] {
+  /* On a phone About Us is left to the footer, and for admins Services too. */
+  .mast nav [href='/about'],
+  .mast nav:has([href='/admin']) [href='/services'] {
     display: none;
   }
   .mast .order-nav svg {

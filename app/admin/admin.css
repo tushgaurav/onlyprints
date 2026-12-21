@@ -2226,6 +2226,100 @@
   font-feature-settings: 'tnum', 'zero';
 }
 
+/* ── Products ──────────────────────────────────────────────────────────── */
+/* A product's picture, as the products page draws it: a photo or its drawing
+   on a tile tinted with its color. The tile keeps the storefront's light
+   paper in both themes, because the drawings are made for it. */
+.admin .product-tile {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--paint, #f45b22) 9%, #eceae5);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.admin .product-tile img,
+.admin .product-tile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.admin .product-table td {
+  height: 68px;
+}
+.admin .product-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.admin .product-row .product-tile {
+  width: 64px;
+  border-radius: 7px;
+}
+.admin .product-row-text {
+  min-width: 0;
+}
+.admin .product-table tr[data-hidden] .product-tile {
+  opacity: 0.55;
+}
+/* Product drawer: the picture, and what changes it, side by side. */
+.admin .product-picture {
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+}
+.admin .product-picture-text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.admin .product-picture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.admin .product-address {
+  display: grid;
+  gap: 3px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+}
+.admin .product-address span {
+  font-weight: 560;
+}
+.admin .product-address :is(a, code) {
+  width: fit-content;
+  font: inherit;
+  color: var(--graphite);
+  overflow-wrap: anywhere;
+}
+.admin .product-address a {
+  color: var(--signal-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin .product-address small {
+  font-size: 12px;
+  color: var(--graphite);
+}
+@media (max-width: 480px) {
+  .admin .product-picture {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin .product-row .product-tile {
+    width: 52px;
+  }
+}
+
 /* Pricing and rules: form on the left, reference print beside it. */
 .admin .settings-form {
   display: grid;

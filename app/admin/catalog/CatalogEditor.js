@@ -1,5 +1,5 @@
 'use client'
-import { startTransition, useOptimistic, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { moveRowAction } from './actions'
 import { ColorForm, MaterialForm, QualityForm } from './forms'
@@ -9,74 +9,8 @@ import Drawer from '../ui/Drawer'
 import Button from '../ui/Button'
 import Icon from '../ui/Icon'
 import EmptyState from '../ui/EmptyState'
-import { toast } from '../ui/toast'
+import { MoveButtons, useReorder } from '../ui/reorder'
 import { money } from '@/lib/pricing'
-
-
-// ── Reordering ──────────────────────────────────────────────────────────────
-
-// Rows move the moment the arrow is pressed (useOptimistic); the server's order
-// replaces it when the action returns. Focus stays on the arrow that was pressed.
-function useReorder(kind, rows) {
-  const [shown, move] = useOptimistic(rows, (list, { id, direction }) => {
-    const from = list.findIndex((r) => r.id === id)
-    const to = from + (direction === 'up' ? -1 : 1)
-    if (from < 0 || to < 0 || to >= list.length) return list
-    const next = [...list]
-    ;[next[from], next[to]] = [next[to], next[from]]
-    return next
-  })
-  function reorder(id, direction) {
-    startTransition(async () => {
-      move({ id, direction })
-      const data = new FormData()
-      data.set('kind', kind)
-      data.set('id', id)
-      data.set('direction', direction)
-      let result
-      try {
-        result = await moveRowAction({}, data)
-      } catch {
-        result = { ok: false, error: 'Couldn’t reach the server. Check your connection and try again.' }
-      }
-      if (!result.ok) toast.error('Couldn’t change the order', { description: result.error })
-    })
-    requestAnimationFrame(() => {
-      const button =
-        document.querySelector(`[data-move="${kind}-${id}-${direction}"]:not(:disabled)`) ||
-        document.querySelector(`[data-move^="${kind}-${id}-"]:not(:disabled)`)
-      button?.focus()
-    })
-  }
-  return [shown, reorder]
-}
-
-function MoveButtons({ kind, row, index, total, reorder, label }) {
-  return (
-    <span className="move above-row">
-      <button
-        type="button"
-        className="move-btn"
-        data-move={`${kind}-${row.id}-up`}
-        disabled={index === 0}
-        aria-label={`Move ${label} Up`}
-        onClick={() => reorder(row.id, 'up')}
-      >
-        <Icon name="up" />
-      </button>
-      <button
-        type="button"
-        className="move-btn"
-        data-move={`${kind}-${row.id}-down`}
-        disabled={index === total - 1}
-        aria-label={`Move ${label} Down`}
-        onClick={() => reorder(row.id, 'down')}
-      >
-        <Icon name="down" />
-      </button>
-    </span>
-  )
-}
 
 const Hidden = () => <span className="tag tag-outline">Hidden</span>
 
@@ -92,7 +26,7 @@ function Intro({ children, action }) {
 // ── Tabs ────────────────────────────────────────────────────────────────────
 
 function MaterialsTab({ data, open }) {
-  const [rows, reorder] = useReorder('material', data.materials)
+  const [rows, reorder] = useReorder('material', data.materials, moveRowAction)
   const colorById = Object.fromEntries(data.colors.map((c) => [c.id, c]))
   const offered = rows.filter((m) => m.active).length
   return (
@@ -182,7 +116,7 @@ function MaterialsTab({ data, open }) {
 }
 
 function ColorsTab({ data, open }) {
-  const [rows, reorder] = useReorder('color', data.colors)
+  const [rows, reorder] = useReorder('color', data.colors, moveRowAction)
   const materialById = Object.fromEntries(data.materials.map((m) => [m.id, m]))
   return (
     <>
@@ -261,7 +195,7 @@ function ColorsTab({ data, open }) {
 }
 
 function LayersTab({ data, open }) {
-  const [rows, reorder] = useReorder('quality', data.qualities)
+  const [rows, reorder] = useReorder('quality', data.qualities, moveRowAction)
   return (
     <>
       <Intro

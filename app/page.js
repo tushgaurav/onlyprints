@@ -112,6 +112,9 @@ export default function Home() {
           <img src="/brand/onlyprints-light.svg" width="140" height="29" alt="" />
         </Link>
         <nav aria-label="Main">
+          <Link className="about-link" href="/products">
+            Products
+          </Link>
           <Link className="about-link" href="/services">
             Services
           </Link>

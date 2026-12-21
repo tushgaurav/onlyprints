@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Interior, { Arrow } from '../Interior'
-import studio from '../studio/studio.avif'
+// Jakub Żerdzicki on Unsplash (Unsplash License), 2000px AVIF from their CDN.
+import workshop from './workshop.avif'
 export const metadata = {
   title: 'About Us | OnlyPrints',
   description:
@@ -40,11 +41,13 @@ export default function About() {
         </div>
         <figure>
           <img
-            src={studio}
-            alt="The OnlyPrints virtual studio with three printers at work and a vase in the slicer."
+            src={workshop}
+            alt="A workbench with two 3D printers, orange printed parts, tools and a tablet showing a model."
           />
           <figcaption>
-            <a href="/models/credits.txt">Model Credits</a>
+            <a href="https://unsplash.com/photos/MtO8S9yazeU" target="_blank" rel="noreferrer">
+              Photo: Jakub Żerdzicki
+            </a>
             <Link href="/">
               Explore in 3D <Arrow />
             </Link>

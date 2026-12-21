@@ -1,0 +1,483 @@
+/* ── Products ───────────────────────────────────────────────────────── */
+/* The products list (/products) and a product's own page. Builds on the
+   About and Services pages in app/interior.css: the same intro, the same dark
+   block for the steps, and cards whose pictures sit on a tile tinted with the
+   product's color. */
+.products-page > .intro:first-child {
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+.products-page .intro.bottom {
+  border-top: 0;
+}
+.products-browser {
+  border-top: 1px solid var(--line);
+  padding: clamp(28px, 3.5vw, 44px) 0 clamp(52px, 6.5vw, 96px);
+  scroll-margin-top: 16px;
+}
+.products-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+.products-bar h2 {
+  font-size: clamp(26px, 2.6vw, 34px);
+  white-space: nowrap;
+}
+.products-bar .text-link {
+  font-size: 15px;
+}
+
+/* Filters: one pill per category, the chosen one filled. */
+.product-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.interior .product-filters button {
+  min-height: 38px;
+  padding: 0 15px;
+  gap: 8px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: transparent;
+  color: #444543;
+  font-size: 14px;
+  font-weight: 540;
+  white-space: nowrap;
+}
+.interior .product-filters button:hover {
+  background: #ecebe6;
+  color: var(--ink);
+}
+.interior .product-filters button[aria-pressed='true'] {
+  background: var(--ink);
+  box-shadow: none;
+  color: white;
+}
+.product-filters button span {
+  font-size: 12px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+/* Lists of cards. */
+.interior .product-features,
+.interior .product-grid,
+.interior .product-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.product-features,
+.product-grid {
+  display: grid;
+  gap: clamp(32px, 3.6vw, 48px) 28px;
+}
+.interior .product-features {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: clamp(36px, 4vw, 56px);
+}
+.product-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.interior .product-card {
+  padding: 0;
+  display: flex;
+}
+.product-card a {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 18px;
+}
+.product-card a:focus-visible,
+.product-back:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+/* The picture: a photo, or the product's drawing, on a tile tinted with its color. */
+.product-tile {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--paint, #f45b22) 9%, #eceae5);
+}
+.product-tile.large {
+  border-radius: 22px;
+}
+.product-tile img,
+.product-tile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.product-card a:hover .product-tile img,
+.product-card a:hover .product-tile svg {
+  transform: scale(1.035);
+}
+.product-category {
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--soft);
+}
+.product-card h3 {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 570;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.interior .product-card p {
+  margin-top: 6px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  /* Pinned to the card's foot, so a row's lines meet whatever the text above. */
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 13.5px;
+  font-weight: 540;
+}
+.product-meta::before {
+  content: '';
+  order: 1;
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.product-meta svg {
+  order: 2;
+  flex: none;
+  transition: transform 0.2s;
+}
+.product-card a:hover h3,
+.product-card a:hover .product-meta svg {
+  color: #c43e08;
+}
+.product-card a:hover .product-meta svg {
+  transform: translateX(3px);
+}
+
+/* The featured products: the same card, larger. */
+.product-card.feature .product-tile {
+  border-radius: 22px;
+  aspect-ratio: 3 / 2;
+}
+.product-card.feature a {
+  border-radius: 22px;
+}
+.product-card.feature .product-category {
+  margin-top: 20px;
+  font-size: 14px;
+}
+.product-card.feature h3 {
+  margin-top: 6px;
+  font-size: clamp(26px, 2.7vw, 36px);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+.interior .product-card.feature p {
+  margin-top: 10px;
+  max-width: 460px;
+  font-size: 16.5px;
+  color: #444543;
+  letter-spacing: -0.03em;
+}
+.product-card.feature .product-meta {
+  padding-top: 20px;
+  font-size: 14.5px;
+}
+/* One featured product: its picture beside its text. */
+.interior .product-features[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.product-features[data-count='1'] .product-card a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto auto 1fr;
+  column-gap: 6%;
+}
+.product-features[data-count='1'] .product-tile {
+  grid-row: 1 / -1;
+}
+.product-features[data-count='1'] .product-category {
+  grid-area: 2 / 2;
+  margin-top: 0;
+}
+.product-features[data-count='1'] h3 {
+  grid-area: 3 / 2;
+}
+.product-features[data-count='1'] p {
+  grid-area: 4 / 2;
+}
+.product-features[data-count='1'] .product-meta {
+  grid-area: 5 / 2;
+  margin-top: 8px;
+}
+
+.products-empty h2 {
+  font-size: clamp(28px, 3vw, 40px);
+}
+.interior .products-empty p {
+  margin: 14px 0 26px;
+  max-width: 520px;
+  font-size: 17px;
+  color: #444543;
+}
+.product-process {
+  margin-bottom: clamp(8px, 1.5vw, 20px);
+}
+
+/* ── A product's page ───────────────────────────────────────────────── */
+.product-page {
+  padding: clamp(22px, 3vw, 36px) 0 clamp(8px, 2vw, 24px);
+}
+.interior .product-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: clamp(18px, 2.4vw, 28px);
+  font-size: 14px;
+  font-weight: 540;
+  color: var(--soft);
+  border-radius: 6px;
+}
+.interior .product-back:hover {
+  color: #c43e08;
+}
+.product-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 6%;
+  padding-bottom: clamp(48px, 6vw, 88px);
+}
+/* The picture stays in view while a long description scrolls beside it. */
+.product-hero .product-tile {
+  position: sticky;
+  top: 24px;
+}
+.interior .product-summary .kicker {
+  margin-bottom: 16px;
+}
+.product-summary h1 {
+  font-size: clamp(38px, 4.3vw, 60px);
+}
+.interior .product-lede {
+  margin-top: 16px;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.4;
+  color: var(--ink);
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+}
+.interior .product-text p {
+  margin-top: 14px;
+  font-size: 16px;
+  color: #50514f;
+  text-wrap: pretty;
+}
+.product-facts {
+  margin: 28px 0 0;
+  border-top: 1px solid var(--line);
+}
+.product-facts div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.product-facts dt {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.product-facts dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 1.45;
+}
+.product-facts small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.product-summary .link-row {
+  margin-top: 28px;
+}
+.product-summary .primary {
+  padding: 0 24px;
+  height: 50px;
+}
+.interior .product-note {
+  margin-top: 16px;
+  font-size: 13.5px;
+}
+
+/* What the customer sends, and what they can choose. */
+.product-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 6%;
+  padding: clamp(44px, 5.5vw, 80px) 0;
+  border-top: 1px solid var(--line);
+}
+.product-lists section:only-child {
+  grid-column: 1 / -1;
+  max-width: 640px;
+}
+.product-lists h2 {
+  margin-bottom: clamp(18px, 2vw, 26px);
+  font-size: clamp(26px, 2.8vw, 38px);
+}
+.interior .product-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #3b3c3b;
+}
+.product-list li::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+  transform: translateY(-2px);
+}
+.product-more {
+  padding: clamp(48px, 6vw, 88px) 0 clamp(40px, 5vw, 72px);
+}
+
+@media (max-width: 960px) {
+  .products-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .product-more .products-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+  .product-filters {
+    justify-content: flex-start;
+  }
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Two columns: two more products, not two and one left over. */
+  .product-more .product-card:nth-child(3) {
+    display: none;
+  }
+  .product-features[data-count='1'] .product-card a {
+    display: flex;
+  }
+  .product-features[data-count='1'] .product-category {
+    margin-top: 20px;
+  }
+  .product-features[data-count='1'] .product-meta {
+    margin-top: auto;
+  }
+}
+@media (max-width: 780px) {
+  .product-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .product-hero .product-tile {
+    position: static;
+  }
+  .product-tile,
+  .product-tile.large,
+  .product-card.feature .product-tile,
+  .product-card a,
+  .product-card.feature a {
+    border-radius: 16px;
+  }
+  .product-lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The filters run off the edge and scroll sideways, so they stay one row. */
+  .product-filters {
+    flex-wrap: nowrap;
+    width: 100vw;
+    margin: 0 -4vw;
+    padding: 2px 4vw;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .product-filters::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .interior .product-features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product-grid {
+    column-gap: 16px;
+  }
+  .product-card h3 {
+    font-size: 17px;
+  }
+  .interior .product-card p {
+    font-size: 13.5px;
+  }
+  .product-category,
+  .product-meta {
+    font-size: 12.5px;
+  }
+  .product-card.feature h3 {
+    font-size: 26px;
+  }
+  .interior .product-card.feature p {
+    font-size: 15.5px;
+  }
+  .product-card.feature .product-category,
+  .product-card.feature .product-meta {
+    font-size: 13.5px;
+  }
+  .product-facts div {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+}
+@media (max-width: 365px) {
+  .product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-tile img,
+  .product-tile svg,
+  .product-meta svg {
+    transition: none;
+  }
+  .product-card a:hover .product-tile img,
+  .product-card a:hover .product-tile svg,
+  .product-card a:hover .product-meta svg {
+    transform: none;
+  }
+}

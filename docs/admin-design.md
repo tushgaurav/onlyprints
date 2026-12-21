@@ -339,3 +339,25 @@ Color deleted, Layer height added / Layer height saved / Layer height deleted,
 Pricing saved ("The order page uses the new values now."). Save errors stay
 inline in the form. A failed reorder, which has no form, reverts the row and
 shows an error toast ("Couldn't change the order").
+
+## 6. Products editor
+
+`/admin/products` edits the storefront's products page. It follows the catalog
+editor: one table of records, each opened in a `Drawer`, saved through
+`useCatalogForm`, with the same two-press delete, `Hidden` tag and toasts
+(Product added / Product saved / Product deleted).
+
+- **Reordering is shared**: `useReorder` and `MoveButtons` live in
+  `ui/reorder.js` and take the server action to call, so the catalog tabs and
+  the products table move rows the same way.
+- **The picture is the preview**: the drawer opens with the product's tile
+  exactly as the storefront draws it (`ProductVisual` from
+  `app/products/ProductCard.js`), and it follows the drawing, color and photo
+  as they change. The tile keeps the storefront's light paper in both themes,
+  because the drawings are made for it.
+- **Photos** are picked with a hidden file input and shrunk in the browser
+  (`products/photo.js`) before they ride along with the form. The input has no
+  `name`; a hidden `photoChange` field marks the change so the drawer's
+  unsaved-changes check sees it.
+- **Lists are textareas**, one entry per line, rather than a row-per-entry
+  editor: quicker to type and to paste into.

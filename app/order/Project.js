@@ -5,6 +5,8 @@
 // confirmation. Nothing is priced here: the shop reads the brief, calls and
 // quotes. Files upload straight to storage when the request is sent, like the
 // print flow's models.
+// A product's page (/products) opens the same form for that product: it takes
+// the service's place, with its own name and list of what to send.
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -21,6 +23,7 @@ import {
   deliverableOptions,
   describeDetails,
   parseProjectLink,
+  productService,
   quantities,
   serviceById,
   services,
@@ -31,6 +34,7 @@ import { isViewableImage } from '@/lib/attachment-types'
 import { formatPhone, hasErrors, validateContact } from '@/lib/validate'
 
 const steps = ['Service', 'Details', 'Contact']
+const productSteps = ['Product', 'Details', 'Contact']
 const DRAFT = 'onlyprints:project-draft'
 // The material for "none of these": the description says what's needed.
 const OTHER_MATERIAL = 'Other, see description'
@@ -51,10 +55,11 @@ const stepOf = (key) => (key === 'service' ? 0 : key === 'company' || key.starts
 // "printables.com/model/123" for "https://www.printables.com/model/123/".
 const shortLink = (href) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
-function blankForm(service = '') {
+// A product request starts with the product's name, which is name enough.
+function blankForm(service = '', product = null) {
   return {
     service,
-    title: '',
+    title: service === productService.id && product ? product.name : '',
     brief: '',
     company: '',
     details: {
@@ -89,19 +94,43 @@ function writeDraft(draft) {
   }
 }
 
-// A saved draft as form state, trusting nothing about its shape. A service in
-// the link (preset) wins over the draft's, unless the draft was started from
-// that same link: then the customer may have changed service since.
-function fromDraft(saved, preset, materials) {
+// The service a form is on, as the page shows it. A product request reads as
+// the product: its name, and what it needs in place of the general hints.
+function serviceOf(id, product) {
+  if (id !== productService.id) return serviceById(id)
+  if (!product) return null
+  return {
+    ...productService,
+    name: product.name,
+    tagline: product.tagline,
+    hints: product.sends.length ? product.sends : productService.hints,
+  }
+}
+
+// The line above a request's name. A product request starts out named after
+// its product, so until it's renamed the line says what kind of request it is
+// instead of repeating the name.
+const kickerOf = (service, title) =>
+  service.id === productService.id && title === service.name ? productService.name : service.name
+
+// What a link asked for, to tell whether a draft was started from the same one.
+const linkOf = (preset, product) => (product ? 'product:' + product.slug : preset)
+
+// A saved draft as form state, trusting nothing about its shape. A service or
+// product in the link (preset) wins over the draft's, unless the draft was
+// started from that same link: then the customer may have changed service since.
+function fromDraft(saved, preset, product, materials) {
   const f = saved.form || {}
   const d = f.details || {}
-  const fresh = preset && preset !== saved.preset
-  const service = (fresh ? preset : serviceById(f.service)?.id) || preset || ''
+  const fresh = preset && linkOf(preset, product) !== saved.preset
+  let service = (fresh ? preset : serviceById(f.service)?.id) || preset || ''
+  // A draft for a product, opened without its link: there's no product to ask for.
+  if (service === productService.id && !product) service = ''
   const base = blankForm(service).details
   const oneOf = (list, value, fallback) => (labelOf(list, value) ? value : fallback)
   return {
     service,
-    title: text(f.title),
+    title: fresh && product ? product.name : text(f.title),
     brief: text(f.brief),
     company: text(f.company),
     details: {
@@ -140,6 +169,8 @@ function ServiceIcon({ id }) {
     design: 'm4 20 4.2-1L19 8.2a2.1 2.1 0 0 0-3-3L5.1 15.9zM14.5 6.7l3 3',
     prototype: 'm12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
     samples: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
+    product:
+      'M3.5 11.6V5A1.5 1.5 0 0 1 5 3.5h6.6a1.5 1.5 0 0 1 1 .4l7.5 7.5a1.5 1.5 0 0 1 0 2.2l-6.5 6.5a1.5 1.5 0 0 1-2.2 0L4 12.6a1.5 1.5 0 0 1-.5-1ZM8 8h.01',
     other:
       'M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5ZM8 10.5h.01M12 10.5h.01M16 10.5h.01',
   }
@@ -222,10 +253,9 @@ function Choices({ name, legend, note, options, value, onChange, error, multiple
 
 // The left column: the request as the shop will read it, filling in as the
 // customer types. On phones it folds into a bar above the form.
-function Brief({ form, files, stage }) {
+function Brief({ form, service, files, stage }) {
   const id = useId()
   const [open, setOpen] = useState(false)
-  const service = serviceById(form.service)
   const title = form.title.trim()
   const brief = form.brief.trim()
   const chips = facts(form.details)
@@ -248,7 +278,7 @@ function Brief({ form, files, stage }) {
         <span className="brief-label">{stage === 3 ? 'What You Sent' : 'Your Brief'}</span>
         <div className="brief-card">
           <p className={'brief-service' + (service ? '' : ' none')}>
-            {service ? service.name : 'Choose a Service'}
+            {service ? kickerOf(service, title) : 'Choose a Service'}
           </p>
           {title ? <p className="brief-title">{title}</p> : <span className="brief-blank title" />}
           {brief ? (
@@ -303,8 +333,7 @@ function Brief({ form, files, stage }) {
 }
 
 // On the contact step: the whole request in brief, with a way back to edit it.
-function RequestSummary({ form, files, edit }) {
-  const service = serviceById(form.service)
+function RequestSummary({ form, service, files, edit }) {
   const rows = describeDetails(form.details)
   const links = form.details.links.length
   return (
@@ -315,7 +344,7 @@ function RequestSummary({ form, files, edit }) {
           Edit
         </button>
       </div>
-      <p className="request-service">{service?.name}</p>
+      <p className="request-service">{service && kickerOf(service, form.title.trim())}</p>
       <strong className="request-title">{form.title.trim()}</strong>
       <p className="request-brief">{form.brief.trim()}</p>
       <dl>
@@ -340,14 +369,14 @@ function RequestSummary({ form, files, edit }) {
   )
 }
 
-export default function Project({ catalog, viewer, preset }) {
+export default function Project({ catalog, viewer, preset, product }) {
   const router = useRouter()
   const { settings: shop } = catalog
   const materials = [RECOMMEND_MATERIAL, ...catalog.materials.map((m) => m.name), OTHER_MATERIAL]
   // 0 Service, 1 Details, 2 Contact, 3 confirmation. A service from the link
   // skips straight to the details.
   const [stage, setStage] = useState(preset ? 1 : 0)
-  const [form, setForm] = useState(() => blankForm(preset || ''))
+  const [form, setForm] = useState(() => blankForm(preset || '', product))
   const [contact, setContact] = useState({
     name: viewer?.name || '',
     email: viewer?.email || '',
@@ -368,7 +397,8 @@ export default function Project({ catalog, viewer, preset }) {
   const [restored, setRestored] = useState(false)
   const title = useRef(null),
     linkInput = useRef(null)
-  const service = serviceById(form.service)
+  const service = serviceOf(form.service, product)
+  const forProduct = service?.id === productService.id
   // Without a service there's nothing to describe yet.
   const at = stage < 3 && !service ? 0 : stage
   const links = form.details.links
@@ -378,7 +408,7 @@ export default function Project({ catalog, viewer, preset }) {
   useEffect(() => {
     const saved = readDraft()
     if (saved) {
-      const restoredForm = fromDraft(saved, preset, materials)
+      const restoredForm = fromDraft(saved, preset, product, materials)
       const c = saved.contact || {}
       setForm(restoredForm)
       setContact((current) => ({
@@ -399,8 +429,10 @@ export default function Project({ catalog, viewer, preset }) {
   useEffect(() => {
     if (!restored || stage === 3) return
     const blank = !form.service && !form.title.trim() && !form.brief.trim()
-    writeDraft(blank ? null : { form, contact, stage, preset, files: attachments.length })
-  }, [restored, stage, form, contact, attachments.length, preset])
+    writeDraft(
+      blank ? null : { form, contact, stage, preset: linkOf(preset, product), files: attachments.length },
+    )
+  }, [restored, stage, form, contact, attachments.length, preset, product])
 
   // After signing in on the contact step, use the account's details.
   useEffect(() => {
@@ -449,8 +481,13 @@ export default function Project({ catalog, viewer, preset }) {
       // Deliverables the customer changed stay; otherwise they follow the service.
       const defaults = serviceById(f.service)?.deliverables || ['parts']
       const untouched = f.details.deliverables.join() === defaults.join()
-      const deliverables = untouched ? serviceById(id).deliverables : f.details.deliverables
-      return { ...f, service: id, details: { ...f.details, deliverables } }
+      const toProduct = id === productService.id
+      const deliverables = toProduct || untouched ? serviceById(id).deliverables : f.details.deliverables
+      // The product's name stands in for a title until the customer writes one,
+      // and goes again when they pick a service instead.
+      const named = f.title.trim() && f.title !== product?.name
+      const title = named ? f.title : toProduct ? product.name : ''
+      return { ...f, service: id, title, details: { ...f.details, deliverables } }
     })
     clearError('service')
     jump(1)
@@ -541,6 +578,7 @@ export default function Project({ catalog, viewer, preset }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           service: values.service,
+          product: values.service === productService.id ? product?.slug : undefined,
           title: values.title,
           brief: values.brief,
           company: values.company,
@@ -621,14 +659,26 @@ export default function Project({ catalog, viewer, preset }) {
         <div className="order-title">
           {at < 3 && <OrderPaths current="project" warn={leaving} />}
           <h1 ref={title} tabIndex={-1}>
-            {at === 3 ? 'Request Confirmation' : 'Start a Project'}
+            {at === 3 ? 'Request Confirmation' : forProduct ? 'Request a Product' : 'Start a Project'}
           </h1>
         </div>
-        {at < 3 && <Progress steps={steps} stage={at} jump={jump} label="Request Steps" />}
+        {at < 3 && (
+          <Progress
+            steps={forProduct ? productSteps : steps}
+            stage={at}
+            jump={jump}
+            label="Request Steps"
+          />
+        )}
       </div>
       {shop.orderNotice && at < 3 && <p className="order-notice">{shop.orderNotice}</p>}
       <div className="workbench project-bench">
-        <Brief form={form} files={at === 3 && receipt ? receipt.files : attachments} stage={at} />
+        <Brief
+          form={form}
+          service={service}
+          files={at === 3 && receipt ? receipt.files : attachments}
+          stage={at}
+        />
         <section className="options" aria-label="Project Request">
           {at === 0 && (
             <>
@@ -638,6 +688,24 @@ export default function Project({ catalog, viewer, preset }) {
                 quote, and there’s nothing to pay until you approve.
               </p>
               <ul className="service-list">
+                {product && (
+                  <li>
+                    <button
+                      type="button"
+                      className="service-option"
+                      aria-current={form.service === productService.id ? 'true' : undefined}
+                      onClick={() => choose(productService.id)}
+                    >
+                      <ServiceIcon id={productService.id} />
+                      <span className="service-text">
+                        <strong>{product.name}</strong>
+                        <span>{product.tagline}</span>
+                        <small>From our products</small>
+                      </span>
+                      <Arrow />
+                    </button>
+                  </li>
+                )}
                 {services.map((s) => (
                   <li key={s.id}>
                     <button
@@ -658,6 +726,14 @@ export default function Project({ catalog, viewer, preset }) {
                 ))}
               </ul>
               {failure}
+              {product && (
+                <p className="has-file">
+                  After a different product?{' '}
+                  <NavLink href="/products" onClick={confirmLeave(leaving)}>
+                    See All Products
+                  </NavLink>
+                </p>
+              )}
               <p className="has-file">
                 Already have a 3D file ready to print?{' '}
                 <NavLink href="/order" onClick={confirmLeave(leaving)}>
@@ -669,9 +745,9 @@ export default function Project({ catalog, viewer, preset }) {
           {at === 1 && (
             <form onSubmit={toContact} noValidate>
               <div className="row">
-                <h2>Describe Your Project</h2>
+                <h2>{forProduct ? 'Tell Us What You’d Like' : 'Describe Your Project'}</h2>
                 <button type="button" className="minor" onClick={() => jump(0)}>
-                  Change Service
+                  {forProduct ? 'Change' : 'Change Service'}
                 </button>
               </div>
               <p className="chosen-service">
@@ -683,11 +759,11 @@ export default function Project({ catalog, viewer, preset }) {
               </p>
               <Field
                 name="title"
-                label="Project Name"
+                label={forProduct ? 'Request Name' : 'Project Name'}
                 autoComplete="off"
                 enterKeyHint="next"
                 maxLength={PROJECT_LIMITS.title}
-                placeholder={titleExamples[service.id]}
+                placeholder={forProduct ? service.name : titleExamples[service.id]}
                 value={form.title}
                 error={fieldErrors.title}
                 onChange={set('title')}
@@ -740,8 +816,12 @@ export default function Project({ catalog, viewer, preset }) {
                 </div>
               </div>
               <Attachments
-                label="Photos, Sketches or Files (Optional)"
-                hint="A photo with a ruler for scale, a sketch, a drawing or a CAD file helps us quote accurately."
+                label={forProduct ? 'Photos, Logo or Files (Optional)' : 'Photos, Sketches or Files (Optional)'}
+                hint={
+                  forProduct
+                    ? 'Add the photos, logo or artwork we’ll work from. You can also send them after we call.'
+                    : 'A photo with a ruler for scale, a sketch, a drawing or a CAD file helps us quote accurately.'
+                }
                 items={attachments}
                 setItems={(update) => {
                   setAttachments(update)
@@ -817,15 +897,18 @@ export default function Project({ catalog, viewer, preset }) {
                   onChange={setDetail('size')}
                 />
               </div>
-              <Choices
-                multiple
-                name="details.deliverables"
-                legend="What Should We Deliver?"
-                note="One or both"
-                options={deliverableOptions}
-                value={form.details.deliverables}
-                onChange={setDetail('deliverables')}
-              />
+              {/* A product is always the made thing. */}
+              {!forProduct && (
+                <Choices
+                  multiple
+                  name="details.deliverables"
+                  legend="What Should We Deliver?"
+                  note="One or both"
+                  options={deliverableOptions}
+                  value={form.details.deliverables}
+                  onChange={setDetail('deliverables')}
+                />
+              )}
               <div className="links-field">
                 <label htmlFor="field-details-links">Reference Links (Optional)</label>
                 <small className="field-hint" id="field-details-links-hint">
@@ -943,7 +1026,12 @@ export default function Project({ catalog, viewer, preset }) {
                   error={fieldErrors.company}
                   onChange={set('company')}
                 />
-                <RequestSummary form={form} files={attachments.length} edit={() => jump(1)} />
+                <RequestSummary
+                  form={form}
+                  service={service}
+                  files={attachments.length}
+                  edit={() => jump(1)}
+                />
                 <div className="call-notice">
                   <Phone />
                   <div>
@@ -985,13 +1073,15 @@ export default function Project({ catalog, viewer, preset }) {
               </p>
               <dl className="sent">
                 <div>
-                  <dt>Service</dt>
-                  <dd>{serviceById(receipt.service)?.name}</dd>
+                  <dt>{receipt.product ? 'Product' : 'Service'}</dt>
+                  <dd>{receipt.product || serviceById(receipt.service)?.name}</dd>
                 </div>
-                <div>
-                  <dt>Project</dt>
-                  <dd>{receipt.title}</dd>
-                </div>
+                {receipt.title !== receipt.product && (
+                  <div>
+                    <dt>{receipt.product ? 'Request' : 'Project'}</dt>
+                    <dd>{receipt.title}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>Files</dt>
                   <dd>{receipt.files.length ? count(receipt.files.length, 'file', 'files') : 'None'}</dd>
