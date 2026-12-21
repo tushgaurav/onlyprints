@@ -356,7 +356,7 @@ editor: one table of records, each opened in a `Drawer`, saved through
   as they change. The tile keeps the storefront's light paper in both themes,
   because the drawings are made for it.
 - **Photos** are picked with a hidden file input and shrunk in the browser
-  (`products/photo.js`) before they ride along with the form. The input has no
+  (`lib/photo-shrink.js`) before they ride along with the form. The input has no
   `name`; a hidden `photoChange` field marks the change so the drawer's
   unsaved-changes check sees it.
 - **Lists are textareas**, one entry per line, rather than a row-per-entry
