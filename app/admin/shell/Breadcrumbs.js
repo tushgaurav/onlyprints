@@ -7,6 +7,7 @@ const sections = {
   orders: 'Orders',
   customers: 'Customers',
   products: 'Products',
+  reviews: 'Reviews',
   catalog: 'Catalog',
   kit: 'Component Kit',
 }

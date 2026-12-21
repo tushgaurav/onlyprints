@@ -34,6 +34,7 @@ const groups = [
     items: [
       { href: '/admin/customers', label: 'Customers', icon: 'customers' },
       { href: '/admin/products', label: 'Products', icon: 'products' },
+      { href: '/admin/reviews', label: 'Reviews', icon: 'star' },
       {
         href: '/admin/catalog',
         label: 'Catalog',
