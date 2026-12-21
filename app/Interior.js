@@ -82,7 +82,7 @@ export default function Interior({ current, role, children }) {
         <div className="foot-base">
           <p>© {new Date().getFullYear()} OnlyPrints</p>
           {/* Contact Us is with the page links above. */}
-          <nav className="foot-policies" aria-label="Policies">
+          <nav className="foot-policies" aria-label="Legal">
             {policyPages
               .filter((page) => page.id !== 'contact')
               .map((page) => (
@@ -94,6 +94,8 @@ export default function Interior({ current, role, children }) {
                   {page.name}
                 </Link>
               ))}
+            {/* Attribution for the homepage's 3D printers (one is CC BY 4.0). */}
+            <a href="/models/credits.txt">Model Credits</a>
           </nav>
         </div>
       </footer>
