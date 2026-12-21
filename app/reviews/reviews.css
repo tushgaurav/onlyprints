@@ -689,7 +689,7 @@ a.review-subject:hover strong {
   border: 0;
 }
 .review-field legend,
-.review-label {
+.interior .review-label {
   display: flex;
   align-items: baseline;
   gap: 10px;
@@ -701,7 +701,7 @@ a.review-subject:hover strong {
   color: var(--ink);
 }
 .review-field legend span,
-.review-label span {
+.interior .review-label span {
   font-size: 13px;
   font-weight: 480;
   color: var(--soft);
@@ -1001,34 +1001,46 @@ a.review-subject:hover strong {
   animation: viewer-in 0.2s ease-out;
 }
 .photo-viewer::backdrop {
-  background: #111214eb;
+  background: #111214f2;
 }
 @keyframes viewer-in {
   from {
     opacity: 0;
   }
 }
-.photo-viewer figure {
+/* dialog.… outranks the page's .story figure rules (interior.css), which
+   would crop the photo to a banner and lay the caption over it. */
+dialog.photo-viewer figure {
+  position: static;
   display: grid;
   justify-items: center;
   gap: 14px;
   margin: 0;
   padding: 0 72px;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
 }
-.photo-viewer img {
+dialog.photo-viewer figure img {
+  display: block;
   width: auto;
   height: auto;
   max-width: min(1100px, calc(100vw - 144px));
   max-height: calc(100dvh - 140px);
+  aspect-ratio: auto;
   border-radius: 14px;
   background: #222326;
   object-fit: contain;
 }
-.photo-viewer figcaption {
+dialog.photo-viewer figcaption {
+  position: static;
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: center;
   gap: 4px 16px;
+  padding: 0;
+  background: none;
   font-size: 14px;
   letter-spacing: -0.02em;
   color: #d9d8d2;
@@ -1126,10 +1138,10 @@ a.review-subject:hover strong {
   .review-subject {
     width: 100%;
   }
-  .photo-viewer figure {
+  dialog.photo-viewer figure {
     padding: 0 12px;
   }
-  .photo-viewer img {
+  dialog.photo-viewer figure img {
     max-width: calc(100vw - 24px);
     max-height: calc(100dvh - 200px);
   }

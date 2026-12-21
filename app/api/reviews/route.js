@@ -19,7 +19,9 @@ const MAX_BODY = MAX_REVIEW_PHOTOS * (REVIEW_PHOTO_MAX_BYTES + REVIEW_THUMB_MAX_
 export async function POST(request) {
   const origin = request.headers.get('origin')
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host')
-  if (origin && new URL(origin).host !== host) return fail('Cross-site requests are not allowed.', 403)
+  // "null" (a sandboxed frame) or anything else that isn't a URL is refused too.
+  if (origin && (!URL.canParse(origin) || new URL(origin).host !== host))
+    return fail('Cross-site requests are not allowed.', 403)
 
   const limit = rateLimit('review:' + clientIp(request.headers), { max: 12, windowMs: 10 * 60_000 })
   if (!limit.ok) return fail('Too many attempts from this connection. Try again in a few minutes.', 429)

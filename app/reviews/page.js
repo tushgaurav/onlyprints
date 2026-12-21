@@ -67,9 +67,9 @@ export default async function Reviews({ searchParams }) {
     )
   const morePhotos = wallPhotos.length - WALL
 
-  // "12 reviews", "3 five-star reviews with photos".
+  // "12 reviews"; with a filter on, "3 of 12 reviews" (the chips say which).
   const title =
-    count(found.length, rating ? `${rating}-star review` : 'review') + (photos ? ' with photos' : '')
+    rating || photos ? `${found.length} of ${count(summary.count, 'review')}` : count(summary.count, 'review')
 
   return (
     <Interior current="reviews">
