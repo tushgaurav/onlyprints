@@ -10,6 +10,8 @@ import { formatPhone } from '@/lib/validate'
 import { siteName } from '@/lib/model-links'
 import { describeDetails, isProject, serviceName } from '@/lib/services'
 import { extensionOf, formatBytes, isViewableImage } from '@/lib/attachment-types'
+import { ratingLabels } from '@/lib/reviews'
+import Stars from './reviews/Stars'
 
 const dateFormat = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium',
@@ -326,10 +328,66 @@ function FromShop({ files }) {
   )
 }
 
+const STAR = 'M12 2.4l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.42l-5.88 3.09 1.12-6.55L2.48 9.32l6.58-.96z'
+
+// A delivered order asks for a review: five stars, each a link to the review
+// page with that many chosen. Once reviewed, it shows the rating with a link
+// to change it, or says the shop took the review down.
+// prompt: from getReviewPrompt (lib/review-data.js), { href, review }.
+function OrderReview({ prompt, project }) {
+  const { href, review } = prompt
+  if (!review)
+    return (
+      <section className="panel order-review">
+        <h2>How Did We Do?</h2>
+        <p>Tap a star to review your {project ? 'project' : 'order'}. Your review goes on our reviews page.</p>
+        <div className="rate-links">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <NavLink key={n} href={`${href}&rating=${n}`} aria-label={`${n} of 5 stars, ${ratingLabels[n]}`}>
+              <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d={STAR} />
+              </svg>
+            </NavLink>
+          ))}
+        </div>
+      </section>
+    )
+  return (
+    <section className="panel order-review">
+      <div className="panel-head">
+        <h2>Your Review</h2>
+        {!review.hidden && (
+          <NavLink className="text-link" href={href}>
+            Edit <Arrow />
+          </NavLink>
+        )}
+      </div>
+      <p className="order-review-rating">
+        <Stars value={review.rating} size={18} label={null} />
+        <span>
+          {ratingLabels[review.rating]} <span className="visually-hidden">({review.rating} of 5 stars)</span>
+        </span>
+      </p>
+      {review.hidden ? (
+        <p className="note">
+          We’ve taken this review off our reviews page. If you think that’s a mistake,{' '}
+          <NavLink href="/contact">get in touch</NavLink>.
+        </p>
+      ) : (
+        <p className="note">
+          Posted {formatDay(review.createdAt)}.{' '}
+          <NavLink href={`/reviews#review-${review.id}`}>See it on our reviews page</NavLink>.
+        </p>
+      )}
+    </section>
+  )
+}
+
 // Customer-facing order detail (account + guest tracking), for both kinds.
 // order.attachments holds only what the customer may see (toCustomerView):
 // their own files and the ones the shop shared. printAgain: see PrintItems.
-export function CustomerOrder({ order, printAgain = null }) {
+// review: see OrderReview; null when the order can't be reviewed yet.
+export function CustomerOrder({ order, printAgain = null, review = null }) {
   const project = isProject(order)
   const attachments = (order.attachments || []).filter((file) => file.addedBy !== 'shop')
   const fromShop = (order.attachments || []).filter((file) => file.addedBy === 'shop')
@@ -355,6 +413,7 @@ export function CustomerOrder({ order, printAgain = null }) {
           <PrintItems order={order} attachments={attachments} fromShop={fromShop} printAgain={printAgain} />
         )}
         <div className="stack">
+          {review && <OrderReview prompt={review} project={project} />}
           {project && <ProjectQuote order={order} />}
           <section className="panel">
             <h2>Delivery</h2>

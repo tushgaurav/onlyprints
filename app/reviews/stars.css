@@ -1,0 +1,30 @@
+/* Stars (Stars.js): imported by the component, so it looks the same on
+   every page that shows a rating, the admin's included. */
+.stars {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+  vertical-align: middle;
+}
+.stars-off,
+.stars-row {
+  display: flex;
+}
+.stars svg {
+  display: block;
+  flex: none;
+  width: var(--star);
+  height: var(--star);
+}
+.stars-off svg {
+  fill: var(--star-off, #dcdbd4);
+}
+.stars-on {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+}
+.stars-on svg {
+  fill: var(--star-on, #f45b22);
+}

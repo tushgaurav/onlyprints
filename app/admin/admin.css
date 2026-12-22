@@ -2397,6 +2397,209 @@
   background: var(--signal);
 }
 
+/* ── Reviews ───────────────────────────────────────────────────────────── */
+/* Stars (app/reviews/Stars.js) keep the storefront orange; the empty ones
+   follow the theme. */
+.admin .stars {
+  --star-off: var(--rule-strong);
+}
+.admin .segmented-links a .icon {
+  margin-left: -2px;
+}
+.admin .review-queue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin .review-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 16px 40px;
+  margin: 0;
+  padding: 22px 0 24px;
+  border-bottom: 1px solid var(--rule);
+}
+/* A hidden review stays in the list, dimmed, with its Hidden tag. */
+.admin .review-entry[data-hidden] :is(.review-entry-body, .review-entry-tags, .review-entry-photos, .review-entry-reply) {
+  opacity: 0.55;
+}
+.admin .review-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 14px;
+}
+.admin .review-entry-head strong {
+  font-weight: 600;
+}
+.admin .review-entry-head time {
+  font-size: 13px;
+  color: var(--graphite);
+}
+.admin .review-entry-body {
+  max-width: 68ch;
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.admin .review-entry-tags,
+.admin .review-entry-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.admin .review-entry-tags li,
+.admin .review-entry-photos li {
+  margin: 0;
+  padding: 0;
+}
+.admin .review-entry-photos {
+  gap: 8px;
+}
+.admin .review-entry-photos a {
+  display: block;
+  border-radius: var(--radius-control);
+}
+.admin .review-entry-photos img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
+  background: var(--wash);
+}
+.admin .review-entry-reply {
+  max-width: 68ch;
+  margin: 14px 0 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--rule-strong);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.admin .review-entry-reply p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.admin .review-entry-reply .review-entry-reply-by {
+  margin-bottom: 3px;
+  font-size: 12px;
+  color: var(--graphite);
+}
+.admin .review-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.admin .review-entry-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  font-size: 13px;
+}
+.admin .review-entry-meta {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+  font-size: 13.5px;
+}
+.admin .review-entry-meta dt {
+  margin-bottom: 1px;
+  font-size: 12px;
+  color: var(--graphite);
+}
+.admin .review-entry-meta dd {
+  display: grid;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.admin .review-entry-meta .ref {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.admin .review-entry-meta .cell-sub {
+  font-size: 12px;
+  color: var(--graphite);
+}
+/* The Review pane on an order. */
+.admin .review-pane p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.admin .review-pane-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+}
+.admin .review-pane-rating strong {
+  font-weight: 600;
+}
+.admin .review-pane .review-pane-body {
+  margin-top: 8px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.admin .review-pane .review-pane-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+/* The reply sheet: the review being answered, then the reply. */
+.admin .reply-to {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-radius: var(--radius-panel);
+  background: var(--wash);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.admin .reply-to blockquote,
+.admin .reply-to > p {
+  max-height: 13.5em;
+  margin: 8px 0 0;
+  overflow: auto;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.admin .reply-to figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--graphite);
+}
+.admin .reply-count {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--graphite);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .admin .review-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin .review-entry-meta {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    padding-top: 14px;
+    border-top: 1px dashed var(--rule);
+  }
+}
+
 /* ── Kit page ──────────────────────────────────────────────────────────── */
 .admin .kit-row {
   display: flex;

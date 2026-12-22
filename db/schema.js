@@ -409,6 +409,69 @@ export const orderAttachments = sqliteTable(
   (t) => [index('order_attachments_order_idx').on(t.orderId)],
 )
 
+// ── Reviews ─────────────────────────────────────────────────────────────────
+// One per delivered order, written by the customer from the link in the
+// Delivered email (lib/review-key.js), shown on /reviews (lib/review-data.js)
+// and moderated at /admin/reviews. A review goes live when it is sent; the
+// shop can hide it, and can reply in public.
+
+export const reviews = sqliteTable(
+  'reviews',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    orderId: integer('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    rating: integer('rating').notNull(), // 1 to 5 stars
+    body: text('body').notNull().default(''),
+    // What stood out, as ids from lib/reviews.js (reviewHighlights).
+    highlights: text('highlights', { mode: 'json' }).notNull().default([]),
+    // The name shown with the review ("Ananya R."), and the delivery city
+    // when the customer chose to show it.
+    displayName: text('display_name').notNull(),
+    location: text('location').notNull().default(''),
+    // Hidden reviews stay here and in the admin, off every public page.
+    hidden: flag('hidden', false),
+    // The shop's public reply, and who wrote it when.
+    reply: text('reply').notNull().default(''),
+    replyBy: text('reply_by'),
+    repliedAt: integer('replied_at', { mode: 'timestamp_ms' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('reviews_order_idx').on(t.orderId),
+    index('reviews_created_idx').on(t.createdAt),
+  ],
+)
+
+// Photos the customer added, stored in S3 at reviews/<id> (lib/storage.js)
+// and served by app/api/review-photos/[id]/route.js while the review shows.
+export const reviewPhotos = sqliteTable(
+  'review_photos',
+  {
+    id: text('id').primaryKey(),
+    reviewId: integer('review_id')
+      .notNull()
+      .references(() => reviews.id, { onDelete: 'cascade' }),
+    contentType: text('content_type').notNull(),
+    size: integer('size').notNull(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index('review_photos_review_idx').on(t.reviewId)],
+)
+
+export const reviewRelations = relations(reviews, ({ one, many }) => ({
+  order: one(orders, { fields: [reviews.orderId], references: [orders.id] }),
+  photos: many(reviewPhotos),
+}))
+export const reviewPhotoRelations = relations(reviewPhotos, ({ one }) => ({
+  review: one(reviews, { fields: [reviewPhotos.reviewId], references: [reviews.id] }),
+}))
+
 export const orderRelations = relations(orders, ({ one, many }) => ({
   customer: one(user, { fields: [orders.userId], references: [user.id] }),
   items: many(orderItems),

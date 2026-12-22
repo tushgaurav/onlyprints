@@ -43,6 +43,13 @@
       "when": 1797850170374,
       "tag": "0005_products",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797875978106,
+      "tag": "0006_reviews",
+      "breakpoints": true
     }
   ]
 }

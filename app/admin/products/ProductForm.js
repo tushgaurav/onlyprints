@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useId, useRef, useState } from 'react'
 import { deleteProductAction, saveProductAction } from './actions'
-import { PhotoError, shrinkPhoto } from './photo'
+import { PhotoError, shrinkPhoto } from '@/lib/photo-shrink'
 import useCatalogForm from '../catalog/useCatalogForm'
 import { Footer } from '../catalog/forms'
 import Button from '../ui/Button'

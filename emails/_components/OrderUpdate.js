@@ -1,7 +1,8 @@
 import { money } from '../../lib/pricing.js'
 import { statusDescription, statusLabel } from '../../lib/status.js'
 import { isProject, serviceName } from '../../lib/services.js'
-import { ActionButton, FactPanel, Layout, Paragraph, Quote, Rule, SectionBar, Title } from './Layout'
+import { Link, Section, Text } from 'react-email'
+import { ActionButton, FactPanel, Layout, Paragraph, Quote, Rule, SectionBar, Title, brand } from './Layout'
 import { ItemList, ReferenceLink, ShipTo, StatusTrack, Summary, formatDay, printTotals, trackUrl } from './Order'
 
 // The email for an order or project request that changed status. The status
@@ -13,6 +14,8 @@ import { ItemList, ReferenceLink, ShipTo, StatusTrack, Summary, formatDay, print
 // note: what the shop wrote with the change (a courier and tracking number,
 //   a reason). Defaults to the note on the event that set the status.
 // orderUrl: where to see the order; guest tracking by default.
+// reviewUrl: the order's review link (lib/review-key.js). When the order is
+//   delivered, the email asks for a review: five stars, each a link to it.
 
 const first = (order) => (order.name || order.shipFullName || '').trim().split(/\s+/)[0]
 
@@ -98,7 +101,7 @@ function latestEvent(order) {
   return null
 }
 
-export default function OrderUpdate({ order, note, orderUrl = trackUrl(order.reference) }) {
+export default function OrderUpdate({ order, note, orderUrl = trackUrl(order.reference), reviewUrl }) {
   const project = isProject(order)
   const copy = copyFor(order)
   const event = latestEvent(order)
@@ -114,6 +117,8 @@ export default function OrderUpdate({ order, note, orderUrl = trackUrl(order.ref
       <Paragraph style={{ margin: '0 0 28px' }}>{copy.text(order)}</Paragraph>
 
       {message && <Quote label="A Note From Us">{message}</Quote>}
+
+      {reviewUrl && order.status === 'delivered' && <ReviewPrompt url={reviewUrl} project={project} />}
 
       <StatusTrack order={order} />
 
@@ -134,6 +139,87 @@ export default function OrderUpdate({ order, note, orderUrl = trackUrl(order.ref
       </ActionButton>
     </Layout>
   )
+}
+
+const ratingWords = ['Poor', 'Fair', 'Good', 'Great', 'Excellent']
+
+// "How did we do?" with five stars: tapping one opens the review page with
+// that many stars chosen. The stars are text, so they show with images
+// blocked; the plain-text version skips them and keeps the link under them.
+function ReviewPrompt({ url, project }) {
+  const withRating = (n) => `${url}${url.includes('?') ? '&' : '?'}rating=${n}`
+  return (
+    <Section style={prompt}>
+      <Text style={promptTitle}>How did we do?</Text>
+      <Text style={promptText}>
+        Tap a star to review your {project ? 'project' : 'order'}. It takes a minute, and it helps the next
+        customer decide.
+      </Text>
+      <table role="presentation" cellPadding="0" cellSpacing="0" border="0" align="center" data-skip-in-text="true">
+        <tbody>
+          <tr>
+            {ratingWords.map((word, i) => (
+              <td key={word} style={{ padding: '0 1px' }}>
+                <Link
+                  href={withRating(i + 1)}
+                  title={`${i + 1} of 5: ${word}`}
+                  aria-label={`${i + 1} of 5 stars, ${word}`}
+                  style={star}
+                >
+                  ★
+                </Link>
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+      <Text style={promptLink}>
+        <Link href={url} style={{ color: brand.ink, textDecoration: 'underline' }}>
+          Write a Review
+        </Link>
+      </Text>
+    </Section>
+  )
+}
+
+const prompt = {
+  margin: '0 0 28px',
+  padding: '22px 12px 18px',
+  backgroundColor: brand.paper,
+  borderRadius: '8px',
+  borderCollapse: 'separate',
+  textAlign: 'center',
+}
+const promptTitle = {
+  margin: '0 0 4px',
+  fontSize: '17px',
+  lineHeight: '24px',
+  fontWeight: 600,
+  letterSpacing: '-0.02em',
+  color: brand.ink,
+}
+const promptText = {
+  margin: '0 auto 10px',
+  maxWidth: '360px',
+  fontSize: '14px',
+  lineHeight: '21px',
+  color: brand.text,
+}
+// 42 × 44px: a comfortable tap, and the row of five still fits a 320px phone.
+const star = {
+  display: 'block',
+  width: '42px',
+  fontSize: '34px',
+  lineHeight: '44px',
+  textAlign: 'center',
+  textDecoration: 'none',
+  color: brand.signal,
+}
+const promptLink = {
+  margin: '8px 0 0',
+  fontSize: '13px',
+  lineHeight: '20px',
+  fontWeight: 600,
 }
 
 // What's in the order, and the price our team set (if it has).
