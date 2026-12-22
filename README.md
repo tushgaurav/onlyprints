@@ -180,6 +180,31 @@ the next load. `npm run db:seed -- --reset-catalog` writes the database
 directly and can't reach a running app's cache: save anything in
 `/admin/catalog` afterwards (or clear `.next/cache` and restart) to see it.
 
+## Cancellations
+
+Customers cancel their own orders from the order's page, in `/account` or on
+`/orders/track`, following the Cancellation & Refund Policy. The rules are
+`cancelRule` in `lib/status.js`; change them together with `/refunds`.
+
+| | Cancel themselves | Told to write to us | No panel |
+| --- | --- | --- | --- |
+| Print order | Placed, Confirmed | Printing | Shipped, Delivered, Cancelled |
+| Project request | Request Received | Quote Accepted, In Progress | Shipped, Delivered, Closed |
+
+- **What happens**: the order moves to Cancelled, with the customer's optional
+  reason on its timeline. They get the Order Cancelled email, and the shop gets
+  one at the address customers reply to (`SES_REPLY_TO`, or `SES_FROM`).
+- **In the admin**, the order page says the customer cancelled it and why.
+  Choose a status to reopen it. Payments aren't tracked here, so for an order
+  that was already confirmed, check whether it was paid and refund it by hand.
+- **Two changes at once**: every status change is saved only if the order still
+  has the status it was read with, and the admin's buttons also send the status
+  they showed. So "Start Printing" on a page opened before the customer
+  cancelled is refused, and the page refreshes.
+
+Reasons and who cancelled are stored in `order_events`, so this needs no
+migration.
+
 ## Reviews
 
 Customers review delivered orders, and the reviews go on `/reviews` and on the
@@ -250,7 +275,8 @@ project brief) and `OrderUpdate.js` (the body of every status email).
 | `verify-email.js` | Sign-up (Better Auth, `lib/auth.js`) | `{ name, email, url }` |
 | `reset-password.js` | `/forgot-password` (Better Auth) | `{ name, email, url }` |
 | `order-received.js` | An order or project request comes in (`lib/checkout.js`, `lib/projects.js`) | `{ order, orderUrl? }` |
-| `order-confirmed.js`, `order-printing.js`, `order-shipped.js`, `order-delivered.js`, `order-cancelled.js` | The admin changes the order's status, with "Email the customer" on | `{ order, note?, orderUrl? }` |
+| `order-confirmed.js`, `order-printing.js`, `order-shipped.js`, `order-delivered.js`, `order-cancelled.js` | The admin changes the order's status, with "Email the customer" on. A customer cancelling also sends `order-cancelled.js` | `{ order, note?, orderUrl? }` |
+| `shop-order-cancelled.js` | A customer cancels their own order or request. Goes to the shop, next to the customer's `order-cancelled.js` | `{ order, adminUrl }` |
 | `message.js` | The admin adds a note alone, or writes from "Email Customer" | `{ subject, body, name?, heading?, order?, action?, sender? }` |
 
 `order` is what `toCustomerView` in `lib/orders.js` returns, plus the

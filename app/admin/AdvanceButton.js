@@ -9,7 +9,8 @@ import { emailNote, toastEmailError } from './emailToast'
 // One-click "next step" for a job in a list. Pending spinner on the button,
 // toast when saved; the list re-renders from the server once revalidated.
 // Like the order page's default, it emails the customer about the new status.
-export default function AdvanceButton({ reference, next, kind, variant = 'secondary' }) {
+// status is the one the list shows; next is the one the button sets.
+export default function AdvanceButton({ reference, status, next, kind, variant = 'secondary' }) {
   const [pending, startTransition] = useTransition()
   return (
     <Button
@@ -22,6 +23,7 @@ export default function AdvanceButton({ reference, next, kind, variant = 'second
         startTransition(async () => {
           const data = new FormData()
           data.set('reference', reference)
+          data.set('from', status)
           data.set('status', next)
           data.set('notify', 'on')
           let result

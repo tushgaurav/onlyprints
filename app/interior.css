@@ -2074,6 +2074,88 @@
 .order-review .note {
   margin-top: 10px;
 }
+/* Cancelling an order (app/CancelOrder.js): a quiet button that opens a form. */
+.interior .cancel-order > p,
+.interior .cancel-order .failure {
+  font-size: 14px;
+}
+.interior .cancel-order .failure {
+  margin: 0 0 10px;
+}
+.interior .cancel-order > p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cancel-order h2:focus {
+  outline: none;
+}
+.cancel-open {
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px #d9d9d5;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--ink);
+}
+.cancel-open:hover {
+  box-shadow: inset 0 0 0 1px #ae310b;
+  color: #ae310b;
+}
+.cancel-order form {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+}
+.cancel-order label {
+  font-size: 14px;
+  font-weight: 560;
+}
+.cancel-order label span {
+  margin-left: 4px;
+  font-weight: 430;
+  color: var(--soft);
+}
+.interior .cancel-order textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid #d9d9d5;
+  border-radius: 10px;
+  background: white;
+  font:
+    440 15px/1.5 'Inter Variable',
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  resize: vertical;
+}
+.interior .cancel-order textarea:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
+}
+.cancel-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 9px;
+}
+.interior .cancel-buttons .primary.danger {
+  background: #ae310b;
+  font-size: 14px;
+}
+.interior .cancel-buttons .primary.danger:hover:not(:disabled) {
+  background: #932807;
+}
+.interior .cancel-buttons .minor {
+  min-height: 44px;
+}
+.cancel-order .note {
+  margin-top: 6px;
+}
 .timeline li {
   position: relative;
   padding: 0 0 18px 22px;

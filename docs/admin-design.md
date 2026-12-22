@@ -188,7 +188,9 @@ color fades stay.
 Feedback model for status changes: the tag and the production line update optimistically
 the moment the button is pressed (`useOptimistic`), the button shows a pending spinner and is
 disabled, and a toast confirms once the server has saved. On error the tag reverts and an
-error toast explains what happened.
+error toast explains what happened. Customers can cancel their own orders, so a change made
+from a page that shows an older status is refused: the toast names the status the order has
+now, and the page refreshes to it.
 
 Keyboard: `/` focuses the search box on list pages; arrow keys (and `j`/`k`) move between
 rows of a table; Enter opens the row. Focus rings are a 2px Signal outline offset 2px.

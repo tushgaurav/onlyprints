@@ -5,7 +5,8 @@
 import NavLink from './NavLink'
 import { Arrow } from './Interior'
 import { money } from '@/lib/pricing'
-import { statusDescription, statusLabel } from '@/lib/status'
+import { customerCancellation, statusDescription, statusLabel } from '@/lib/status'
+import { fullRefund } from '@/lib/policies'
 import { formatPhone } from '@/lib/validate'
 import { siteName } from '@/lib/model-links'
 import { describeDetails, isProject, serviceName } from '@/lib/services'
@@ -27,9 +28,15 @@ export function StatusBadge({ status, kind }) {
 }
 
 // An event that keeps the status is a message from the shop (a note or a
-// quote), so it isn't labelled as the status again.
+// quote), so it isn't labelled as the status again. The customer's own
+// cancellation carries their reason, not a note from us.
 export function Timeline({ events, kind, showActors = false }) {
   const label = (status) => statusLabel(status, kind)
+  const text = (event) => {
+    if (!showActors && event.actorType === 'customer' && event.toStatus === 'cancelled')
+      return `You cancelled this ${kind === 'project' ? 'request' : 'order'}.${event.note && ` Your reason: ${event.note}`}`
+    return event.note || (!showActors && statusDescription(event.toStatus, kind))
+  }
   return (
     <ol className="timeline">
       {[...events].reverse().map((event) => (
@@ -40,7 +47,7 @@ export function Timeline({ events, kind, showActors = false }) {
             </strong>
             <time dateTime={new Date(event.createdAt).toISOString()}>{formatDate(event.createdAt)}</time>
           </div>
-          <p>{event.note || (!showActors && statusDescription(event.toStatus, kind))}</p>
+          <p>{text(event)}</p>
           {showActors && (
             <small>
               {event.fromStatus ? `${label(event.fromStatus)} → ` : ''}
@@ -296,7 +303,7 @@ function PrintItems({ order, attachments, fromShop, printAgain }) {
         <Items items={order.items} />
         <Totals order={order} />
         <p className="note">
-          Placed {formatDate(order.createdAt)}. No payment has been taken yet.
+          Placed {formatDate(order.createdAt)}.{order.status === 'placed' && ' No payment has been taken yet.'}
           {!quoted && order.status !== 'cancelled' && (
             <>
               <br />
@@ -387,8 +394,10 @@ function OrderReview({ prompt, project }) {
 // order.attachments holds only what the customer may see (toCustomerView):
 // their own files and the ones the shop shared. printAgain: see PrintItems.
 // review: see OrderReview; null when the order can't be reviewed yet.
-export function CustomerOrder({ order, printAgain = null, review = null }) {
+// cancel: the cancel panel (app/CancelOrder.js), wired to the page's action.
+export function CustomerOrder({ order, printAgain = null, review = null, cancel = null }) {
   const project = isProject(order)
+  const cancelled = customerCancellation(order)
   const attachments = (order.attachments || []).filter((file) => file.addedBy !== 'shop')
   const fromShop = (order.attachments || []).filter((file) => file.addedBy === 'shop')
   return (
@@ -399,7 +408,11 @@ export function CustomerOrder({ order, printAgain = null, review = null }) {
             {project ? 'Request' : 'Order'} {order.reference}
           </p>
           <h1>{statusLabel(order.status, order.kind)}</h1>
-          <p>{statusDescription(order.status, order.kind)}</p>
+          <p>
+            {cancelled
+              ? `You cancelled this ${project ? 'request' : 'order'}.${cancelled.fromStatus === 'confirmed' ? ` ${fullRefund}` : ''}`
+              : statusDescription(order.status, order.kind)}
+          </p>
         </div>
         <StatusBadge status={order.status} kind={order.kind} />
       </div>
@@ -423,6 +436,7 @@ export function CustomerOrder({ order, printAgain = null, review = null }) {
             <h2>Progress</h2>
             <Timeline events={order.events} kind={order.kind} />
           </section>
+          {cancel}
         </div>
       </div>
     </div>

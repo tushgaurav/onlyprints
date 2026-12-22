@@ -26,8 +26,10 @@ const sections = [
           stop and refund the parts we haven’t started.
         </p>
         <p>
-          To cancel, reply to any email about the order, or write to <Mail /> with your order
-          reference (it starts with OP-).
+          To cancel, open the order from <Link href="/account">your account</Link>, or look it up on{' '}
+          <Link href="/orders/track">Track an Order</Link>, and choose Cancel Order. You can also
+          reply to any email about the order, or write to <Mail /> with your order reference (it
+          starts with OP-).
         </p>
       </>
     ),
@@ -38,11 +40,11 @@ const sections = [
     body: (
       <>
         <p>
-          Sending a project request costs nothing, and you can drop it at any time before you
-          approve our quote.
+          Sending a project request costs nothing, and you can cancel it from its page at any time
+          before you approve our quote.
         </p>
         <p>
-          You can also stop a project after you’ve approved the quote. You pay only for the work
+          You can also stop a project after you’ve approved the quote: write to <Mail />. You pay only for the work
           done up to then (design time, materials and parts already made), and we refund the rest
           of anything you’ve paid.
         </p>
@@ -142,7 +144,7 @@ export default function Refunds() {
     <Policy
       current="refunds"
       title="Cancellation & Refund Policy"
-      updated="2026-12-19"
+      updated="2026-12-22"
       lede="Everything we make is made to order. Here’s when you can cancel, what we do if something arrives wrong and how refunds are paid."
       sections={sections}
     />

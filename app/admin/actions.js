@@ -10,16 +10,21 @@ const actorOf = (session) => ({ id: session.user.id, name: session.user.name })
 // Changes the status or adds a note. With notify=on the customer is emailed:
 // the template for the new status (quoting the note), or for a note alone, a
 // message with the note. The change is saved first, so a failed email never
-// undoes it; `email` in the result says what happened (see trySend).
+// undoes it; `email` in the result says what happened (see trySend). `from` is
+// the status the page showed: if the order has moved since (its customer can
+// cancel it), nothing is saved and the page refreshes to show where it is.
 export async function updateStatusAction(_previous, formData) {
   const session = await assertAdmin()
   const reference = String(formData.get('reference') ?? '')
   let change
   try {
-    change = await changeStatus(reference, String(formData.get('status') ?? ''), formData.get('note'), actorOf(session))
+    change = await changeStatus(reference, String(formData.get('status') ?? ''), formData.get('note'), actorOf(session), {
+      from: formData.get('from'),
+    })
   } catch (error) {
-    if (error instanceof OrderError) return { error: error.message }
-    throw error
+    if (!(error instanceof OrderError)) throw error
+    if (error.status === 409) revalidatePath('/admin', 'layout')
+    return { error: error.message }
   }
   revalidatePath('/admin', 'layout')
   let email = null
