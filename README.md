@@ -154,6 +154,10 @@ To add a drawing: draw it in `app/products/ProductArt.js` and list it in
 budget, material, size, reference links and up to 10 reference files. The
 services, their wording and the form's choices live in `lib/services.js`.
 
+`/llms.txt` (`app/llms.txt/route.js`) is a Markdown summary of the site for
+language models, built from the services, the products, the catalog's
+materials and the policy terms, so it changes when they do.
+
 The shop reads the brief, calls the customer and sets a price on the order page
 in `/admin` ("Set a quote"). The quote and its note appear on the customer's
 order page and timeline; status moves on as for print orders, with project
