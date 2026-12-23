@@ -103,8 +103,6 @@ export default function Interior({ current, role, children }) {
                   {page.name}
                 </Link>
               ))}
-            {/* Attribution for the homepage's 3D printers (one is CC BY 4.0). */}
-            <a href="/models/credits.txt">Model Credits</a>
           </nav>
         </div>
       </footer>

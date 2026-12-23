@@ -1,7 +1,21 @@
 import * as T from 'three'
-import { mesh, finish, ink, rubber } from './parts'
+import { artwork, mesh, finish, ink, rubber } from './parts'
 
 const graphite = 0x313339
+
+// A mipmapped strip catches highlights between the windings in close-up,
+// then filters down to a solid colour as the camera pulls away.
+let grooves
+export function winding(color) {
+  grooves ??= artwork(8, 512, (c, w, h) => {
+    for (let i = 0; i < h; i++) {
+      const value = 255 - 56 * Math.cos((i * Math.PI) / 16) ** 8
+      c.fillStyle = `rgb(${value}, ${value}, ${value})`
+      c.fillRect(0, i, w, 1)
+    }
+  })
+  return finish(color, 0, 0.36, { map: grooves, bumpMap: grooves, bumpScale: 0.56 })
+}
 
 // Geometry is built once and cloned per spool. batch() bakes transforms into (and disposes)
 // each mesh's geometry, so instances must never share a BufferGeometry object.
@@ -79,7 +93,7 @@ export function spool(p, x, y, z, color) {
   s.position.set(x, y, z)
   p.add(s)
 
-  const filament = mesh(s, g.filament.clone(), finish(color, 0, 0.36), 0, 0, 0)
+  const filament = mesh(s, g.filament.clone(), winding(color), 0, 0, 0)
   filament.name = 'filament'
 
   const body = finish(graphite, 0, 0.6)

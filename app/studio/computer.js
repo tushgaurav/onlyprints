@@ -7,7 +7,8 @@ import {
   wire,
   artwork,
   panel,
-  contact,
+  mesh,
+  glass,
   batch,
   ink,
   alloy,
@@ -134,41 +135,62 @@ function slicer(c, w, h) {
   rect(454, 852, 1030, 5, '#ff692b')
   rect(1440, 843, 24, 24, 'white')
 }
+// Key widths are multiples of the 18 mm pitch. Print the legends on one
+// transparent sheet across the tops so the keycaps can still be batched.
+function keyboard(p) {
+  const keys = group(p, -34, 6, 229, -0.045)
+  box(keys, ink, 0, 7, 0, 336, 14, 115, 6)
+  const layout = [
+    'Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 Del Ins Vol − +',
+    '~ 1 2 3 4 5 6 7 8 9 0 - = Back:2 Num / *',
+    'Tab:1.5 Q W E R T Y U I O P [ ] |:1.5 7 8 9',
+    'Caps:1.75 A S D F G H J K L ; ’ Enter:2.25 4 5 6',
+    'Shift:2.25 Z X C V B N M , . ? Shift:1.75 ↑ 1 2 3',
+    'Ctrl:1.25 Fn:1.25 Alt:1.25 :6.25 Alt Fn ← ↓ → 0:2 .',
+  ]
+  const print = artwork(1152, 384, (c) => {
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillStyle = '#aab1bb'
+    layout.forEach((line, row) => {
+      let cursor = 0
+      for (const token of line.split(' ')) {
+        const [name, units = 1] = token.split(':')
+        const x = cursor + units / 2
+        cursor += Number(units)
+        const color = name === 'Esc' ? 0xff5920 : row === 0 || name.length > 1 ? 0x33373e : 0x494a4f
+        box(keys, color, (x - 9) * 18, 16, (row - 2.5) * 18, units * 18 - 2, 7, 16, 2)
+        c.font = name.length > 1 ? 'bold 13px Arial' : 'bold 18px Arial'
+        c.fillText(name, x * 64, (row + 0.5) * 64)
+      }
+    })
+  })
+  panel(keys, print, 0, 19.65, 0, 324, 108, true).rotation.x = -Math.PI / 2
+}
+
 export function computer(p) {
   const silver = finish(alloy, 0.68, 0.28)
-  contact(p, 0, 0, 0, 507, 303)
   box(p, silver, 0, 6, -25, 239, 10, 181, 4)
   box(p, silver, 0, 118, -70, 63, 224, 29, 6)
   box(p, ink, 0, 271, -5, 596, 347, 23, 9)
   box(p, rubber, 0, 271, 6, 591, 342, 5, 3)
-  panel(p, artwork(1600, 900, slicer), 0, 275, 9, 578, 325).material.color.setScalar(1.35)
-  // Screen spill over the keyboard, mat and nearby machines.
-  const glow = new T.RectAreaLight(0xd6dcf2, 3.2, 560, 310)
-  glow.position.set(0, 275, 14)
-  glow.rotation.y = Math.PI
+  const screen = finish(0x000000, 1, 0.7, {
+    emissive: 0xffffff,
+    emissiveMap: artwork(1600, 900, slicer),
+    emissiveIntensity: 1.24,
+  })
+  glass(screen)
+  mesh(p, new T.PlaneGeometry(578, 325), screen, 0, 275, 9).castShadow = false
+  // Soft spill on the input devices just in front of the display.
+  const glow = new T.PointLight(0xc2e5ff, 83000, 560, 2)
+  glow.position.set(0, 227, 93)
   p.add(glow)
   cylinder(p, 0xe2eefa, 263, 104, 9, 1.3, 1, 'z')
   wire(p, ink, 4, [49, 213, -15], [55, 41, -63], [136, 6, -89], [186, 4, -470])
-  box(p, 0x333436, 0, 3, 238, 598, 5, 240, 5)
-  const keys = group(p, -34, 6, 229, -0.045)
-  box(keys, ink, 0, 7, 0, 336, 14, 115, 6)
-  for (let row = 0; row < 6; row++)
-    for (let col = 0; col < 18; col++) {
-      if (row === 5 && col >= 4 && col <= 10) continue
-      box(
-        keys,
-        row === 0 && col === 0 ? 0xff5920 : 0x494a4f,
-        (col - 8.5) * 18,
-        16,
-        (row - 2.5) * 18,
-        16,
-        7,
-        16,
-        2,
-      )
-    }
-  box(keys, 0x646569, -18, 16, 45, 123, 7, 16, 2)
+  box(p, 0x21272e, 0, 3, 238, 598, 5, 240, 5)
+  keyboard(p)
   box(p, ink, 196, 22, 228, 61, 36, 104, 17)
-  box(p, rubber, 196, 39, 202, 5, 4, 30, 2)
+  box(p, rubber, 196, 39, 204, 1.4, 3, 43)
+  cylinder(p, 0x43454b, 196, 36, 206, 7.5, 6, 'x')
   batch(p)
 }

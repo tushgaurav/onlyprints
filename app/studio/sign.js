@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { mergeGroups } from 'three/addons/utils/BufferGeometryUtils.js'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { artwork, group, panel, finish } from './parts'
 
@@ -8,30 +9,31 @@ export function createSign(scene, svg) {
   const sign = group(scene)
   const paths = new SVGLoader().parse(svg).paths
   const shapes = paths.map((p) => p.toShapes())
-  const casework = finish(0x986643, 0.47, 0.31)
-  const letters = finish(0xeee8df, 0.04, 0.29, { emissive: 0xffecd2, emissiveIntensity: 1.25 })
-  const badge = finish(0xfa5519, 0.05, 0.3, { emissive: 0xff2602, emissiveIntensity: 1.45 })
+  const casework = finish(0x905331, 0.36, 0.35)
+  const letters = finish(0x9b9187, 0.04, 0.4, { emissive: 0xfff2e2, emissiveIntensity: 1.45 })
+  const badge = finish(0xb13d12, 0.05, 0.38, { emissive: 0xff3805, emissiveIntensity: 1.05 })
   for (const [i, part] of [shapes.slice(0, 3), shapes.slice(3)].entries()) {
     const geom = new T.ExtrudeGeometry(part.flat(), {
-      depth: 2,
+      depth: 2.6,
       bevelSize: 0.14,
       bevelThickness: 0.15,
-      bevelSegments: 2,
-      curveSegments: 8,
+      bevelSegments: 1,
+      curveSegments: 6,
     })
     geom.translate(-117, -24, 0)
-    const channel = new T.Mesh(geom, [i ? letters : badge, casework])
+    const channel = new T.Mesh(mergeGroups(geom), [i ? letters : badge, casework])
+    channel.castShadow = true
     channel.scale.y = -1
     sign.add(channel)
   }
   // Cache the falloff of light scattered by the plaster in a
   // single translucent texture rather than a full-screen blur every frame.
-  const spill = artwork(1600, 560, (c, w, h) => {
+  const spill = artwork(960, 336, (c, w, h) => {
     c.translate(w / 2, h / 2)
-    c.scale(5, 5)
+    c.scale(3, 3)
     c.translate(-117, -24)
     for (const [i, path] of shapes.entries()) {
-      c.beginPath()
+      if (i === 0 || i === 3) c.beginPath()
       for (const shape of path) {
         for (const contour of [shape, ...shape.holes]) {
           const pts = contour.getPoints(9)
@@ -40,13 +42,13 @@ export function createSign(scene, svg) {
           c.closePath()
         }
       }
+      if (i !== 2 && i !== shapes.length - 1) continue
       for (const [size, alpha] of [
-        [81, 0.82],
-        [24, 0.83],
-        [8, 0.94],
+        [50, 0.48],
+        [10, 0.88],
       ]) {
         c.shadowBlur = size
-        c.shadowColor = i < 3 ? '#ff5211' : '#ffcf87'
+        c.shadowColor = i < 3 ? '#ff5211' : '#ffc583'
         c.globalAlpha = alpha
         c.fillStyle = c.shadowColor
         c.fill('evenodd')
@@ -55,7 +57,7 @@ export function createSign(scene, svg) {
   })
   const glow = panel(sign, spill, 0, 0, -1, 320, 112, true)
   glow.material.blending = T.AdditiveBlending
-  glow.material.opacity = 0.42
+  glow.material.opacity = 0.34
   const subline = artwork(1024, 128, (c) => {
     c.textAlign = 'center'
     c.textBaseline = 'middle'
@@ -66,8 +68,6 @@ export function createSign(scene, svg) {
   })
   const service = panel(sign, subline, 0, -34, 0, 131, 16.375, true)
   service.material.color.set(0xf6ede5)
-  const bounce = new T.PointLight(0xffb565, 110000, 1680, 2)
-  scene.add(bounce)
   const reference = new T.PerspectiveCamera()
   function layout(camera, eye, center) {
     reference.copy(camera)
@@ -75,7 +75,7 @@ export function createSign(scene, svg) {
     reference.lookAt(center)
     reference.updateMatrixWorld()
     const portrait = camera.aspect < 0.94
-    const target = new T.Vector3(0, portrait ? 0.48 : 0.55, 0.5).unproject(reference)
+    const target = new T.Vector3(0, portrait ? 0.49 : 0.53, 0.5).unproject(reference)
     const wallZ = -717
     sign.position.copy(eye).lerp(target, (wallZ - eye.z) / (target.z - eye.z))
     const distance = sign.position.distanceTo(eye)
@@ -87,8 +87,13 @@ export function createSign(scene, svg) {
     service.scale.setScalar(
       Math.max(1, Math.min(1.55, 405 / ((width / extent) * window.innerHeight))),
     )
-    bounce.position.copy(sign.position)
-    bounce.position.z += 126
   }
-  return { layout }
+  return {
+    layout,
+    light(night) {
+      letters.emissiveIntensity = 0.72 + 1.15 * night
+      badge.emissiveIntensity = 0.78 + 0.65 * night
+      glow.material.opacity = 0.12 + 0.37 * night
+    },
+  }
 }

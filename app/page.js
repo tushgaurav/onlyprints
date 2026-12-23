@@ -4,13 +4,19 @@ import Link from 'next/link'
 import AccountLink from './AccountLink'
 import NavLink from './NavLink'
 import { useState, useRef, useEffect } from 'react'
-import { fetchPrinters } from './studio/assets'
+import { fetchStudioAssets } from './studio/assets'
 import landscape from './studio/studio.avif'
 import portrait from './studio/portrait.avif'
+import landscapeStart from './studio/studio-start.avif'
+import portraitStart from './studio/portrait-start.avif'
 
 const names = ['Studio View', 'Creality K1', 'Ender-5 Pro', 'Slicer', 'Bambu Lab A1']
 function Icon({ name }) {
   const paths = {
+    sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+    moon: 'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
+    muted: 'M11 4 5.5 9H2v6h3.5l5.5 5V4ZM16 9l6 6m0-6-6 6',
+    sound: 'M11 4 5.5 9H2v6h3.5l5.5 5V4ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
     pause: 'M8 5v14M16 5v14',
     play: 'M7 4l12 8-12 8Z',
     left: 'M15 5l-7 7 7 7',
@@ -37,33 +43,40 @@ function Icon({ name }) {
 export default function Home() {
   const [view, setView] = useState(0),
     [playing, setPlaying] = useState(true),
+    [night, setNight] = useState(false),
+    [sound, setSound] = useState(null),
     [status, setStatus] = useState('loading')
   const canvas = useRef(null),
     studio = useRef(null)
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false)
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    if (motion.matches) setPlaying(false)
     const context = canvas.current.getContext('webgl2', {
       antialias: false,
       alpha: false,
-      powerPreference: 'high-performance',
     })
     if (!context) {
       setStatus('fallback')
       return
     }
+    function motionChanged() {
+      if (motion.matches) setPlaying(false)
+    }
+    motion.addEventListener('change', motionChanged)
     Promise.all([
       import('./studio/scene'),
-      fetchPrinters(signal),
+      fetchStudioAssets(signal),
       fetch('/brand/onlyprints.svg', { signal }).then((r) => r.text()),
       document.fonts.load('500 16px "Inter Variable"'),
     ])
-      .then(async ([{ createStudio }, printers, svg]) => {
+      .then(async ([{ createStudio }, assets, svg]) => {
         if (signal.aborted) return
-        const instance = await createStudio(context, setView, svg, printers, signal)
+        const instance = await createStudio(context, setView, toggleNight, svg, assets, signal)
         if (signal.aborted) return instance.dispose()
         studio.current = instance
+        if (window.AudioContext) setSound(false)
         setStatus('ready')
       })
       .catch((err) => {
@@ -85,11 +98,15 @@ export default function Home() {
       studio.current?.dispose()
       studio.current = null
       window.removeEventListener('keydown', key)
+      motion.removeEventListener('change', motionChanged)
     }
   }, [])
   useEffect(() => {
-    studio.current?.update(view, playing)
-  }, [view, playing, status])
+    studio.current?.update(view, playing, night)
+  }, [view, playing, night, status])
+  function toggleNight() {
+    setNight((value) => !value)
+  }
   function step(i) {
     setView((v) => (v + i + names.length) % names.length)
   }
@@ -99,6 +116,15 @@ export default function Home() {
       <h1>OnlyPrints: 3D Printing, Design &amp; CAD, Prototyping and Engineering Samples</h1>
       {!ready && (
         <picture>
+          {status === 'loading' && (
+            <>
+              <source
+                media="(max-aspect-ratio: 94/100) and (prefers-reduced-motion: no-preference)"
+                srcSet={portraitStart}
+              />
+              <source media="(prefers-reduced-motion: no-preference)" srcSet={landscapeStart} />
+            </>
+          )}
           <source media="(max-aspect-ratio: 94/100)" srcSet={portrait} />
           <img className="studio-poster" src={landscape} alt="" fetchPriority="high" />
         </picture>
@@ -154,6 +180,24 @@ export default function Home() {
           >
             <Icon name={playing ? 'pause' : 'play'} />
           </button>
+          <button
+            aria-label="Night lighting"
+            aria-pressed={night}
+            title={night ? 'Switch to afternoon light' : 'Switch to night lighting'}
+            onClick={toggleNight}
+          >
+            <Icon name={night ? 'sun' : 'moon'} />
+          </button>
+          {sound !== null && (
+            <button
+              aria-label="Studio sound"
+              aria-pressed={sound}
+              title={sound ? 'Mute studio' : 'Enable studio sound'}
+              onClick={() => setSound(studio.current?.setSound(!sound) ?? null)}
+            >
+              <Icon name={sound ? 'sound' : 'muted'} />
+            </button>
+          )}
           {view !== 0 && (
             <button aria-label="Back to Studio" onClick={() => setView(0)}>
               <Icon name="out" />
