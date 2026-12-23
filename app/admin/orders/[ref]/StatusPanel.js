@@ -16,13 +16,23 @@ import { useJobStatus } from './StatusScope'
 // email: the customer's address. "Email the customer" (on by default) sends them
 // the email for the new status, or the note when only a note is added.
 // Projects use their own words for the same statuses (kind from StatusScope).
-export default function StatusPanel({ reference, reached, email }) {
+// cancellation: { fromStatus, note } when the customer cancelled the order
+// themselves (customerCancellation in lib/status.js); note is their reason.
+export default function StatusPanel({ reference, reached, email, cancellation }) {
   const { status, kind, shown, setShown } = useJobStatus()
   const label = (s) => statusLabel(s, kind)
   const actions = actionsFor(kind)
   const complete = {
     delivered: 'This job is complete.',
-    cancelled: `This ${nounFor(kind)} was cancelled. Choose a status below to reopen it.`,
+    cancelled: cancellation
+      ? [
+          `The customer cancelled this ${nounFor(kind)}${cancellation.note ? `: “${cancellation.note}”` : '.'}`,
+          cancellation.fromStatus === 'confirmed' && 'If they’ve paid, refund them in full.',
+          'Choose a status below to reopen it.',
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : `This ${nounFor(kind)} was cancelled. Choose a status below to reopen it.`,
   }[status]
   const [other, setOther] = useState(status)
   const [armed, setArmed] = useState(false)
@@ -98,6 +108,7 @@ export default function StatusPanel({ reference, reached, email }) {
 
       <form className="jobline-form" action={formAction}>
         <input type="hidden" name="reference" value={reference} />
+        <input type="hidden" name="from" value={status} />
         {complete && <p className="jobline-done">{complete}</p>}
         <Field
           label="Note to the customer"

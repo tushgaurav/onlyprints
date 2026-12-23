@@ -1,5 +1,6 @@
 import { money } from '../../lib/pricing.js'
-import { statusDescription, statusLabel } from '../../lib/status.js'
+import { customerCancellation, statusDescription, statusLabel } from '../../lib/status.js'
+import { fullRefund } from '../../lib/policies.js'
 import { isProject, serviceName } from '../../lib/services.js'
 import { Link, Section, Text } from 'react-email'
 import { ActionButton, FactPanel, Layout, Paragraph, Quote, Rule, SectionBar, Title, brand } from './Layout'
@@ -12,7 +13,8 @@ import { ItemList, ReferenceLink, ShipTo, StatusTrack, Summary, formatDay, print
 //
 // order: as for OrderReceived (toCustomerView in lib/orders.js, plus `name`).
 // note: what the shop wrote with the change (a courier and tracking number,
-//   a reason). Defaults to the note on the event that set the status.
+//   a reason). Defaults to the note on the event that set the status, which is
+//   the customer's own reason when they cancelled the order themselves.
 // orderUrl: where to see the order; guest tracking by default.
 // reviewUrl: the order's review link (lib/review-key.js). When the order is
 //   delivered, the email asks for a review: five stars, each a link to it.
@@ -46,7 +48,12 @@ const printCopy = {
   },
   cancelled: {
     title: 'Order Cancelled',
-    text: () => 'This order has been cancelled. If you’d still like these parts, you can place a new order anytime.',
+    text: (order) => {
+      const own = customerCancellation(order)
+      const what = own ? 'We’ve cancelled this order, as you asked.' : 'This order has been cancelled.'
+      const refund = own?.fromStatus === 'confirmed' ? ` ${fullRefund}` : ''
+      return `${what}${refund} If you’d still like these parts, you can place a new order anytime.`
+    },
     preview: (order) => `Order ${order.reference} has been cancelled.`,
   },
 }
@@ -76,7 +83,8 @@ const projectCopy = {
   },
   cancelled: {
     title: 'Request Closed',
-    text: () => 'We’ve closed this request. If you’d like to pick it up again, send us a new request anytime.',
+    text: (order) =>
+      `We’ve closed this request${customerCancellation(order) ? ', as you asked' : ''}. If you’d like to pick it up again, send us a new request anytime.`,
     preview: (order) => `Request ${order.reference} has been closed.`,
   },
 }
@@ -116,7 +124,7 @@ export default function OrderUpdate({ order, note, orderUrl = trackUrl(order.ref
       <Title>{copy.title}</Title>
       <Paragraph style={{ margin: '0 0 28px' }}>{copy.text(order)}</Paragraph>
 
-      {message && <Quote label="A Note From Us">{message}</Quote>}
+      {message && <Quote label={customerCancellation(order) ? 'Your Reason' : 'A Note From Us'}>{message}</Quote>}
 
       {reviewUrl && order.status === 'delivered' && <ReviewPrompt url={reviewUrl} project={project} />}
 

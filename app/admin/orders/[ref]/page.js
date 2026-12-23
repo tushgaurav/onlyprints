@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/lib/session'
 import { getOrder } from '@/lib/orders'
 import { formatPhone } from '@/lib/validate'
-import { statusLabel } from '@/lib/status'
+import { customerCancellation, statusLabel } from '@/lib/status'
 import { siteName } from '@/lib/model-links'
 import { inkOn } from '@/lib/swatch'
 import { describeDetails, isProject, serviceName } from '@/lib/services'
@@ -442,6 +442,7 @@ export default async function AdminOrder({ params }) {
   const project = isProject(order)
   const reached = {}
   for (const e of order.events) reached[e.toStatus] = new Date(e.createdAt).getTime()
+  const cancellation = customerCancellation(order)
   const models = order.items.length
   // Linked models have no price until the shop downloads and quotes them.
   const linked = order.items.filter((item) => item.sourceUrl).length
@@ -505,7 +506,12 @@ export default async function AdminOrder({ params }) {
         }
       />
 
-      <StatusPanel reference={order.reference} reached={reached} email={order.email} />
+      <StatusPanel
+        reference={order.reference}
+        reached={reached}
+        email={order.email}
+        cancellation={cancellation && { fromStatus: cancellation.fromStatus, note: cancellation.note }}
+      />
 
       <div className="job-grid">
         <div className="job-main">

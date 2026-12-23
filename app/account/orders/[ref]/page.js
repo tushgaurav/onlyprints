@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CustomerOrder } from '../../../OrderView'
+import CancelPanel from './CancelPanel'
 import { requireUser } from '@/lib/session'
 import { getUserOrder, toCustomerView } from '@/lib/orders'
 import { signAttachments } from '@/lib/storage'
@@ -33,6 +34,7 @@ export default async function AccountOrder({ params }) {
         order={order}
         printAgain={printable ? `/order?again=${order.reference}` : null}
         review={review}
+        cancel={<CancelPanel order={{ reference: order.reference, status: order.status, kind: order.kind }} />}
       />
     </>
   )

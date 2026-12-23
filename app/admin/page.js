@@ -66,6 +66,7 @@ function QueueAction({ order }) {
   return (
     <AdvanceButton
       reference={order.reference}
+      status={order.status}
       next={nextStatus[order.status]}
       kind={order.kind}
       variant={order.status === 'placed' ? 'primary' : 'secondary'}
