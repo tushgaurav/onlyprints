@@ -1,3 +1,4 @@
+import { glass } from './parts'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
@@ -12,7 +13,10 @@ export async function loadPrinters(printers) {
         if (!object.isMesh) return
         object.castShadow = !object.material.transparent
         object.receiveShadow = true
-        if (object.material.transparent) object.material.depthWrite = false
+        if (object.material.transparent) {
+          object.material.depthWrite = false
+          glass(object.material)
+        }
       })
       return scene
     }),

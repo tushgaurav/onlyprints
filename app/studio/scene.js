@@ -8,15 +8,18 @@ import { loadPrinters } from './models'
 import { computer } from './computer'
 import { createLights } from './lights'
 import { createPost } from './post'
+import { dust } from './dust'
+import { createSound } from './sound'
 
-export async function createStudio(context, select, svg, printers, signal) {
+export async function createStudio(context, select, toggleNight, svg, assets, signal) {
   const { canvas } = context
-  const models = await loadPrinters(printers)
+  const models = await loadPrinters(assets.printers)
   signal.throwIfAborted()
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(37, 1, 15, 10000)
-  scene.background = new T.Color(0xd6d2cd)
-  createLights(scene)
+  scene.background = new T.Color(0x19212d)
+  const lights = createLights(scene)
+  const drift = dust(scene, lights.key)
   // Give navigation and input a turn between the CPU-heavy construction
   // steps. Wait to allocate GPU resources until the scene is still needed.
   async function yieldToBrowser() {
@@ -25,7 +28,7 @@ export async function createStudio(context, select, svg, printers, signal) {
     signal.throwIfAborted()
   }
   await yieldToBrowser()
-  room(scene)
+  const workshop = room(scene, assets)
   await yieldToBrowser()
   const sign = createSign(scene, svg)
   await yieldToBrowser()
@@ -52,19 +55,17 @@ export async function createStudio(context, select, svg, printers, signal) {
 
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: false, alpha: false })
   renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.12
+  renderer.toneMappingExposure = 1.03
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
-  renderer.shadowMap.needsUpdate = true
   const source = new RoomEnvironment()
   const generator = new T.PMREMGenerator(renderer)
-  const env = generator.fromScene(source, 0.04)
+  const env = generator.fromScene(source, 0, 0.1, 100, { size: 64 })
   scene.environment = env.texture
-  scene.environmentIntensity = 0.13
   generator.dispose()
   source.dispose()
-  const post = createPost(renderer)
+  const post = createPost(renderer, camera, lights.key)
 
   // Pick the machines as a whole, including the open space inside a frame.
   // Avoid raycasting against the CAD triangles on every pointer move.
@@ -86,31 +87,43 @@ export async function createStudio(context, select, svg, printers, signal) {
     stations[i].add(target)
     return target
   })
-  const focus = new T.Vector3(0, 238, 0),
-    eye = new T.Vector3(0, 680, 2280)
+  targets.push(lights.shade)
+  const focus = new T.Vector3(),
+    eye = new T.Vector3()
   const pointer = new T.Vector2(),
     ray = new T.Raycaster()
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
   let view = 0,
-    playing = true,
+    playing = !motion.matches,
+    skipIntro = motion.matches,
+    autoSunset = !motion.matches,
+    night = false,
+    transition = 0,
+    sound,
+    audible = false,
     time = 0,
-    last = 0,
+    last,
     frame,
     hover = false,
     pressed
-  const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const overview = new T.Vector3(),
     aim = new T.Vector3(),
     position = new T.Vector3()
   let overviewDistance, overviewYaw, viewWidth
   let ratioLimit = 1.5,
     slowFrames = 0
+  let width, height
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
-    renderer.setPixelRatio(
+    if (!w || !h) return
+    width = w
+    height = h
+    renderer.setDrawingBufferSize(
+      w,
+      h,
       Math.min(window.devicePixelRatio, ratioLimit, Math.sqrt(2200000 / (w * h))),
     )
-    renderer.setSize(w, h, false)
     const size = renderer.getDrawingBufferSize(new T.Vector2())
     post.setSize(size.x, size.y)
     camera.aspect = w / h
@@ -119,32 +132,38 @@ export async function createStudio(context, select, svg, printers, signal) {
     // Always anchor the sign to the overview, even when rotating a phone
     // mid-closeup. Portrait opens on the slicer and A1.
     const portrait = camera.aspect < 0.94
-    overview.set(portrait ? 531 : 0, portrait ? 378 : 376, 0)
+    overview.set(portrait ? 550 : -30, portrait ? 378 : 368, 0)
     overviewYaw = portrait ? -0.16 : 0
     overviewDistance = portrait
       ? Math.min(4150, 1920 / camera.aspect)
-      : Math.max(2050, 3980 / camera.aspect)
+      : Math.max(2280, 4340 / camera.aspect)
     position.setFromSphericalCoords(overviewDistance, Math.PI / 2 - 0.21, overviewYaw).add(overview)
     sign.layout(camera, position, overview)
+    workshop.rack.position.x = portrait ? 1550 : 914
+    renderer.shadowMap.needsUpdate = true
   }
   function hit() {
     ray.setFromCamera(pointer, camera)
-    return stations.indexOf(ray.intersectObjects(targets, false)[0]?.object.parent) + 1
+    const target = ray.intersectObjects(targets, false)[0]?.object
+    if (target === lights.shade) return 'lamp'
+    return stations.indexOf(target?.parent) + 1
   }
   // Rack focus to the machine under the pointer, or to the selected station.
   let hovered = 0,
-    focusDistance = 2400,
+    focusDistance = 0,
     aperture = 0
   const subject = new T.Vector3()
   function move(e) {
     pointer.set((e.clientX / canvas.clientWidth) * 2 - 1, 1 - (2 * e.clientY) / canvas.clientHeight)
     hover = true
+    wake()
   }
   function leave() {
     pointer.set(0, 0)
     hovered = 0
     pressed = null
-    dirty = true
+    hover = false
+    wake()
   }
   function down(e) {
     move(e)
@@ -155,7 +174,8 @@ export async function createStudio(context, select, svg, printers, signal) {
       select((view + (e.clientX < pressed[0] ? 1 : 4)) % 5)
     } else if (pressed && Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) < 8) {
       const id = hit()
-      if (id || view) select(id === view ? 0 : id)
+      if (id === 'lamp') toggleNight()
+      else if (id || view) select(id === view ? 0 : id)
     }
     pressed = null
     if (e.pointerType === 'touch') leave()
@@ -167,98 +187,194 @@ export async function createStudio(context, select, svg, printers, signal) {
     pointerup: up,
     pointercancel: leave,
   }
-  for (const [key, fn] of Object.entries(events)) canvas.addEventListener(key, fn)
-  const observer = new ResizeObserver(() => {
-    resize()
-    dirty = true
-  })
-  observer.observe(canvas)
-  resize()
-  let dirty = true
-  let lastShadow = 0
+  // When the camera settles, only the slow movements of the print heads
+  // need frames. A paused, settled studio does not request frames at all.
+  let nextPrint = 0,
+    lastShadow = 0
+  function schedule() {
+    if (frame == null && !document.hidden) frame = requestAnimationFrame(draw)
+  }
+  function wake() {
+    if (!playing && frame == null) last = performance.now()
+    nextPrint = 0
+    schedule()
+  }
+  function updateSound() {
+    sound?.update(view, audible && playing && !document.hidden)
+  }
+  function visibility() {
+    updateSound()
+    if (document.hidden) {
+      cancelAnimationFrame(frame)
+      frame = null
+    } else {
+      last = performance.now()
+      wake()
+    }
+  }
   function draw(now) {
-    const dt = Math.min(0.125, (now - last) / 1000)
+    frame = null
+    if (now < nextPrint - 1) return schedule()
+    const first = last == null
+    const dt = first ? 0 : T.MathUtils.clamp((now - last) / 1000, 0, 0.08)
     last = now
     const reduced = motion.matches
-    if (playing && dt > 0.033 && renderer.getPixelRatio() > 0.75 && ++slowFrames > 10) {
+    // Do not count the deliberate 30 Hz cadence as a missed frame.
+    if (playing && dt > 0.045 && renderer.getPixelRatio() > 0.75 && ++slowFrames > 10) {
       ratioLimit = Math.max(0.75, renderer.getPixelRatio() * 0.8)
       slowFrames = 0
       resize()
     }
-    if (dt < 0.024) slowFrames = 0
+    if (dt < 0.038) slowFrames = 0
+    const finishIntro = reduced && !skipIntro
+    if (finishIntro) {
+      skipIntro = true
+      autoSunset = false
+    }
     if (playing) time += dt
+    // Let the afternoon turn into evening as the time-lapse winds down.
+    // Touching either light switch first takes over for the rest of the visit.
+    if (autoSunset && time > 3.4) {
+      autoSunset = false
+      toggleNight()
+    }
+    const destination = Number(night)
+    if (first || transition !== destination) {
+      const lampWasOn = transition >= 0.45
+      const step = Math.min(dt / 1.85, Math.abs(destination - transition))
+      transition = reduced ? destination : transition + Math.sign(destination - transition) * step
+      const blend = T.MathUtils.smoothstep(transition, 0, 1)
+      const lampOn = transition >= 0.45
+      if (audible && playing && lampWasOn !== lampOn) sound.switchLamp()
+      lights.light(blend)
+      workshop.light(blend)
+      sign.light(blend)
+      renderer.shadowMap.needsUpdate = true
+    }
+    drift(time, transition)
     const x = reduced ? 0 : pointer.x,
       y = reduced ? 0 : pointer.y
     const selected = stations[view - 1]
     const shot = closeups[view - 1]
     const distance = shot ? Math.max(shot.distance, shot.width / viewWidth) : overviewDistance
-    const yaw = (selected?.rotation.y ?? overviewYaw) + x * (view ? 0.36 : 0.255)
-    const pitch = (view ? 0.22 : 0.21) + y * (view ? 0.105 : 0.074)
+    const yaw = (selected?.rotation.y ?? overviewYaw) + x * (view ? 0.36 : 0.18)
+    const pitch = (view ? 0.22 : 0.21) + y * (view ? 0.105 : 0.06)
     if (shot) aim.set(selected.position.x + shot.offset, shot.height, 0)
     else aim.copy(overview)
     position.setFromSphericalCoords(distance, Math.PI / 2 - pitch, yaw).add(aim)
-    const speed = reduced || !frame ? 1 : 1 - Math.exp(-dt * 5)
+    const speed = reduced || first ? 1 : 1 - Math.exp(-dt * 5)
     focus.lerp(aim, speed)
     eye.lerp(position, speed)
     camera.position.copy(eye)
     camera.lookAt(focus)
-    if (playing || !frame) for (const fn of animations) fn(time)
-    if (
-      playing ||
-      dirty ||
-      hover ||
-      !frame ||
-      eye.distanceToSquared(position) > 0.01 ||
-      focus.distanceToSquared(aim) > 0.01
-    ) {
-      // Keep the bed and carriage shadows in sync without re-rendering
-      // the complete shadow atlas at the display's refresh rate.
-      if (playing && now - lastShadow > 130) {
+    if (playing || first || finishIntro) {
+      for (let i = 0; i < animations.length; i++) {
+        const velocity = animations[i](time, skipIntro)
+        if (audible) sound.drive(i, velocity)
+      }
+      if (first || finishIntro || now - lastShadow > (!skipIntro && time < 6 ? 65 : 130)) {
         renderer.shadowMap.needsUpdate = true
         lastShadow = now
       }
-      const target = stations[(view || hovered) - 1]
-      if (target) subject.set(target.position.x, view ? aim.y : 240, target.position.z)
-      else subject.copy(focus)
-      const blend = reduced || !frame ? 1 : 1 - Math.exp(-dt * 4)
-      focusDistance += (camera.position.distanceTo(subject) - focusDistance) * blend
-      aperture += ((view ? 15 : hovered ? 10 : 6) - aperture) * blend
-      post.uniforms.focus.value = focusDistance
-      post.uniforms.aperture.value = aperture
-      post.render(scene, camera, reduced ? 0 : now / 1000)
-      dirty = false
     }
     if (hover) {
+      camera.updateMatrixWorld()
       hovered = hit()
       canvas.style.cursor = hovered ? 'pointer' : view ? 'zoom-out' : ''
       hover = false
     }
-    frame = requestAnimationFrame(draw)
+    const target = selected ?? (hovered !== 'lamp' && stations[hovered - 1])
+    if (!view && hovered === 'lamp') lights.shade.getWorldPosition(subject)
+    else if (target) subject.set(target.position.x, view ? aim.y : 240, target.position.z)
+    else subject.copy(focus)
+    const depth = camera.position.distanceTo(subject)
+    const stop = view ? 9 : hovered ? 4 : 2.7
+    focusDistance += (depth - focusDistance) * speed
+    aperture += (stop - aperture) * speed
+    post.render(scene, focusDistance, aperture)
+
+    const moving =
+      transition !== destination ||
+      eye.distanceToSquared(position) > 0.01 ||
+      focus.distanceToSquared(aim) > 0.01 ||
+      Math.abs(depth - focusDistance) > 0.5 ||
+      Math.abs(stop - aperture) > 0.01
+    if (moving) {
+      nextPrint = 0
+      schedule()
+    } else if (playing) {
+      // Carry fractional frame time forward on displays other than 60 Hz.
+      const interval = 1000 / 30
+      nextPrint = Math.max(nextPrint + interval, now + interval / 2)
+      schedule()
+    }
   }
-  draw(performance.now())
+
+  const observer = new ResizeObserver(() => {
+    if (canvas.clientWidth === width && canvas.clientHeight === height) return
+    resize()
+    wake()
+  })
+  try {
+    resize()
+    await post.prepare(scene)
+    signal.throwIfAborted()
+    draw(performance.now())
+  } catch (error) {
+    dispose()
+    throw error
+  }
+  for (const [key, fn] of Object.entries(events)) canvas.addEventListener(key, fn)
+  document.addEventListener('visibilitychange', visibility)
+  observer.observe(canvas)
   return {
-    update(i, play) {
+    update(i, play, dark) {
+      if (i === view && play === playing && night === dark) return
+      if (night !== dark) autoSunset = false
+      night = dark
       if (i !== view) leave()
+      if (play !== playing) last = performance.now()
       view = i
       playing = play
-      dirty = true
+      updateSound()
+      wake()
     },
-    dispose() {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
-      for (const [key, fn] of Object.entries(events)) canvas.removeEventListener(key, fn)
-      scene.traverse((o) => {
-        if (o.isMesh) {
-          o.geometry.dispose()
-          for (const material of [o.material].flat()) {
-            material.map?.dispose()
-            material.dispose()
-          }
+    setSound(enabled) {
+      if (enabled && !sound) {
+        try {
+          sound = createSound()
+        } catch {
+          return null
         }
-      })
-      env.dispose()
-      post.dispose()
-      renderer.dispose()
+      }
+      audible = enabled
+      updateSound()
+      return audible
     },
+    dispose,
+  }
+
+  function dispose() {
+    cancelAnimationFrame(frame)
+    sound?.dispose()
+    document.removeEventListener('visibilitychange', visibility)
+    observer.disconnect()
+    for (const [key, fn] of Object.entries(events)) canvas.removeEventListener(key, fn)
+    scene.traverse((o) => {
+      o.shadow?.dispose()
+      if (o.isLight) o.map?.dispose()
+      if (o.isMesh || o.isPoints) {
+        o.geometry.dispose()
+        for (const material of [o.material].flat()) {
+          material.map?.dispose()
+          material.emissiveMap?.dispose()
+          material.aoMap?.dispose()
+          material.dispose()
+        }
+      }
+    })
+    env.dispose()
+    post.dispose()
+    renderer.dispose()
   }
 }

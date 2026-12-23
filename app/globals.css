@@ -111,6 +111,9 @@ button:hover {
   height: 42px;
   border-radius: 50%;
 }
+.controls button[aria-pressed='true'] {
+  color: #ff8957;
+}
 .controls span {
   font-weight: 530;
   letter-spacing: -0.025em;
@@ -264,6 +267,14 @@ a:focus-visible {
     object-position: left;
   }
 }
+@media (max-width: 390px) {
+  .controls button {
+    width: 38px;
+  }
+  .controls span {
+    width: 100px;
+  }
+}
 @media (max-width: 359px) {
   .bar nav {
     gap: 0;
@@ -276,7 +287,7 @@ a:focus-visible {
     padding-inline: 9px;
   }
   .controls button {
-    width: 36px;
+    width: min(36px, 10vw);
   }
   .controls span {
     width: 98px;

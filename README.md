@@ -465,7 +465,14 @@ Next gives imported studio assets and the compressed sample versioned URLs.
 When changing the original files, update the corresponding copies too.
 
 - Encode `public/studio.jpg` and `public/portrait.jpg` as full-size AVIF
-  images in `app/studio/` (Sharp quality 48).
+  images in `app/studio/` (Sharp quality 48). These show the reduced-motion
+  still. Capture the matching `studio-start.avif` and `portrait-start.avif`
+  at time zero of the time-lapse. Hide the navigation, controls and CSS
+  vignette for both captures.
+- If you move equipment on the desk, update `app/studio/bench-ao.avif`.
+  This grayscale ambient occlusion map covers the 2640 × 884 mm worktop
+  from above, with the wall at the top. The current bake uses a 440 mm
+  occlusion radius and a 1320 × 442 px orthographic render in Blender.
 - Regenerate the sample with
   `gzip -n -9 -c public/twist-vase.stl > app/order/twist-vase.stl.gz`.
   The original STL is the fallback for browsers without gzip decompression.

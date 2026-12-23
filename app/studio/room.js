@@ -8,6 +8,7 @@ import {
   finish,
   artwork,
   contact,
+  softLight,
   batch,
   ink,
   rubber,
@@ -15,58 +16,69 @@ import {
   chalk,
   orange,
 } from './parts'
-import { spool } from './spool'
+import { spool, winding } from './spool'
+import { toolRack } from './tools'
 
-function grain(c, w, h, amount) {
-  const pixels = c.getImageData(0, 0, w, h)
-  let seed = 733
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    seed = (seed * 16807) % 2147483647
-    const v = (seed / 2147483647 - 0.5) * amount
-    for (let j = 0; j < 3; j++) pixels.data[i + j] += v
-  }
-  c.putImageData(pixels, 0, 0)
+function surface(image, x, y) {
+  const map = new T.Texture(image)
+  map.colorSpace = T.SRGBColorSpace
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.repeat.set(x, y)
+  map.anisotropy = 4
+  map.needsUpdate = true
+  return map
 }
-// Unlit plaster albedo: soft trowel mottling and grain, no baked lighting.
-function plaster(c, w, h) {
-  c.fillStyle = '#c9c4bb'
+
+// The LEDs have fixed positions on the bench and shelf. Store just their
+// indirect light in wall coordinates so the sun can move independently.
+function bounce(c, w, h) {
+  c.fillStyle = '#000'
   c.fillRect(0, 0, w, h)
-  let seed = 91
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  c.filter = 'blur(40px)'
-  for (let i = 0; i < 90; i++) {
-    c.fillStyle = rand() > 0.5 ? '#b8b2a71c' : '#d8d3ca1c'
-    c.beginPath()
-    c.ellipse(rand() * w, rand() * h, 80 + rand() * 260, 50 + rand() * 140, rand() * 3, 0, 7)
-    c.fill()
+  c.translate(w / 2, h * 0.6)
+  c.scale(w / 6000, -h / 3000)
+  function pool(x, y, rx, ry, color) {
+    c.save()
+    c.translate(x, y)
+    c.scale(rx, ry)
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1)
+    g.addColorStop(0, color)
+    g.addColorStop(1, color.slice(0, 7) + '00')
+    c.fillStyle = g
+    c.fillRect(-1, -1, 2, 2)
+    c.restore()
   }
-  c.filter = 'none'
-  grain(c, w, h, 9)
+  pool(-1240, 717, 634, 375, '#d37740')
+  pool(-1250, 724, 530, 105, '#ffb955')
+  pool(0, 18, 1920, 476, '#c96530')
+  pool(0, 20, 1600, 154, '#ffa656')
 }
-function wood(c, w, h) {
-  c.fillStyle = '#a1805f'
-  c.fillRect(0, 0, w, h)
-  for (let i = 0; i < 3000; i++) {
-    c.fillStyle = i % 2 ? '#7a4a2010' : '#f9dfbc0f'
-    c.fillRect(((i * 1317) % 3072) - 1024, (i * 829) % 1024, 40 + (i % 900), 1 + (i % 3))
-  }
-  grain(c, w, h, 12)
-}
-export function room(scene) {
-  const back = artwork(2048, 1024, plaster)
-  back.wrapS = back.wrapT = T.RepeatWrapping
-  const wall = mesh(
-    scene,
-    new T.PlaneGeometry(6000, 3000),
-    finish(0x5d626b, 0, 0.93, { map: back }),
-    0,
-    300,
-    -740,
-  )
+
+export function room(scene, assets) {
+  const plaster = surface(assets.wall, 3, 1.5)
+  const paint = finish(0x818d9c, 0, 0.88, {
+    map: plaster,
+    bumpMap: plaster,
+    bumpScale: 2.4,
+    emissive: 0xffffff,
+    emissiveMap: artwork(768, 384, bounce),
+  })
+  const wall = mesh(scene, new T.PlaneGeometry(6000, 3000), paint, 0, 300, -740)
   wall.castShadow = false
   const p = group(scene)
-  const timber = finish(0xffffff, 0.03, 0.48, { map: artwork(1024, 512, wood) })
-  box(p, timber, 0, -24, 0, 2640, 48, 884, 6)
+  const oak = surface(assets.wood, 0.85, 1.6)
+  oak.rotation = Math.PI / 2
+  const timber = finish(0xc7b3a4, 0, 0.38, { map: oak, bumpMap: oak, bumpScale: 0.42 })
+  // The occlusion bake is a top-down orthographic projection of the
+  // assembled bench. Keep this UV set independent of the oak grain.
+  const bench = timber.clone()
+  bench.aoMap = new T.Texture(assets.ao)
+  bench.aoMap.channel = 1
+  bench.aoMap.needsUpdate = true
+  const { geometry } = box(p, bench, 0, -24, 0, 2640, 48, 884, 6)
+  const pos = geometry.attributes.position
+  const uv = new T.BufferAttribute(new Float32Array(pos.count * 2), 2)
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, 0.5 + pos.getX(i) / 2640, 0.5 - pos.getZ(i) / 884)
+  geometry.setAttribute('uv1', uv)
   box(p, ink, 0, -78, 362, 2560, 63, 66, 4)
   box(p, ink, 0, -73, -371, 2560, 50, 75, 4)
   for (const i of [-1, 1]) {
@@ -78,7 +90,7 @@ export function room(scene) {
     }
     box(p, graphite, i * 1270, -414, 393, 64, 738, 64, 3)
   }
-  box(p, 0x454340, 0, -808, 0, 6000, 30, 3600)
+  box(p, 0x1f2024, 0, -808, 0, 6000, 30, 3600)
   for (let i = 0; i < 5; i++)
     wire(
       p,
@@ -89,50 +101,36 @@ export function room(scene) {
       [-425 + i * 287, -340 - i * 57, -485],
       [0, -30, -481],
     )
-  // Filament shelf, with the fronts of the reels turned just off axis.
-  box(p, timber, -1380, 628, -586, 846, 29, 297, 4)
-  for (let i = 0; i < 2; i++) box(p, ink, -1080 - i * 600, 561, -718, 26, 115, 34, 4)
-  ;[ink, 0xe4dfd2, 0xaeaea8, orange, orange, 0xded7ca, ink, ink, 0xb4b0a7].forEach((color, i) => {
-    const x = -1700 + 80 * i
-    spool(p, x, 743, -574, color)
-    contact(p, x, 643, -574, 184, 213)
-  })
-  // Folded steel tool rack.
-  const rack = group(p, 257, 102, 0)
-  box(rack, 0x928f89, 1450, 616, -710, 795, 509, 24, 5)
-  const peg = artwork(1024, 640, (c, w, h) => {
-    c.fillStyle = '#b6b4ae'
-    c.fillRect(0, 0, w, h)
-    for (let x = 16; x < w; x += 32)
-      for (let y = 16; y < h; y += 32) {
-        c.fillStyle = '#595856'
-        c.beginPath()
-        c.arc(x, y, 4, 0, Math.PI * 2)
-        c.fill()
-      }
-    grain(c, w, h, 12)
-  })
-  mesh(
-    rack,
-    new T.PlaneGeometry(790, 505),
-    finish(0x9c9ba0, 0.2, 0.62, { map: peg }),
-    1450,
-    616,
-    -697,
-  ).castShadow = false
-  box(rack, 0x595854, 1468, 437, -640, 733, 18, 118, 3)
-  for (let i = 0; i < 7; i++) {
-    const x = 1140 + i * 45
-    box(rack, ink, x, 662, -673, 43, 14, 61, 3)
-    cylinder(rack, i % 3 === 1 ? orange : ink, x, 613, -650, 14, 103, 'y', 16)
-    cylinder(rack, finish(alloy, 0.65), x, 723, -650, 4, 124 - i * 8)
+  const rack = toolRack(scene)
+  const shelf = group(scene, -1250, 734, -582)
+  box(shelf, timber, 0, 0, 0, 786, 26, 284, 4)
+  for (const side of [-1, 1]) {
+    box(shelf, ink, side * 301, -76, -132, 24, 125, 28, 3)
+    box(shelf, ink, side * 301, -26, -11, 24, 24, 255, 3)
   }
-  for (let i = 0; i < 4; i++)
-    box(rack, i === 1 ? orange : graphite, 1500 + i * 84, 496, -639, 79, 89, 100, 5)
+  const strip = finish(ink, 0, 0.5, { emissive: 0xffad68 })
+  box(shelf, strip, 0, -14, 114, 735, 4, 10)
+  box(p, strip, 0, 2, -438, 2540, 5, 8).castShadow = false
+  const spill = softLight(shelf, 0xff9d45, 0, -32, -94, 915, 224, 0.12)
+  const colors = [ink, 0x478689, 0x87c6b9, 0xeadaaf, orange, orange, 0xe9dcc7, 0x455966, 0xb8c1bd]
+  colors.forEach((color, i) => {
+    const x = -323 + 81 * i
+    if (i === colors.length - 1) {
+      spool(shelf, x, 113, 0, color)
+    } else {
+      // Only the windings and lip of the inner spools show from the bench.
+      cylinder(shelf, winding(color), x, 113, 0, 90, 65, 'x', 90, 28)
+      for (const side of [-1, 1])
+        cylinder(shelf, graphite, x + side * 33, 113, 0, 99, 7, 'x', 99, 28)
+    }
+  })
+  batch(shelf)
+  shelf.traverse((o) => {
+    o.castShadow = false
+  })
   // A caliper and a small set of printed material samples.
   const caliper = group(p, -516, 6, 293, 0.19)
   const metal = finish(alloy, 0.84, 0.27)
-  contact(caliper, 0, -6, 0, 347, 99)
   box(caliper, metal, 0, 0, 0, 235, 7, 17, 1)
   for (let i = 0; i < 41; i++) box(caliper, ink, -101 + i * 5, 3.7, -4, 1, 1, i % 5 ? 4 : 9)
   for (const x of [-111, -61]) {
@@ -143,7 +141,6 @@ export function room(scene) {
   box(caliper, 0xb8c4ad, -49, 14, 1, 38, 1, 18)
   box(caliper, orange, -28, 14, 1, 4, 2, 4)
   const samples = group(p, 623, 0, 250, 0.19)
-  contact(samples, 0, 0, 0, 177, 150)
   for (let i = 0; i < 5; i++)
     box(
       samples,
@@ -156,9 +153,17 @@ export function room(scene) {
       40,
       3,
     ).rotation.y = 0.13 * i
-  // The edge of the operator's chair occupies the foreground.
+  // The whole chair, including the base, comes into view on square screens.
   const seat = group(p, 85, -221, 681, -0.18)
   box(seat, ink, 0, -84, 0, 514, 82, 479, 36)
+  cylinder(seat, metal, 0, -228, 0, 24, 210)
+  cylinder(seat, ink, 0, -392, 0, 37, 208)
+  for (let i = 0; i < 5; i++) {
+    const leg = group(seat, 0, -488, 0, (2 * i * Math.PI) / 5)
+    box(leg, graphite, 0, -11, 133, 45, 29, 275, 6).rotation.x = 0.12
+    cylinder(leg, rubber, 0, -54, 260, 30, 43, 'x', 30, 12)
+  }
+  contact(seat, 0, -572, 0, 960, 860)
   const backrest = group(seat, 0, 142, 166)
   backrest.rotation.x = 0.15
   box(backrest, rubber, 0, 0, 0, 494, 348, 70, 33)
@@ -168,6 +173,13 @@ export function room(scene) {
     wire(seat, ink, 15, [251 * i, -73, 2], [269 * i, 48, 5], [266 * i, 74, 107], [240 * i, 34, 159])
   }
   batch(p)
-  return wall
+  return {
+    rack,
+    light(night) {
+      strip.emissiveIntensity = 0.15 + 2 * night
+      spill.material.opacity = 0.15 * night
+      paint.emissiveIntensity = 0.125 + 0.72 * night
+    },
+  }
 }
 const graphite = 0x303134
