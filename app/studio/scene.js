@@ -245,7 +245,8 @@ export async function createStudio(context, select, toggleNight, svg, assets, si
       transition = reduced ? destination : transition + Math.sign(destination - transition) * step
       const blend = T.MathUtils.smoothstep(transition, 0, 1)
       const lampOn = transition >= 0.45
-      if (audible && playing && lampWasOn !== lampOn) sound.switchLamp()
+      if (audible && playing && lampWasOn !== lampOn) sound.switchLamp(lampOn)
+      sound?.light(blend)
       lights.light(blend)
       workshop.light(blend)
       sign.light(blend)
@@ -343,6 +344,7 @@ export async function createStudio(context, select, toggleNight, svg, assets, si
       if (enabled && !sound) {
         try {
           sound = createSound()
+          sound.light(T.MathUtils.smoothstep(transition, 0, 1))
         } catch {
           return null
         }

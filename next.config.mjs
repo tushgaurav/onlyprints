@@ -15,6 +15,7 @@ export default {
     rules: {
       '*.avif': { type: 'asset' },
       '*.glb': { type: 'asset' },
+      '*.mp3': { type: 'asset' },
       '*.stl.gz': { type: 'asset' },
     },
   },
