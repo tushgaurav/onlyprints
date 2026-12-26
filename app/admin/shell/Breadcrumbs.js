@@ -9,6 +9,7 @@ const sections = {
   products: 'Products',
   reviews: 'Reviews',
   catalog: 'Catalog',
+  notifications: 'Notifications',
   kit: 'Component Kit',
 }
 

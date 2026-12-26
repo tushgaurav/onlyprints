@@ -44,6 +44,7 @@ const groups = [
         // The first tab is the bare URL; the editor drops ?tab= for it too.
         views: tabs.map((t, i) => ({ label: t.label, query: i === 0 ? {} : { tab: t.id } })),
       },
+      { href: '/admin/notifications', label: 'Notifications', icon: 'mail' },
     ],
   },
 ]

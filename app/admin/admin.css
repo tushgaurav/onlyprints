@@ -2600,6 +2600,58 @@
   }
 }
 
+/* ── Notifications ─────────────────────────────────────────────────────── */
+.admin .recipients {
+  max-width: 760px;
+}
+.admin .recipient-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 10px;
+  align-items: start;
+}
+/* Beside the input, under the label's line, so an error below doesn't move it. */
+.admin .recipient-add .btn {
+  margin-top: 26px;
+}
+.admin .recipient-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin .recipient {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px 0;
+}
+.admin .recipient + .recipient {
+  border-top: 1px solid var(--rule);
+}
+.admin .recipient .switch,
+.admin .recipient .switch-text {
+  min-width: 0;
+}
+.admin .recipient .switch-label {
+  overflow-wrap: anywhere;
+}
+.admin .recipient-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .admin .recipient {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  /* Lines up with the address, past the switch. */
+  .admin .recipient-actions {
+    padding-left: 44px;
+  }
+}
+
 /* ── Kit page ──────────────────────────────────────────────────────────── */
 .admin .kit-row {
   display: flex;

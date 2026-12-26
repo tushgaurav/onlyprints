@@ -464,6 +464,19 @@ export const reviewPhotos = sqliteTable(
   (t) => [index('review_photos_review_idx').on(t.reviewId)],
 )
 
+// ── Notifications ───────────────────────────────────────────────────────────
+// Who the shop emails when an order or project request comes in, managed at
+// /admin/notifications (lib/notifications.js). Any address, not only accounts.
+
+export const notificationRecipients = sqliteTable('notification_recipients', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  email: text('email').notNull().unique(), // lowercase
+  active: flag('active', true), // off keeps the address on the list without emailing it
+  addedByName: text('added_by_name').notNull().default(''),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})
+
 export const reviewRelations = relations(reviews, ({ one, many }) => ({
   order: one(orders, { fields: [reviews.orderId], references: [orders.id] }),
   photos: many(reviewPhotos),
