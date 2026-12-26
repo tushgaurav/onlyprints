@@ -245,6 +245,25 @@ Reviews need migration `0006_reviews` (`npm run db:migrate`). Until it runs,
 the pages show no reviews and the form says it can't take them yet, so a
 deploy ahead of the migration doesn't break anything.
 
+## Order notifications
+
+`/admin/notifications` holds the addresses the shop emails when an order or a
+project request comes in. Add up to 10 (any address, it doesn't need an
+account), switch one off without removing it, or send it a test. Everyone who
+is switched on gets their own email with the customer's contact details, what
+they asked for, the shop's estimate and a link to the order in the admin. With
+nobody on the list, no email goes to the shop.
+
+The emails go after the checkout response, next to the customer's Order
+Received, so a failed one is only logged: use "Send Test" after adding an
+address. While the SES account is in the sandbox, each address has to be
+verified in SES first. Cancellation emails don't use this list, they go to the
+address customers reply to (see [Cancellations](#cancellations)).
+
+The list needs migration `0007_notification_recipients` (`npm run db:migrate`).
+Until it runs, orders go through as before, nobody is notified and the page
+says what's missing.
+
 ## Policy pages
 
 Payment providers (Razorpay and others) review a site's policies before they
@@ -281,6 +300,8 @@ project brief) and `OrderUpdate.js` (the body of every status email).
 | `order-received.js` | An order or project request comes in (`lib/checkout.js`, `lib/projects.js`) | `{ order, orderUrl? }` |
 | `order-confirmed.js`, `order-printing.js`, `order-shipped.js`, `order-delivered.js`, `order-cancelled.js` | The admin changes the order's status, with "Email the customer" on. A customer cancelling also sends `order-cancelled.js` | `{ order, note?, orderUrl? }` |
 | `shop-order-cancelled.js` | A customer cancels their own order or request. Goes to the shop, next to the customer's `order-cancelled.js` | `{ order, adminUrl }` |
+| `shop-order-received.js` | An order or project request comes in. Goes to each address switched on at `/admin/notifications` (`shop-request-received.js` only previews a request) | `{ order, adminUrl }` |
+| `shop-notification-test.js` | "Send Test" at `/admin/notifications` | `{ adminUrl }` |
 | `message.js` | The admin adds a note alone, or writes from "Email Customer" | `{ subject, body, name?, heading?, order?, action?, sender? }` |
 
 `order` is what `toCustomerView` in `lib/orders.js` returns, plus the
@@ -339,6 +360,8 @@ otherwise.
 
 - **Order Received** goes after the checkout response (`after()`), like the
   account emails: a failed send is logged and the order still goes through.
+  The shop's own notification goes with it, see
+  [Order notifications](#order-notifications).
 - **Status changes:** the order page's status panel has an "Email the
   customer" switch, on by default. With it on, a new status sends that
   status's email (quoting the note, so put the courier and tracking number
@@ -356,7 +379,7 @@ otherwise.
 - `db/schema.js`: Drizzle schema. Better Auth tables (`user`, `session`,
   `account`, `verification`), catalog (`materials`, `colors`, `material_colors`,
   `qualities`, single-row `settings`), `orders`, `order_items`, `order_events`,
-  `addresses`, `reviews` and `review_photos`, and `files` for STL uploads
+  `addresses`, `reviews` and `review_photos`, `notification_recipients`, and `files` for STL uploads
   (`file_chunks` holds the bytes of files from before the move to S3). `db/index.js` is the
   server-only client; `db/client.js` is shared with scripts.
 - `lib/catalog.js`: `getCatalog()` (cached, tag `catalog`) and `loadCatalog()`
@@ -383,6 +406,10 @@ otherwise.
   for five minutes, the review form's validated save, and the admin's list,
   hide and reply). `POST /api/reviews` and `app/admin/reviews/actions.js` call
   `revalidateTag`/`updateTag('reviews')` after each write.
+- Notifications: `lib/notifications.js` (who is emailed about new orders;
+  validated writes, `NotificationError` with per-field messages) and
+  `app/admin/notifications/actions.js`. `notifyOrderReceived` in
+  `lib/customer-emails.js` reads the list and sends.
 - `lib/pricing.js`: pure pricing math shared by the browser estimate and the
   server. `lib/stl.js`: pure STL parser (binary and ASCII) used by both, so the
   server re-measures every upload.

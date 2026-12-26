@@ -97,7 +97,7 @@ system's tokens rather than its Tailwind classes:
 - **Header:** the switcher (brand tile, OnlyPrints / Workshop) opens a menu to cross over
   to the storefront.
 - **Navigation** in two labelled groups, Production (Overview, Orders) and Shop (Customers,
-  Catalog). Each section is a link; sections with views (order filters by status, catalog
+  Products, Reviews, Catalog, Notifications). Each section is a link; sections with views (order filters by status, catalog
   tabs) get a chevron that folds them open under the link, and the section you're in
   opens by itself. The waiting count sits on Orders.
 - **Footer:** the signed-in admin, with a menu for the theme (Light, Dark or
@@ -396,3 +396,20 @@ Review hidden ("It's off the reviews page and the product pages.") / Review
 shown ("It's back on the reviews page."), Reply saved / Reply removed. A
 failed hide or show reverts the row and shows an error toast ("Couldn't hide
 the review"); reply errors stay in the sheet.
+
+## 8. Notifications
+
+`/admin/notifications` is the list of addresses emailed when an order comes in.
+It's one short section (760px), not a table: an add row (field and button), then
+a row per address (`.recipient`).
+
+- **The address is the switch's label**, with its state in words below ("Emailed
+  about new orders" / "Off, not emailed"). The switch is optimistic and goes
+  back with an error toast if the save fails.
+- **Send Test** sits on every row, because a failed order notification is only
+  logged: the test is how the shop finds out an address doesn't work.
+- **Remove** takes two presses ("Remove", then "Confirm"), like Delete elsewhere.
+
+### Toast vocabulary
+
+Address added, Notifications on / Notifications off, Test sent, Address removed.
