@@ -35,6 +35,9 @@ export default function Interior({ current, role, children }) {
           <Link href="/services" aria-current={current === 'services' ? 'page' : undefined}>
             Services
           </Link>
+          <Link href="/articles" aria-current={current === 'articles' ? 'page' : undefined}>
+            Articles
+          </Link>
           <Link href="/about" aria-current={current === 'about' ? 'page' : undefined}>
             About Us
           </Link>
@@ -74,6 +77,9 @@ export default function Interior({ current, role, children }) {
               </Link>
               <Link href="/reviews" aria-current={current === 'reviews' ? 'page' : undefined}>
                 Reviews
+              </Link>
+              <Link href="/articles" aria-current={current === 'articles' ? 'page' : undefined}>
+                Articles
               </Link>
               <Link href="/about" aria-current={current === 'about' ? 'page' : undefined}>
                 About Us

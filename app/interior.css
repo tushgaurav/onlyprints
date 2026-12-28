@@ -865,6 +865,12 @@
     font-size: 12px;
   }
 }
+/* Articles is the first to go when space is short. */
+@media (max-width: 640px) {
+  .mast nav [href='/articles'] {
+    display: none;
+  }
+}
 @media (max-width: 520px) {
   .mast nav {
     gap: 11px;

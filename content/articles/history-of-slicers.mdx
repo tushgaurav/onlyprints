@@ -1,0 +1,290 @@
+import photo from './photos/prusa-mini.jpg'
+
+export const article = {
+  title: 'A short history of slicers',
+  lede: 'Who made Cura, PrusaSlicer, Bambu Studio and OrcaSlicer, which ones came from which, and why each one split off.',
+  description:
+    'How Skeinforge, Slic3r, Cura, PrusaSlicer, Bambu Studio and OrcaSlicer are related, who made each one, and why every fork happened.',
+  topic: 'History',
+  published: '2026-12-28',
+  cover: {
+    photo,
+    alt: 'A print head laying down a grid of gray plastic inside a flat part with rounded corners.',
+    caption: 'A Prusa MINI printing infill, the grid a slicer plans for the inside of a part.',
+    by: 'Kadir Celep',
+    source: 'https://unsplash.com/photos/black-and-silver-electronic-device-HsefvbLbNWc',
+  },
+}
+
+PrusaSlicer, SuperSlicer, Bambu Studio and OrcaSlicer all descend from one program, Slic3r, which an architect in Rome started in 2011. Cura comes from a different family.
+
+We checked the dates and family ties below against each project’s own code, release notes and announcements. The links go to where each fact came from.
+
+## What a slicer does
+
+An STL file describes the outside of a part. It doesn’t tell a printer how to make it. A slicer cuts the model into flat layers, plans the nozzle’s path on each one (the walls, the top and bottom, the infill) and saves the result as G-code, the list of moves your printer follows. Cura’s engine [listed its steps](https://github.com/Ultimaker/CuraEngine/blob/2905cbf71a/README.md) in about that order in 2013.
+
+<SliceDemo />
+
+Most slicers are open source, so anyone can copy the code and develop the copy separately. That copy is called a fork, and most of this story is forks.
+
+## The family tree
+
+export const lineage = [
+  { id: 'skeinforge', name: 'Skeinforge', year: 2008, note: 'Python scripts by Enrique Perez', href: 'https://reprap.org/wiki/Skeinforge', active: false },
+  { id: 'slic3r', name: 'Slic3r', year: 2011, note: 'Written from scratch', href: 'https://github.com/slic3r/Slic3r', active: false },
+  { id: 'cura', name: 'Cura', year: 2011, from: 'skeinforge', note: 'Began as SkeinPyPy', href: 'https://github.com/Ultimaker/Cura' },
+  { id: 'prusaslicer', name: 'PrusaSlicer', year: 2016, from: 'slic3r', note: 'Began as Slic3r Prusa Edition', href: 'https://github.com/prusa3d/PrusaSlicer' },
+  { id: 'superslicer', name: 'SuperSlicer', year: 2018, from: 'prusaslicer', note: 'Began as Slic3r++', href: 'https://github.com/supermerill/SuperSlicer' },
+  { id: 'bambustudio', name: 'Bambu Studio', year: 2022, from: 'prusaslicer', note: 'Made for Bambu Lab printers', href: 'https://github.com/bambulab/BambuStudio' },
+  { id: 'orcaslicer', name: 'OrcaSlicer', year: 2022, from: 'bambustudio', note: 'Began as BambuStudio-SoftFever', href: 'https://github.com/OrcaSlicer/OrcaSlicer' },
+  { id: 'qidistudio', name: 'QIDI Studio', year: 2024, from: 'bambustudio', note: 'For QIDI printers', href: 'https://github.com/QIDITECH/QIDIStudio' },
+  { id: 'elegooslicer', name: 'ElegooSlicer', year: 2024, from: 'orcaslicer', note: 'For Elegoo printers', href: 'https://github.com/elegooofficial/ElegooSlicer' },
+  { id: 'crealityprint', name: 'Creality Print 6', year: 2024, from: 'orcaslicer', note: 'Version 4 used Cura’s engine', href: 'https://github.com/CrealityOfficial/CrealityPrint' },
+]
+
+<Lineage items={lineage} />
+
+Each year is when the project first published code or a release. Skeinforge is the exception: we took 2008 from [the date inside one of its files](https://github.com/daid/LegacyCura/blob/13.03/Cura/slice/cura_sf/skeinforge_application/skeinforge_plugins/craft_plugins/carve.py), so it could be older.
+
+There are more forks than we’ve drawn. In a 2026 talk, Bradley Kühn of the Software Freedom Conservancy put the number of active Slic3r forks at [around 18](https://lwn.net/Articles/1089390/).
+
+## Skeinforge and RepRap
+
+<Project
+  name="Skeinforge"
+  years="From 2008, no longer developed"
+  by="Enrique Perez"
+  license="AGPL"
+  links={[
+    { label: 'RepRap wiki', href: 'https://reprap.org/wiki/Skeinforge' },
+    { label: 'Author’s blog', href: 'https://fabmetheus.blogspot.com/' },
+  ]}
+/>
+
+[RepRap](https://reprap.org/wiki/RepRap) was an open project to build a cheap 3D printer that could print many of its own parts. Its builders needed software, and for a lot of them that meant Skeinforge, a chain of Python scripts. One script [carved the model into layers](http://web.archive.org/web/20111107213755/http://fabmetheus.crsndoo.com/overview.php), then others filled them, added a raft and so on, each passing its G-code to the next.
+
+It made good prints, slowly. In 2011 David Braam, who went on to write Cura, [timed one gear at 6 minutes 52 seconds](http://web.archive.org/web/20141121122625/http://daid.eu/blag/2011/09/27/speeding-up-skeinforge/) to slice. A later post [counted 260 settings](http://web.archive.org/web/20141121124220/http://daid.eu/blag/2012/06/30/cura-or-this-post-is-long-overdue/) spread over 29 tabs. “It produces good results, but it’s horrible to work with,” Braam wrote.
+
+There were other choices. RepRap had its own [host software](https://reprap.org/wiki/RepRap_Host_Software) in Java. [RepSnapper](https://github.com/timschmidt/repsnapper) did the same job in C++. [SFACT](https://github.com/ahmetcemturan/SFACT) was a friendlier Skeinforge, and MakerBot’s [ReplicatorG](https://github.com/replicatorg/ReplicatorG) had Skeinforge built in.
+
+## Slic3r
+
+<Project
+  name="Slic3r"
+  years="2011 to 2018"
+  by="Alessandro Ranellucci and contributors"
+  license="AGPL-3.0"
+  links={[
+    { label: 'GitHub', href: 'https://github.com/slic3r/Slic3r' },
+    { label: 'Website', href: 'https://slic3r.org/' },
+  ]}
+/>
+
+Alessandro Ranellucci is [an architect and developer from Rome](https://blog.prusa3d.com/celebrating-slic3rs-10th-anniversary_54724/) who wanted a cheap way to make architectural models. He published Slic3r’s [first code](https://github.com/slic3r/Slic3r/commit/55a523e1fa) on 1 September 2011. Its [README](https://github.com/slic3r/Slic3r/blob/55a523e1fa/README.markdown) opened with a question, “Yet another RepRap slicer?”, and answered it: “Yes.”
+
+He wanted something “more maintainable and flexible” than Skeinforge and E3D, another slicer of the time, so he wrote it from scratch in Perl. The project still says its code and algorithms [“are not based on any other previous work”](https://slic3r.org/about/).
+
+The same page lists features it says Slic3r had first, including multiple extruders, brims, variable layer heights and printing objects one at a time. We haven’t checked those against every slicer of the day, so take the list as Slic3r’s own.
+
+Its last stable release, [1.3.0](https://github.com/slic3r/Slic3r/releases/tag/1.3.0), came out in May 2018, and the [main code](https://github.com/slic3r/Slic3r/commits/master) hasn’t changed since October 2022. You can still download it, but the work has moved to its forks.
+
+## Cura
+
+<Project
+  name="Cura"
+  years="Since 2011"
+  by="David Braam, then Ultimaker (now UltiMaker)"
+  license="LGPL-3.0 (app), AGPL-3.0 (engine)"
+  links={[
+    { label: 'GitHub', href: 'https://github.com/Ultimaker/Cura' },
+    { label: 'Engine', href: 'https://github.com/Ultimaker/CuraEngine' },
+    { label: 'Original code', href: 'https://github.com/daid/LegacyCura' },
+    { label: 'Website', href: 'https://ultimaker.com/software/ultimaker-cura/' },
+  ]}
+/>
+
+Cura isn’t a Slic3r fork. It began in December 2011 as [David Braam’s patches](https://github.com/daid/LegacyCura/commit/b6652dd9f7) to make Skeinforge run faster, under the name SkeinPyPy. It was [renamed](https://github.com/daid/LegacyCura/commit/3973424294) in March 2012 after “the goddess of healing”, in Braam’s words, because “we healed the mess that was Skeinforge”. The printer maker Ultimaker later [hired Braam to work on it](https://reprap.org/wiki/Cura).
+
+In January 2013 Braam [started his own engine](https://github.com/Ultimaker/CuraEngine/commit/80dc349e20) in C++, “a better and faster alternative to the old Skeinforge engine”. [Cura 13.03](https://github.com/daid/LegacyCura/tree/13.03) still has Skeinforge inside. [Cura 13.05](https://github.com/daid/LegacyCura/tree/13.05), tagged that May, doesn’t. (The RepRap wiki says the switch came in June.)
+
+Cura has been two programs ever since. The one you see is the front end: your model, your settings, your printer profiles. The back end, [CuraEngine](https://github.com/Ultimaker/CuraEngine), has no window. It takes the model and settings, does the slicing and hands back the G-code. Because the engine stands alone, someone else can put their own front end on it. Creality did that with [Creality Print 4](https://github.com/CrealityOfficial/CrealityPrint/tree/v4.3.7).
+
+## PrusaSlicer
+
+<Project
+  name="PrusaSlicer"
+  years="Since 2016"
+  by="Prusa Research"
+  license="AGPL-3.0"
+  links={[
+    { label: 'GitHub', href: 'https://github.com/prusa3d/PrusaSlicer' },
+    { label: 'Website', href: 'https://www.prusa3d.com/p/prusaslicer/' },
+  ]}
+/>
+
+Josef Prusa chose Slic3r for his company’s printers. As the company grew, it [wanted changes faster](https://help.prusa3d.com/article/prusaslicer-general-info_1910) than it could get them, and says working with the “detached” original team had become “unsustainable”. That’s Prusa’s side of the story.
+
+So it forked. The first release to carry the name [Slic3r Prusa Edition](https://github.com/prusa3d/PrusaSlicer/releases/tag/version_1.31.2) came out on 1 November 2016, to push development “forward at a higher pace”. For two years, [one developer](https://blog.prusa3d.com/celebrating-slic3rs-10th-anniversary_54724/), Vojtěch Bubník, did nearly all the work.
+
+It became PrusaSlicer with [version 2.0](https://blog.prusa3d.com/prusaslicer-2-release_30008/) in May 2019. People kept mixing up Slic3r and Slic3r PE, and by then the two were quite different. Prusa had rewritten the Perl in C++, redrawn the interface and added slicing for resin printers. So 2019 is the year of the name, and the fork is three years older.
+
+## SuperSlicer
+
+<Project
+  name="SuperSlicer"
+  years="Since 2018"
+  by="supermerill and contributors"
+  license="AGPL-3.0"
+  links={[{ label: 'GitHub', href: 'https://github.com/supermerill/SuperSlicer' }]}
+/>
+
+SuperSlicer is for people who want more to adjust. A developer who goes by supermerill put out [the first release](https://github.com/supermerill/SuperSlicer/releases/tag/supermerill_v1.41a2) in July 2018, based on Prusa’s code. It already had ironing for smoother tops, better thin walls and an option for a single wall on top surfaces.
+
+It was called Slic3r++ until [June 2020](https://github.com/supermerill/SuperSlicer/releases/tag/2.2.51). Search engines couldn’t read the “+”, and the author thought “super” suited the fork’s “feature creep”.
+
+The last stable version is from July 2024 and the last beta from November 2025. The [code](https://github.com/supermerill/SuperSlicer/commits) was still changing this month, so it’s slow but not abandoned.
+
+## Bambu Studio
+
+<Project
+  name="Bambu Studio"
+  years="Since 2022"
+  by="Bambu Lab"
+  license="AGPL-3.0, with a closed networking plug-in"
+  links={[{ label: 'GitHub', href: 'https://github.com/bambulab/BambuStudio' }]}
+/>
+
+Bambu Lab built the slicer for its printers on PrusaSlicer, and [says so in its README](https://github.com/bambulab/BambuStudio#readme). On 29 June 2022, before the code was public, Josef Prusa [posted](https://x.com/josefprusa/status/1542259514828791811) that “BambuSlicer” entries were showing up in his company’s database. Bambu [published the full source](https://github.com/bambulab/BambuStudio/commit/1555904bef) on 15 July 2022.
+
+Early versions already had several build plates in one project, STEP import, multicolor printing and remote control of the printer. The part that talks to Bambu’s network is a separate plug-in, and its code is closed. There’s more on that [below](#why-the-license-matters).
+
+## OrcaSlicer
+
+<Project
+  name="OrcaSlicer"
+  years="Since 2022"
+  by="SoftFever and contributors"
+  license="AGPL-3.0"
+  links={[
+    { label: 'GitHub', href: 'https://github.com/OrcaSlicer/OrcaSlicer' },
+    { label: 'Website', href: 'https://www.orcaslicer.com/' },
+  ]}
+/>
+
+OrcaSlicer started a day after Bambu published its code. A developer called SoftFever copied it, and on 17 July 2022 released [a modified version](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/V1.0.10-sf) that worked with Voron printers and could save plain G-code files. It was known as BambuStudio-SoftFever until [version 1.5.0](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v1.5.0) in March 2023, when it got the Orca name.
+
+It has gone on opening Bambu’s slicer up to other printers. In September 2023 it [brought back](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v1.7.0-beta) multi-material printing on machines that weren’t Bambu’s, which it said Bambu Studio had removed.
+
+You’ll see Orca called a fork of PrusaSlicer or SuperSlicer. It’s a fork of Bambu Studio that has taken features from both. In November 2025 the code [moved](https://github.com/OrcaSlicer/OrcaSlicer/commit/4b1ddcdc5554eead39884a243e5830fa041cef7e) from SoftFever’s GitHub account to the project’s own.
+
+<Note title="Watch out for fake download sites">
+
+OrcaSlicer has one official website, [www.orcaslicer.com](https://www.orcaslicer.com/). The project [warns](https://github.com/OrcaSlicer/OrcaSlicer#readme) that orca-slicer[.]com and orcaslicer[.]net only pretend to be it and may lead to dangerous downloads. For any slicer, start from the project’s own page instead of a search ad. GitHub has lookalikes too, so check that the account name matches the links here.
+
+</Note>
+
+## Printer makers’ own versions
+
+Several printer makers have their own fork, set up for their machines. Each of these says in its README what it was built from.
+
+| Slicer | Built from | First release |
+| --- | --- | --- |
+| [Creality Print 6](https://github.com/CrealityOfficial/CrealityPrint) | OrcaSlicer | December 2024 |
+| [ElegooSlicer](https://github.com/elegooofficial/ElegooSlicer) | OrcaSlicer | December 2024 |
+| [Snapmaker Orca](https://github.com/Snapmaker/OrcaSlicer) | OrcaSlicer | 2024 |
+| [Orca-Flashforge](https://github.com/FlashForge/Orca-Flashforge) | OrcaSlicer | 2024 |
+| [Anycubic Slicer Next](https://github.com/ANYCUBIC-3D/AnycubicSlicerNext) | OrcaSlicer | Code on GitHub since January 2026 |
+| [QIDI Studio](https://github.com/QIDITECH/QIDIStudio) | Bambu Studio | September 2024 |
+
+Creality switched families. Version 4 ran on CuraEngine, and version 6 is an Orca fork. We couldn’t confirm what version 5 was built on.
+
+Credit hasn’t always been given. In May 2023 Josef Prusa [complained](https://x.com/josefprusa/status/1663110426526117889) that Anycubic’s older slicer was PrusaSlicer without saying so. The README for the current one names the whole chain back to Slic3r.
+
+## The closed ones
+
+A few slicers keep their code to themselves. We looked for public source for these three and didn’t find any, so we can’t say how they work inside.
+
+- [Simplify3D](https://www.simplify3d.com/) is paid. On 28 December 2026 its site listed [$129 a year](https://www.simplify3d.com/buy-now/).
+- [ideaMaker](https://www.raise3d.com/ideamaker/) is free. Raise3D makes it for its own printers, but it works with most others.
+- [KISSlicer](https://www.kisslicer.com/) has free and paid versions. Its last release was in May 2023.
+
+## Ideas that moved around
+
+A good idea in one open slicer tends to turn up in the others, even across the gap between Cura and the Slic3r family.
+
+**Walls that change width.** Slicers usually drew walls at one fixed width, which could leave gaps in thin parts. A [2020 paper](https://arxiv.org/abs/2004.13497) described walls that widen and narrow to fit. That work reached [Cura 5.0](https://github.com/Ultimaker/Cura/releases/tag/5.0.0) in May 2022 as Arachne. Six weeks later it was [in a PrusaSlicer test version](https://github.com/prusa3d/PrusaSlicer/releases/tag/version_2.5.0-alpha2), whose notes thank Ultimaker “for keeping Cura open source”.
+
+**Tree supports.** Cura 3.2 [added them](https://github.com/Ultimaker/Cura/blob/4.0.0/plugins/ChangeLogPlugin/ChangeLog.txt) as an experiment in 2018. Thomas Rahm wrote an improved version, and Prusa based its [Organic supports](https://github.com/prusa3d/PrusaSlicer/releases/tag/version_2.6.0-alpha2) on it in early 2023. OrcaSlicer [took them from Prusa](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v1.7.0-beta) that September. Cura wasn’t the first program to grow supports like trees, and Prusa’s notes say as much.
+
+| Idea | Where it started | Where it went |
+| --- | --- | --- |
+| Adaptive layers, thinner where the surface slopes | Florens Wasserfall’s [experimental Slic3r](https://github.com/prusa3d/PrusaSlicer/releases/tag/version_1.33.3), 2014 | Cura 3.2 had a version in 2018. PrusaSlicer [compared both](https://github.com/prusa3d/PrusaSlicer/releases/tag/version_2.2.0-alpha1) and wrote its own |
+| Pressure advance pattern test | Sineos’s generator for Marlin, then [Andrew Ellis’s](https://github.com/AndrewEllis93/Pressure_Linear_Advance_Tool) | OrcaSlicer, which [credits both](https://github.com/OrcaSlicer/OrcaSlicer#readme) |
+| Scarf seams, which overlap to hide the join | Two users’ suggestions, built by Noisyfox for OrcaSlicer in 2024 | PrusaSlicer 2.9, whose notes say it’s [“not our original idea”](https://github.com/prusa3d/PrusaSlicer/releases/tag/version_2.9.0-alpha1) |
+| Mixing filament colors by layer | ratdoux’s [OrcaSlicer-FullSpectrum](https://github.com/ratdoux/OrcaSlicer-FullSpectrum), 2026 | [PrusaSlicer](https://blog.prusa3d.com/our-new-open-source-colormix-model-in-prusaslicer-and-easyprint_136079/), Bambu Studio and OrcaSlicer, all within the year |
+
+## Why the license matters
+
+Every slicer in the Slic3r family uses the AGPL, version 3. Anyone can change the code, and even sell it, but whoever passes on a changed version has to share its source under the same license. The same goes for running a changed version as a website. That was Ranellucci’s reason for choosing it, [as Kühn relayed it](https://lwn.net/Articles/1089390/): “my biggest worry was that someone was going to do ‘Slic3r as a service’”.
+
+So when Bambu Lab built on PrusaSlicer, its version had to be open too, and SoftFever could build on that. Cura is a little different. Its engine is AGPL, but the app [moved to the looser LGPL](https://github.com/Ultimaker/Cura/commit/9a193ad5c5ab5324ad1335dd9adf80fef24a7977) in 2017.
+
+### The argument with Bambu Lab
+
+The dispute is over the closed networking plug-in, and who gets to use Bambu’s cloud.
+
+In January 2025 Bambu [announced firmware](https://blog.bambulab.com/firmware-update-introducing-new-authorization-control-system-2/) that only lets authorized software do things like start a print over the network. It said this was for security. Other slicers would have to send prints through a separate app, Bambu Connect. A few days later it [added a Developer Mode](https://blog.bambulab.com/updates-and-third-party-integration-with-bambu-connect/) that leaves local control open, without support from Bambu. SoftFever [decided not to support](https://github.com/OrcaSlicer/OrcaSlicer/pull/8103#issuecomment-2612855023) Bambu Connect.
+
+In April 2026 Paweł Jarczak [took down a version of Orca](https://www.tomshardware.com/3d-printing/developer-re-enables-3d-printer-features-that-bambu-lab-disabled-firm-promptly-threatens-legal-action-orcaslicer-bambulab-project-now-shuttered) that had restored cloud access, after what he described as a threat of a cease and desist letter from Bambu. [Bambu’s position](https://blog.bambulab.com/setting-the-record-straight-on-cloud-access-and-community/) is that anyone may change and share its AGPL code, but “a license for code is not a pass to our cloud infrastructure”. It says his version posed as the official app. [He rejects that](https://github.com/jarczakpawel/OrcaSlicer-bambulab), and the FULU Foundation has since [put a copy back online](https://github.com/FULU-Foundation/OrcaSlicer-bambulab).
+
+The other half of the argument is whether the plug-in is allowed to be closed. In May 2026 Josef Prusa [wrote](https://x.com/josefprusa/status/2054602354851254330) that Bambu Studio had been violating PrusaSlicer’s license since the fork. Days later the [Software Freedom Conservancy](https://sfconservancy.org/news/2026/may/18/bambu-studio-3d-printer-agpl-violation-response/), a nonprofit that defends open-source licenses, said that shipping the closed plug-in with Bambu Studio breaks the AGPL. Bambu’s README calls the plug-in optional. As of 28 December 2026 we haven’t found a court ruling either way.
+
+## Where things stand
+
+These were the newest stable versions on 28 December 2026.
+
+| Slicer | Version | Released |
+| --- | --- | --- |
+| [Cura](https://github.com/Ultimaker/Cura/releases) | 5.14.1 | 8 December 2026 |
+| [PrusaSlicer](https://github.com/prusa3d/PrusaSlicer/releases) | 2.9.8 | 10 December 2026 |
+| [SuperSlicer](https://github.com/supermerill/SuperSlicer/releases) | 2.5.59.13 | 1 July 2024 |
+| [Bambu Studio](https://github.com/bambulab/BambuStudio/releases) | 2.9.2.65 | 8 December 2026 |
+| [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer/releases) | 2.5.5 | 27 December 2026 |
+
+PrusaSlicer 3.0 is [in beta](https://github.com/prusa3d/PrusaSlicer/releases/tag/version_3.0.0-beta1), with a new interface and plug-ins. Prusa’s [pitch for plug-ins](https://blog.prusa3d.com/prusaslicer-3-0-preview-built-for-the-future-of-3d-printing_137672/) is that people can “extend the slicer without forking it”. OrcaSlicer added its own, written in Python, with [version 2.5](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/v2.5.0) in November.
+
+From 28 December 2026 Bambu Lab [no longer offers](https://github.com/bambulab/BambuStudio/issues/13814) Bambu Studio 2.8.4 and older, citing “ongoing patent litigation”. Copies you’ve already installed keep working.
+
+Forks are still appearing, too. [preFlight](https://github.com/oozebot/preFlight) began as a PrusaSlicer fork and went public in January 2026. Its makers say they’ve since replaced the slicing engine with their own.
+
+## Which one to use today
+
+We haven’t tested these side by side. This is based on what each project says it supports and how often it’s updated.
+
+- **You have a Prusa.** Use PrusaSlicer 2.9.8, and leave 3.0 until it’s finished.
+- **You have a Bambu Lab printer.** Start with Bambu Studio. OrcaSlicer supports these printers too, but on newer firmware it takes more setup to send prints over the network.
+- **You have an UltiMaker.** Use Cura.
+- **You have something else.** Try OrcaSlicer, which supports [a broad range of printers](https://github.com/OrcaSlicer/OrcaSlicer#readme). If your printer came with its own version, that’s fine to start with. As the table above shows, there’s a fair chance it’s Orca underneath.
+
+Whichever you pick, keep it updated. [Cura 5.14.1](https://github.com/Ultimaker/Cura/releases/tag/5.14.1) and [PrusaSlicer 2.9.8](https://github.com/prusa3d/PrusaSlicer/releases/tag/version_2.9.8) both fix security holes in how they open 3MF project files. In older versions of Cura, a booby-trapped file could run code on your computer.
+
+And if you’d rather not slice anything, [send us the model](/order) and we’ll slice it and print it for you.
+
+## Sources
+
+All read in December 2026.
+
+- [Skeinforge](https://reprap.org/wiki/Skeinforge), [RepRap Host Software](https://reprap.org/wiki/RepRap_Host_Software), [RepSnapper](https://reprap.org/wiki/RepSnapper), [SFACT](https://reprap.org/wiki/SFACT), [ReplicatorG](https://reprap.org/wiki/ReplicatorG) and [Cura](https://reprap.org/wiki/Cura) on the RepRap wiki
+- [Skeinforge’s own overview](http://web.archive.org/web/20111107213755/http://fabmetheus.crsndoo.com/overview.php), archived in 2011
+- David Braam’s posts on [speeding up Skeinforge](http://web.archive.org/web/20141121122625/http://daid.eu/blag/2011/09/27/speeding-up-skeinforge/) (2011) and [Cura](http://web.archive.org/web/20141121124220/http://daid.eu/blag/2012/06/30/cura-or-this-post-is-long-overdue/) (2012), archived
+- Slic3r’s [first commit](https://github.com/slic3r/Slic3r/commit/55a523e1fa) and [About page](https://slic3r.org/about/)
+- The [original Cura code](https://github.com/daid/LegacyCura), CuraEngine’s [first commit](https://github.com/Ultimaker/CuraEngine/commit/80dc349e20) and [2013 README](https://github.com/Ultimaker/CuraEngine/blob/2905cbf71a/README.md)
+- Prusa on [Slic3r’s tenth birthday](https://blog.prusa3d.com/celebrating-slic3rs-10th-anniversary_54724/), [why it forked](https://help.prusa3d.com/article/prusaslicer-general-info_1910), [PrusaSlicer 2.0](https://blog.prusa3d.com/prusaslicer-2-release_30008/) and [the 3.0 preview](https://blog.prusa3d.com/prusaslicer-3-0-preview-built-for-the-future-of-3d-printing_137672/)
+- PrusaSlicer’s [release notes](https://github.com/prusa3d/PrusaSlicer/releases)
+- Release notes for [SuperSlicer](https://github.com/supermerill/SuperSlicer/releases), [Bambu Studio](https://github.com/bambulab/BambuStudio/releases) and [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer/releases)
+- READMEs for [Creality Print](https://github.com/CrealityOfficial/CrealityPrint#readme), [ElegooSlicer](https://github.com/elegooofficial/ElegooSlicer#readme), [Snapmaker Orca](https://github.com/Snapmaker/OrcaSlicer#readme), [Orca-Flashforge](https://github.com/FlashForge/Orca-Flashforge#readme), [Anycubic Slicer Next](https://github.com/ANYCUBIC-3D/AnycubicSlicerNext#readme), [QIDI Studio](https://github.com/QIDITECH/QIDIStudio#readme) and [preFlight](https://github.com/oozebot/preFlight#readme)
+- LWN, [report on Bradley Kühn’s talk](https://lwn.net/Articles/1089390/), August 2026
+- Bambu Lab on [authorization](https://blog.bambulab.com/firmware-update-introducing-new-authorization-control-system-2/), [Developer Mode](https://blog.bambulab.com/updates-and-third-party-integration-with-bambu-connect/), [cloud access](https://blog.bambulab.com/setting-the-record-straight-on-cloud-access-and-community/) and [older versions](https://github.com/bambulab/BambuStudio/issues/13814)
+- Software Freedom Conservancy, [response on Bambu Studio](https://sfconservancy.org/news/2026/may/18/bambu-studio-3d-printer-agpl-violation-response/), May 2026
+- Tom’s Hardware, [report on OrcaSlicer-bambulab](https://www.tomshardware.com/3d-printing/developer-re-enables-3d-printer-features-that-bambu-lab-disabled-firm-promptly-threatens-legal-action-orcaslicer-bambulab-project-now-shuttered), and [Paweł Jarczak’s own account](https://github.com/jarczakpawel/OrcaSlicer-bambulab)

@@ -144,6 +144,9 @@ export default function Home() {
           <Link className="about-link" href="/services">
             Services
           </Link>
+          <Link className="about-link" href="/articles">
+            Articles
+          </Link>
           <Link className="about-link" href="/about">
             About Us
           </Link>

@@ -1,0 +1,1184 @@
+/* ── Articles ───────────────────────────────────────────────────────── */
+/* The list (/articles) and an article's page. Builds on app/interior.css: the
+   two-tone statements, the policy pages' text with its contents beside it, and
+   tiles like the products'. */
+.articles-page,
+.article,
+.article-next {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --hair: #0000000f;
+}
+.articles-page > .intro:first-child {
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+.interior .article-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 4.4vw, 64px) 28px;
+}
+.interior .article-list li {
+  display: flex;
+  padding: 0;
+}
+
+/* The photo, on a card or at the top of its article. */
+.article-cover {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: 22px;
+  background: #292827;
+}
+.article-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
+}
+.article-banner .article-cover {
+  aspect-ratio: 2;
+}
+.article-banner figcaption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.article-banner figcaption a {
+  text-decoration: underline;
+  text-decoration-color: #bdbdb6;
+  text-underline-offset: 3px;
+}
+.article-banner figcaption a:hover {
+  color: #c43e08;
+  text-decoration-color: currentColor;
+}
+
+/* A card. The whole of it is the link. */
+.article-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 22px;
+}
+.article-card:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+.article-card-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-top: 20px;
+}
+.article-topic {
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--soft);
+}
+.article-card :is(h2, h3) {
+  margin-top: 6px;
+  font-size: clamp(26px, 2.7vw, 36px);
+  font-weight: 570;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.article-card-lede {
+  display: block;
+  margin-top: 10px;
+  max-width: 480px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  color: #444543;
+  text-wrap: pretty;
+}
+.article-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: 14.5px;
+  font-weight: 540;
+}
+.article-card-meta::before {
+  content: '';
+  order: 1;
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.article-card-meta svg {
+  order: 2;
+  flex: none;
+  transition: transform 0.2s var(--ease-out);
+}
+/* One card on its own: the photo beside the text. */
+.article-card.wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 5%;
+  align-items: center;
+}
+.wide .article-card-text {
+  padding-top: 0;
+}
+.wide .article-card-meta {
+  margin-top: 6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .article-card:hover :is(h2, h3),
+  .article-card:hover .article-card-meta svg {
+    color: #c43e08;
+  }
+  .article-card:hover .article-card-meta svg {
+    transform: translateX(3px);
+  }
+  .article-card:hover .article-cover img {
+    transform: scale(1.025);
+  }
+}
+
+/* ── An article's page ──────────────────────────────────────────────── */
+/* One column from the title to the last line, with the contents beside it. */
+.interior .article-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: clamp(22px, 2.6vw, 34px) clamp(24px, 3vw, 40px);
+  font-size: 14px;
+  font-weight: 540;
+  color: var(--soft);
+  border-radius: 6px;
+}
+.article-back svg {
+  width: 16px;
+  transform: scaleX(-1);
+}
+.interior .article-back:hover {
+  color: #c43e08;
+}
+.article-head {
+  padding-bottom: clamp(26px, 2.6vw, 34px);
+}
+.interior .article-head h1 {
+  font-size: clamp(34px, 4vw, 50px);
+  line-height: 1.04;
+}
+.interior .article-lede {
+  max-width: 33em;
+  margin-top: clamp(14px, 1.4vw, 18px);
+  font-size: clamp(18px, 1.55vw, 20px);
+  line-height: 1.45;
+  letter-spacing: -0.03em;
+  color: #444543;
+  text-wrap: pretty;
+}
+.interior .article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: clamp(16px, 1.5vw, 20px);
+  font-size: 14.5px;
+}
+.article-meta .article-topic {
+  font-size: inherit;
+  color: var(--ink);
+}
+.article-meta > * + *::before {
+  content: '·';
+  margin-right: 10px;
+}
+.article-body {
+  display: grid;
+  grid-template-columns: minmax(0, 680px) minmax(0, 260px);
+  justify-content: space-between;
+  gap: 40px;
+  padding-bottom: clamp(56px, 7vw, 104px);
+}
+.article-column > .prose {
+  padding-top: clamp(30px, 3.4vw, 46px);
+}
+
+/* On This Page. */
+.article-contents {
+  align-self: start;
+  position: sticky;
+  top: 32px;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.interior .article-contents h2 {
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: -0.01em;
+}
+.contents-rail {
+  position: relative;
+  box-shadow: inset 1px 0 var(--line);
+}
+.interior .article-contents ol,
+.interior .article-jump ol {
+  list-style: none;
+  padding: 0;
+}
+.interior .article-contents li {
+  padding: 0;
+}
+.article-contents a {
+  display: block;
+  padding: 5px 0 5px 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--soft);
+  transition: color 0.15s ease;
+}
+.article-contents a:is(:hover, [aria-current]) {
+  color: var(--ink);
+}
+.article-contents a:focus-visible {
+  outline-offset: -2px;
+}
+.contents-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 1px;
+  background: var(--orange);
+  transform-origin: top;
+  opacity: 0;
+  transition:
+    transform 0.22s var(--ease-out),
+    opacity 0.15s ease;
+}
+/* The same list for one column, folded away above the text. */
+.article-jump {
+  display: none;
+}
+
+/* ── The text ───────────────────────────────────────────────────────── */
+.interior .prose :is(p, li) {
+  font-size: 17px;
+  line-height: 1.65;
+  letter-spacing: -0.018em;
+  color: #3a3b3a;
+  text-wrap: pretty;
+}
+.interior .prose > * + * {
+  margin-top: 20px;
+}
+.interior .prose > .article-jump + * {
+  margin-top: 0;
+}
+.interior .prose > h2 {
+  margin-top: clamp(48px, 5vw, 68px);
+  padding-top: clamp(28px, 2.8vw, 36px);
+  border-top: 1px solid var(--line);
+  font-size: clamp(27px, 2.5vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.052em;
+  scroll-margin-top: 0;
+}
+.interior .prose > h2 + * {
+  margin-top: 18px;
+}
+.interior .prose > h3 {
+  margin-top: 36px;
+  font-size: 21px;
+  font-weight: 590;
+  line-height: 1.25;
+  letter-spacing: -0.042em;
+  scroll-margin-top: 24px;
+}
+.interior .prose > h3 + * {
+  margin-top: 10px;
+}
+.prose strong {
+  font-weight: 620;
+  color: var(--ink);
+}
+/* Links in the text. The cards and the section list style their own. */
+.interior .prose :is(p, li, td, strong, em) > a:not(:is(.printer-stores, .project, .article-jump, .lineage) a) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #bdbdb6;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+.interior .prose :is(p, li, td, strong, em) > a:not(:is(.printer-stores, .project, .article-jump, .lineage) a):hover {
+  color: #c43e08;
+  text-decoration-color: currentColor;
+}
+.interior .prose > :is(ul, ol) {
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.interior .prose > :is(ul, ol) > li {
+  position: relative;
+  padding-left: 22px;
+}
+.prose > ul > li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.68em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+/* Sources are for looking up, not reading through. */
+.interior .prose > #sources ~ :is(p, ul, ul li) {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--soft);
+}
+.interior .prose > #sources ~ ul > li {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.prose > #sources ~ ul > li::before {
+  background: #c4c4be;
+}
+.prose code {
+  font-size: 0.9em;
+}
+
+/* Tables: rules, no boxes. The first column stays put when it scrolls. */
+.article-table {
+  overflow-x: auto;
+  border-radius: 4px;
+}
+.interior .prose > .article-table {
+  margin-block: 28px;
+}
+.article-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+.article-table :is(th, td) {
+  padding: 11px 18px 11px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  color: #3a3b3a;
+  font-variant-numeric: tabular-nums;
+}
+.article-table th {
+  padding-top: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.article-table :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  background: var(--paper);
+}
+.article-table td:first-child {
+  font-weight: 560;
+  color: var(--ink);
+}
+
+/* An aside. */
+.article-note {
+  padding: 20px 22px 22px;
+  border-radius: 16px;
+  background: #fbeadf;
+}
+.interior .prose .article-note p {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #4d3428;
+}
+.interior .prose .article-note p + p {
+  margin-top: 6px;
+}
+.interior .prose .article-note .article-note-title {
+  font-weight: 600;
+  color: #7c2c0b;
+}
+
+/* ── A printer's card ───────────────────────────────────────────────── */
+.printer-card,
+.slice-demo {
+  border-radius: 18px;
+  background: white;
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 1px 2px #0000000a;
+}
+.interior .prose > :is(.printer-card, .slice-demo, .lineage, .article-note) {
+  margin-block: 28px;
+}
+.printer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  padding: 24px 24px 22px;
+}
+.interior .prose .printer-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.printer-pick::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.interior .prose .printer-price {
+  margin-top: 14px;
+  font-size: clamp(34px, 3.6vw, 44px);
+  font-weight: 580;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.interior .prose .printer-price-note {
+  margin-top: 10px;
+  max-width: 30ch;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.printer-volume {
+  flex: none;
+  text-align: center;
+}
+.printer-volume svg {
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.printer-volume figcaption {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--soft);
+}
+.printer-volume .volume-bed {
+  fill: #f45b221f;
+}
+.volume-back {
+  stroke: #cfcfc8;
+  stroke-dasharray: 2 3;
+}
+.volume-front {
+  stroke: #6d6e6c;
+  stroke-width: 1.2;
+}
+.printer-volume .volume-mug {
+  fill: var(--orange);
+}
+.volume-handle {
+  stroke: var(--orange);
+  stroke-width: 3;
+}
+.interior .printer-specs {
+  margin: 0;
+  padding: 6px 24px;
+  border-block: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+}
+.printer-specs div {
+  padding: 11px 0;
+}
+.printer-specs dt {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.printer-specs dd {
+  margin: 1px 0 0;
+  font-size: 15px;
+  font-weight: 520;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+.printer-verdict {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 32px;
+  padding: 20px 24px 22px;
+}
+.interior .printer-points h3 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.interior .printer-points ul,
+.interior .printer-stores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.interior .prose .printer-points li {
+  display: flex;
+  gap: 9px;
+  margin-top: 8px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.printer-points svg {
+  flex: none;
+  margin-top: 3px;
+  color: #2b8a4b;
+}
+.printer-points.bad svg {
+  color: #a5a6a1;
+}
+.printer-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.interior .printer-stores {
+  padding: 0 24px 24px;
+}
+.interior .prose .printer-stores li {
+  flex: 1 1 200px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.printer-stores a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px #d6d6d0;
+  font-weight: 540;
+  transition:
+    transform 0.16s var(--ease-out),
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.printer-stores a:active {
+  transform: scale(0.98);
+}
+.printer-stores strong {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.printer-stores svg {
+  flex: none;
+  color: var(--soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .printer-stores a:hover {
+    background: #fff6f0;
+    box-shadow: inset 0 0 0 1px var(--orange);
+  }
+  .printer-stores a:hover svg {
+    color: #c43e08;
+  }
+}
+
+/* ── A project's facts ──────────────────────────────────────────────── */
+/* Under its heading, like the line under an article's title. */
+.interior .prose > .project {
+  margin: 10px 0 22px;
+}
+.interior .project dl {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+/* One run of text, so a long one wraps like a sentence. */
+.project :is(dl div, dt:not(.visually-hidden), dd) {
+  display: inline;
+  margin: 0;
+}
+.project dl div:not(:last-child)::after {
+  content: '\2002·\2002';
+}
+.interior .project ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+.interior .prose .project li {
+  padding: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.project a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-block: 2px;
+  font-weight: 560;
+  color: var(--ink);
+  transition: color 0.15s ease;
+}
+.project a svg {
+  color: var(--soft);
+}
+.project a:hover,
+.project a:hover svg {
+  color: #c43e08;
+}
+
+/* ── The sliced model ───────────────────────────────────────────────── */
+.slice-demo {
+  padding: 22px 24px 24px;
+}
+.slice-views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.interior .prose .slice-views p {
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.slice-views svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 8px;
+}
+.slice-views .printed {
+  fill: #fbdccd;
+  stroke: #d9805a;
+  stroke-width: 0.9;
+}
+.slice-views .current {
+  fill: var(--orange);
+  stroke: #a8370c;
+  stroke-width: 1;
+}
+.slice-views .ahead {
+  fill: none;
+  stroke: #dadad5;
+  stroke-width: 0.8;
+}
+.path-wall {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+.path-infill {
+  fill: none;
+  stroke: #a9aaa6;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+.slice-control {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  font-size: 14.5px;
+}
+.slice-control span {
+  flex: none;
+  min-width: 108px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.slice-control strong {
+  color: var(--ink);
+}
+.slice-control input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(var(--orange), var(--orange)) 0 / calc(var(--at) * 100%) 4px no-repeat,
+    linear-gradient(#e3e3de, #e3e3de) center / 100% 4px no-repeat;
+  background-position:
+    left center,
+    center;
+  cursor: grab;
+}
+.slice-control input:active {
+  cursor: grabbing;
+}
+.slice-control input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 0 1px #00000024,
+    0 2px 5px #0003;
+}
+.slice-control input::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 0 1px #00000024,
+    0 2px 5px #0003;
+}
+.interior .slice-control input:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.slice-code {
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: #292827;
+  color: #f2efe9;
+  font: 13px/1.65 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0;
+}
+.slice-code code {
+  display: flex;
+  gap: 20px;
+  font: inherit;
+}
+.slice-code span {
+  min-width: 25ch;
+}
+.slice-code em {
+  font-style: normal;
+  color: #a9a6a1;
+}
+.slice-demo figcaption {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+
+/* ── The family tree ────────────────────────────────────────────────── */
+/* Every box is one --tile wide, so the lines can be placed by it. Families sit
+   side by side, a branching one two boxes wide, and stack in a narrow column. */
+.lineage {
+  container-type: inline-size;
+}
+.lineage-families {
+  --apart: 48px;
+  --across: 36px;
+  --down: 26px;
+  --between: 12px;
+  --height: 86px;
+  --tile: calc(
+    (100cqi - var(--apart) * (var(--families) - 1) - var(--across) * var(--branching)) /
+      (var(--families) + var(--branching))
+  );
+  display: grid;
+  grid-auto-columns: max-content;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--apart);
+}
+.interior .lineage ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.interior .prose .lineage li {
+  padding: 0;
+}
+.lineage-family {
+  grid-row: 1;
+}
+/* The last one can be taller, with the caption in the space beside it. */
+.lineage-family:nth-last-child(2):not(:first-child) {
+  grid-row: 1 / span 2;
+}
+.lineage figcaption {
+  grid-area: 2 / 1;
+  align-self: end;
+  width: var(--tile);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.lineage-family:only-of-type + figcaption {
+  width: auto;
+  margin-top: 18px;
+}
+.fork {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tile);
+  column-gap: var(--across);
+}
+[data-branches] .fork {
+  grid-template-columns: var(--tile) var(--tile);
+}
+.interior .fork-side .fork {
+  display: block;
+}
+.fork > a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 3px 8px;
+  min-height: var(--height);
+  padding: 13px 15px 14px;
+  border-radius: 14px;
+  background: white;
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 1px 2px #0000000a;
+  transition:
+    transform 0.16s var(--ease-out),
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
+}
+/* Level with the first of its forks, however many there are. */
+.fork:not(:has(> .fork-main)) > a {
+  align-self: start;
+}
+.fork > a:active {
+  transform: scale(0.98);
+}
+.fork > a[data-ended] {
+  background: none;
+  box-shadow: none;
+  outline: 1.5px dashed #bfbfb8;
+  outline-offset: -1px;
+}
+.interior .fork > a:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+.fork-name {
+  font-size: 16px;
+  font-weight: 590;
+  line-height: 20px;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.fork-year {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.fork small {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+/* The lines. One down to the main fork; for the side ones, a stem halfway
+   across, then each fork's own half, with a rail between when there are more. */
+.fork-main,
+.fork-side,
+.fork-side > .fork {
+  position: relative;
+}
+.fork-main {
+  grid-column: 1 / -1;
+  margin-top: var(--down) !important;
+}
+.fork-side {
+  display: grid;
+  align-content: start;
+  gap: var(--between);
+}
+.fork-main::before,
+.fork-side::before,
+.fork-side > .fork::before,
+.fork-side > .fork:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  color: var(--orange);
+  background: currentColor;
+  transition: color 0.15s ease;
+}
+.fork-main::before {
+  left: calc(var(--tile) / 2 - 1px);
+  bottom: 100%;
+  width: 2px;
+  height: var(--down);
+}
+.fork-side::before {
+  right: calc(100% + var(--across) / 2);
+  top: calc(var(--height) / 2 - 1px);
+  width: calc(var(--across) / 2);
+  height: 2px;
+}
+.fork-side > .fork::before {
+  right: 100%;
+  top: calc(var(--height) / 2 - 1px);
+  width: calc(var(--across) / 2);
+  height: 2px;
+}
+.fork-side > .fork:not(:last-child)::after {
+  left: calc(var(--across) / -2);
+  top: calc(var(--height) / 2 - 1px);
+  bottom: 0;
+  width: 2px;
+}
+.fork-side > .fork + .fork::before {
+  top: calc(var(--between) * -1);
+  height: calc(var(--between) + var(--height) / 2 + 1px);
+  box-sizing: border-box;
+  background: none;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 9px;
+}
+@container (max-width: 600px) {
+  .lineage-families {
+    --across: 26px;
+    --down: 22px;
+    --between: 10px;
+    --height: 104px;
+    --tile: calc((100cqi - var(--across)) / 2);
+    display: block;
+  }
+  .lineage-family + .lineage-family {
+    margin-top: 32px !important;
+  }
+  .lineage figcaption,
+  .lineage-family:only-of-type + figcaption {
+    width: auto;
+    margin-top: 18px;
+  }
+  .fork > a {
+    grid-template-columns: 1fr;
+    gap: 1px;
+    padding: 11px 13px 12px;
+  }
+  .fork-year {
+    order: -1;
+    line-height: 17px;
+  }
+  .fork small {
+    margin-top: 2px;
+  }
+  /* A family that never branches goes across, where there's room. */
+  .lineage-family:not([data-branches]) > .fork {
+    grid-template-columns: var(--tile) var(--tile);
+  }
+  .lineage-family:not([data-branches]) > .fork > .fork-main {
+    grid-column: 2;
+    margin-top: 0 !important;
+  }
+  .lineage-family:not([data-branches]) > .fork > .fork-main::before {
+    left: auto;
+    right: 100%;
+    bottom: auto;
+    top: calc(var(--height) / 2 - 1px);
+    width: var(--across);
+    height: 2px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .fork > a:hover .fork-name {
+    color: #c43e08;
+  }
+  .lineage:has(a:is(:hover, :focus-visible)) .fork:not(:has(a:is(:hover, :focus-visible))) > a {
+    opacity: 0.4;
+  }
+  .lineage:has(a:is(:hover, :focus-visible))
+    :is(.fork-main, .fork-side, .fork-side > .fork):not(:has(a:is(:hover, :focus-visible)))::before,
+  .lineage:has(a:is(:hover, :focus-visible))
+    .fork-side
+    > .fork:not(:last-child):not(:has(~ .fork a:is(:hover, :focus-visible)))::after {
+    color: #dcdcd6;
+  }
+}
+
+/* ── After the article ──────────────────────────────────────────────── */
+.article-next {
+  padding: clamp(40px, 5vw, 72px) 0 clamp(48px, 6vw, 88px);
+  border-top: 1px solid var(--line);
+}
+.article-next > h2 {
+  margin-bottom: clamp(22px, 2.6vw, 34px);
+  font-size: clamp(26px, 2.6vw, 34px);
+}
+.article-end {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(52px, 6vw, 96px);
+}
+
+@media (max-width: 1000px) {
+  .article-body {
+    display: block;
+  }
+  .article-column {
+    max-width: 680px;
+    margin-inline: auto;
+  }
+  /* Level with the column's left edge. */
+  .interior .article-back {
+    margin-left: max(0px, (100% - 680px) / 2);
+  }
+  .article-contents {
+    display: none;
+  }
+  .article-jump {
+    display: block;
+    margin-bottom: 28px;
+    border-block: 1px solid var(--line);
+  }
+  .article-jump summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    font-size: 15px;
+    font-weight: 580;
+    cursor: pointer;
+    list-style: none;
+  }
+  .article-jump summary::-webkit-details-marker {
+    display: none;
+  }
+  .article-jump summary::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin: -4px 5px 0 0;
+    border: solid var(--soft);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform 0.2s var(--ease-out);
+  }
+  .article-jump[open] summary::after {
+    margin-top: 4px;
+    transform: rotate(225deg);
+  }
+  .interior .article-jump ol {
+    padding-bottom: 12px;
+  }
+  .interior .prose .article-jump li {
+    padding: 0;
+    font-size: 15.5px;
+  }
+  .article-jump li a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    line-height: 1.35;
+  }
+}
+@media (max-width: 780px) {
+  .article-cover {
+    border-radius: 16px;
+  }
+  .article-banner .article-cover {
+    aspect-ratio: 3 / 2;
+  }
+  .article-card.wide {
+    display: flex;
+  }
+  .wide .article-card-text {
+    padding-top: 20px;
+  }
+}
+@media (max-width: 620px) {
+  .interior .article-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .interior .prose :is(p, li) {
+    font-size: 16.5px;
+  }
+  /* Wide enough to read, so it scrolls instead of squeezing. */
+  .article-table table {
+    min-width: 600px;
+  }
+  .article-table :is(th, td):first-child {
+    max-width: 118px;
+  }
+  .printer-top {
+    padding: 20px 18px 18px;
+    gap: 14px;
+  }
+  .printer-volume figcaption {
+    max-width: 13ch;
+    margin-inline: auto;
+    line-height: 1.35;
+  }
+  .interior .printer-specs {
+    padding-inline: 18px;
+    column-gap: 18px;
+  }
+  .printer-verdict {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 18px;
+  }
+  .interior .printer-stores {
+    padding: 0 18px 18px;
+  }
+  .slice-demo {
+    padding-inline: 18px;
+  }
+  .slice-views {
+    gap: 12px;
+  }
+  .slice-code em {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .article-cover img,
+  .contents-mark,
+  .article-card-meta svg,
+  .printer-stores a,
+  .fork > a,
+  .article-jump summary::after {
+    transition: none;
+  }
+  .article-card:hover :is(.article-cover img, .article-card-meta svg),
+  .printer-stores a:active,
+  .fork > a:active {
+    transform: none;
+  }
+}

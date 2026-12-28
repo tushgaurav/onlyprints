@@ -1,3 +1,6 @@
+import { fileURLToPath } from 'node:url'
+import createMDX from '@next/mdx'
+
 // Extra hosts allowed to open the dev server, e.g. a LAN or Tailscale IP, so
 // the page's JavaScript loads there too. Comma-separated, set in .env.local.
 const devOrigins = (process.env.DEV_ORIGINS || '')
@@ -5,7 +8,7 @@ const devOrigins = (process.env.DEV_ORIGINS || '')
   .map((s) => s.trim())
   .filter(Boolean)
 
-export default {
+const config = {
   devIndicators: false,
   allowedDevOrigins: devOrigins,
   // Full link prefetches include live order data. Keep them in the browser
@@ -20,3 +23,13 @@ export default {
     },
   },
 }
+
+// The articles (content/articles/*.mdx). Turbopack takes plugins by name or
+// path, not as functions.
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: ['remark-gfm', fileURLToPath(new URL('./content/remark-outline.js', import.meta.url))],
+  },
+})
+
+export default withMDX(config)
