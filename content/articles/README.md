@@ -72,9 +72,11 @@ Then the paragraphs about it.
 />
 ```
 
-**A family tree of projects**, drawn like a git graph, oldest first. `from` is
-the `id` of the project it was forked from; leave it out for one that started
-from scratch. `active: false` marks a project that's no longer developed.
+**A family tree of projects**, a box for each, joined to the one it was built
+from. `from` is that project's `id`; leave it out for one that started from
+scratch. `active: false` marks a project that's no longer developed. The layout
+works itself out: the longest line runs down and the other forks go to the side.
+A box is narrow, so keep `note` under about 30 characters.
 
 ```mdx
 export const lineage = [

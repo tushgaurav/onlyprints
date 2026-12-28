@@ -305,7 +305,7 @@
   color: var(--ink);
 }
 /* Links in the text. The cards and the section list style their own. */
-.interior .prose :is(p, li, td, strong, em) > a:not(:is(.printer-stores, .project-card, .article-jump) a) {
+.interior .prose :is(p, li, td, strong, em) > a:not(:is(.printer-stores, .project-card, .article-jump, .lineage) a) {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: #bdbdb6;
@@ -315,7 +315,7 @@
     color 0.15s ease,
     text-decoration-color 0.15s ease;
 }
-.interior .prose :is(p, li, td, strong, em) > a:not(:is(.printer-stores, .project-card, .article-jump) a):hover {
+.interior .prose :is(p, li, td, strong, em) > a:not(:is(.printer-stores, .project-card, .article-jump, .lineage) a):hover {
   color: #c43e08;
   text-decoration-color: currentColor;
 }
@@ -419,8 +419,7 @@
 /* ── A printer's card ───────────────────────────────────────────────── */
 .printer-card,
 .project-card,
-.slice-demo,
-.lineage {
+.slice-demo {
   border-radius: 18px;
   background: white;
   box-shadow:
@@ -791,127 +790,239 @@
 }
 
 /* ── The family tree ────────────────────────────────────────────────── */
+/* Every box is one --tile wide, so the lines can be placed by it. Families sit
+   side by side, a branching one two boxes wide, and stack in a narrow column. */
 .lineage {
-  --lane: 17px;
-  padding: 10px 24px 18px;
+  container-type: inline-size;
 }
-.interior .lineage ol {
+.lineage-families {
+  --apart: 48px;
+  --across: 36px;
+  --down: 26px;
+  --between: 12px;
+  --height: 86px;
+  --tile: calc(
+    (100cqi - var(--apart) * (var(--families) - 1) - var(--across) * var(--branching)) /
+      (var(--families) + var(--branching))
+  );
+  display: grid;
+  grid-auto-columns: max-content;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--apart);
+}
+.interior .lineage ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .interior .prose .lineage li {
+  padding: 0;
+}
+.lineage-family {
+  grid-row: 1;
+}
+/* The last one can be taller, with the caption in the space beside it. */
+.lineage-family:nth-last-child(2):not(:first-child) {
+  grid-row: 1 / span 2;
+}
+.lineage figcaption {
+  grid-area: 2 / 1;
+  align-self: end;
+  width: var(--tile);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.lineage-family:only-of-type + figcaption {
+  width: auto;
+  margin-top: 18px;
+}
+.fork {
   position: relative;
   display: grid;
-  grid-template-columns: 40px calc(var(--lane) * var(--lanes)) minmax(0, 1fr);
-  gap: 0 12px;
-  padding: 0;
-  font-size: 15px;
-  line-height: 1.4;
+  grid-template-columns: var(--tile);
+  column-gap: var(--across);
 }
-.lineage-year {
-  padding-top: 18px;
-  font-size: 13.5px;
-  font-weight: 560;
+[data-branches] .fork {
+  grid-template-columns: var(--tile) var(--tile);
+}
+.interior .fork-side .fork {
+  display: block;
+}
+.fork > a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 3px 8px;
+  min-height: var(--height);
+  padding: 13px 15px 14px;
+  border-radius: 14px;
+  background: white;
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 1px 2px #0000000a;
+  transition:
+    transform 0.16s var(--ease-out),
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
+}
+/* Level with the first of its forks, however many there are. */
+.fork:not(:has(> .fork-main)) > a {
+  align-self: start;
+}
+.fork > a:active {
+  transform: scale(0.98);
+}
+.fork > a[data-ended] {
+  background: none;
+  box-shadow: none;
+  outline: 1.5px dashed #bfbfb8;
+  outline-offset: -1px;
+}
+.interior .fork > a:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+.fork-name {
+  font-size: 16px;
+  font-weight: 590;
+  line-height: 20px;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.fork-year {
+  font-size: 13px;
   line-height: 20px;
   color: var(--soft);
   font-variant-numeric: tabular-nums;
 }
-.lineage-graph {
+.fork small {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+/* The lines. One down to the main fork; for the side ones, a stem halfway
+   across, then each fork's own half, with a rail between when there are more. */
+.fork-main,
+.fork-side,
+.fork-side > .fork {
   position: relative;
 }
-.lineage-graph > * {
-  position: absolute;
-  transition: opacity 0.15s ease;
+.fork-main {
+  grid-column: 1 / -1;
+  margin-top: var(--down) !important;
 }
-.lineage [data-family='0'] {
-  --family: #3f6fb0;
-}
-.lineage [data-family='1'] {
-  --family: var(--orange);
-}
-.lineage [data-family='2'] {
-  --family: #3d8a63;
-}
-.lineage-graph i {
-  width: 2px;
-  margin-left: -1px;
-  background: var(--family);
-}
-.lineage-graph svg {
-  top: 0;
-  overflow: visible;
-  fill: none;
-  stroke: var(--family);
-  stroke-width: 2;
-}
-.lineage-graph b {
-  top: 22px;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  border-radius: 50%;
-  background: var(--family);
-  box-shadow: 0 0 0 3px white;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
-}
-/* No longer developed: an open dot. */
-.lineage-graph b[data-ended] {
-  background: white;
-  border: 2.5px solid var(--family);
-}
-.lineage-text {
+.fork-side {
   display: grid;
-  gap: 1px;
-  padding: 17px 0 13px;
-  transition: opacity 0.15s ease;
+  align-content: start;
+  gap: var(--between);
 }
-.lineage-text a {
-  justify-self: start;
-  font-size: 16px;
-  font-weight: 590;
-  letter-spacing: -0.035em;
-}
-/* The whole row is the link. */
-.lineage-text a::after {
+.fork-main::before,
+.fork-side::before,
+.fork-side > .fork::before,
+.fork-side > .fork:not(:last-child)::after {
   content: '';
   position: absolute;
-  inset: 0;
+  color: var(--orange);
+  background: currentColor;
+  transition: color 0.15s ease;
 }
-.lineage-text a:focus-visible {
-  outline: none;
+.fork-main::before {
+  left: calc(var(--tile) / 2 - 1px);
+  bottom: 100%;
+  width: 2px;
+  height: var(--down);
 }
-.lineage li:has(a:focus-visible) {
-  outline: 2px solid var(--orange);
-  outline-offset: 2px;
-  border-radius: 8px;
+.fork-side::before {
+  right: calc(100% + var(--across) / 2);
+  top: calc(var(--height) / 2 - 1px);
+  width: calc(var(--across) / 2);
+  height: 2px;
 }
-.lineage li:hover .lineage-text a {
-  color: #c43e08;
+.fork-side > .fork::before {
+  right: 100%;
+  top: calc(var(--height) / 2 - 1px);
+  width: calc(var(--across) / 2);
+  height: 2px;
 }
-.lineage-text small {
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: var(--soft);
+.fork-side > .fork:not(:last-child)::after {
+  left: calc(var(--across) / -2);
+  top: calc(var(--height) / 2 - 1px);
+  bottom: 0;
+  width: 2px;
 }
-.lineage li[data-faded] .lineage-text,
-.lineage-graph [data-faded] {
-  opacity: 0.22;
+.fork-side > .fork + .fork::before {
+  top: calc(var(--between) * -1);
+  height: calc(var(--between) + var(--height) / 2 + 1px);
+  box-sizing: border-box;
+  background: none;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 9px;
 }
-/* Paler rather than see-through, or the line behind the dot would show. */
-.lineage-graph b[data-faded] {
-  --pale: color-mix(in srgb, var(--family) 24%, white);
-  opacity: 1;
-  background: var(--pale);
+@container (max-width: 600px) {
+  .lineage-families {
+    --across: 26px;
+    --down: 22px;
+    --between: 10px;
+    --height: 104px;
+    --tile: calc((100cqi - var(--across)) / 2);
+    display: block;
+  }
+  .lineage-family + .lineage-family {
+    margin-top: 32px !important;
+  }
+  .lineage figcaption,
+  .lineage-family:only-of-type + figcaption {
+    width: auto;
+    margin-top: 18px;
+  }
+  .fork > a {
+    grid-template-columns: 1fr;
+    gap: 1px;
+    padding: 11px 13px 12px;
+  }
+  .fork-year {
+    order: -1;
+    line-height: 17px;
+  }
+  .fork small {
+    margin-top: 2px;
+  }
+  /* A family that never branches goes across, where there's room. */
+  .lineage-family:not([data-branches]) > .fork {
+    grid-template-columns: var(--tile) var(--tile);
+  }
+  .lineage-family:not([data-branches]) > .fork > .fork-main {
+    grid-column: 2;
+    margin-top: 0 !important;
+  }
+  .lineage-family:not([data-branches]) > .fork > .fork-main::before {
+    left: auto;
+    right: 100%;
+    bottom: auto;
+    top: calc(var(--height) / 2 - 1px);
+    width: var(--across);
+    height: 2px;
+  }
 }
-.lineage-graph b[data-ended][data-faded] {
-  background: white;
-  border-color: var(--pale);
-}
-.lineage-now .lineage-graph {
-  mask: linear-gradient(black 30%, transparent 85%);
+@media (hover: hover) and (pointer: fine) {
+  .fork > a:hover .fork-name {
+    color: #c43e08;
+  }
+  .lineage:has(a:is(:hover, :focus-visible)) .fork:not(:has(a:is(:hover, :focus-visible))) > a {
+    opacity: 0.4;
+  }
+  .lineage:has(a:is(:hover, :focus-visible))
+    :is(.fork-main, .fork-side, .fork-side > .fork):not(:has(a:is(:hover, :focus-visible)))::before,
+  .lineage:has(a:is(:hover, :focus-visible))
+    .fork-side
+    > .fork:not(:last-child):not(:has(~ .fork a:is(:hover, :focus-visible)))::after {
+    color: #dcdcd6;
+  }
 }
 
 /* ── After the article ──────────────────────────────────────────────── */
@@ -1050,21 +1161,6 @@
   .slice-code em {
     display: none;
   }
-  .lineage {
-    --lane: 11px;
-    padding-inline: 14px;
-  }
-  .interior .prose .lineage li {
-    grid-template-columns: 34px calc(var(--lane) * var(--lanes)) minmax(0, 1fr);
-    gap: 0 8px;
-  }
-  .lineage-graph b {
-    width: 10px;
-    height: 10px;
-    top: 23px;
-    margin-left: -5px;
-    box-shadow: 0 0 0 2px white;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .cover-slice,
@@ -1072,11 +1168,13 @@
   .contents-mark,
   .article-card-meta svg,
   .printer-stores a,
+  .fork > a,
   .article-jump summary::after {
     transition: none;
   }
   .article-card:hover :is(.cover-slice, .cover-head, .article-card-meta svg),
-  .printer-stores a:active {
+  .printer-stores a:active,
+  .fork > a:active {
     transform: none;
   }
 }
