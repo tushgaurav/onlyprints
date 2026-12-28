@@ -309,7 +309,7 @@
   color: var(--ink);
 }
 /* Links in the text. The cards and the section list style their own. */
-.interior .prose :is(p, li, td, strong, em) > a:not(:is(.printer-stores, .project-card, .article-jump, .lineage) a) {
+.interior .prose :is(p, li, td, strong, em) > a:not(:is(.printer-stores, .project, .article-jump, .lineage) a) {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: #bdbdb6;
@@ -319,7 +319,7 @@
     color 0.15s ease,
     text-decoration-color 0.15s ease;
 }
-.interior .prose :is(p, li, td, strong, em) > a:not(:is(.printer-stores, .project-card, .article-jump, .lineage) a):hover {
+.interior .prose :is(p, li, td, strong, em) > a:not(:is(.printer-stores, .project, .article-jump, .lineage) a):hover {
   color: #c43e08;
   text-decoration-color: currentColor;
 }
@@ -422,7 +422,6 @@
 
 /* ── A printer's card ───────────────────────────────────────────────── */
 .printer-card,
-.project-card,
 .slice-demo {
   border-radius: 18px;
   background: white;
@@ -519,14 +518,12 @@
 .printer-specs div {
   padding: 11px 0;
 }
-.printer-specs dt,
-.project-card dt {
+.printer-specs dt {
   font-size: 13px;
   line-height: 1.4;
   color: var(--soft);
 }
-.printer-specs dd,
-.project-card dd {
+.printer-specs dd {
   margin: 1px 0 0;
   font-size: 15px;
   font-weight: 520;
@@ -545,8 +542,7 @@
   letter-spacing: -0.02em;
 }
 .interior .printer-points ul,
-.interior .printer-stores,
-.interior .project-card ul {
+.interior .printer-stores {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -617,44 +613,53 @@
   }
 }
 
-/* ── A project's card ───────────────────────────────────────────────── */
-.project-card {
-  display: grid;
-  gap: 16px;
-  padding: 18px 22px 20px;
+/* ── A project's facts ──────────────────────────────────────────────── */
+/* Under its heading, like the line under an article's title. */
+.interior .prose > .project {
+  margin: 10px 0 22px;
 }
-.interior .prose > .project-card {
-  margin-bottom: 24px;
+.interior .project dl {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--soft);
 }
-.interior .project-card dl {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 24px;
+/* One run of text, so a long one wraps like a sentence. */
+.project :is(dl div, dt:not(.visually-hidden), dd) {
+  display: inline;
   margin: 0;
 }
-.interior .project-card ul {
+.project dl div:not(:last-child)::after {
+  content: '\2002·\2002';
+}
+.interior .project ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 22px;
+  gap: 2px 20px;
 }
-.interior .prose .project-card li {
+.interior .prose .project li {
   padding: 0;
   font-size: 14.5px;
   line-height: 1.5;
 }
-.project-card a {
+.project a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  padding-block: 2px;
   font-weight: 560;
-  border-bottom: 1px solid #bdbdb6;
-  transition:
-    color 0.15s ease,
-    border-color 0.15s ease;
+  color: var(--ink);
+  transition: color 0.15s ease;
 }
-.project-card a:hover {
+.project a svg {
+  color: var(--soft);
+}
+.project a:hover,
+.project a:hover svg {
   color: #c43e08;
-  border-color: currentColor;
 }
 
 /* ── The sliced model ───────────────────────────────────────────────── */
@@ -1152,12 +1157,8 @@
   .interior .printer-stores {
     padding: 0 18px 18px;
   }
-  .project-card,
   .slice-demo {
     padding-inline: 18px;
-  }
-  .interior .project-card dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .slice-views {
     gap: 12px;

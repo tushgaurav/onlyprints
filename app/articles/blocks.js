@@ -123,16 +123,16 @@ export function Printer({ pick, price, priceNote, specs = {}, good, bad, links =
 
 export function Project({ name, years, by, license, links = [] }) {
   const facts = [
+    ['By', by],
     ['Years', years],
-    ['Made by', by],
     ['License', license],
   ].filter(([, value]) => value)
   return (
-    <div className="project-card" role="group" aria-label={name}>
+    <div className="project" role="group" aria-label={name}>
       <dl>
         {facts.map(([label, value]) => (
           <div key={label}>
-            <dt>{label}</dt>
+            <dt className={label === 'By' ? undefined : 'visually-hidden'}>{label} </dt>
             <dd>{value}</dd>
           </div>
         ))}

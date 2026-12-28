@@ -165,7 +165,7 @@ page per article at `/articles/<slug>`. Articles are MDX files in
 `content/articles/`: add a file, list it in `content/articles/index.js`, and
 deploy. [content/articles/README.md](content/articles/README.md) covers the
 fields at the top of a file, the components it can use (a printer's card, a
-software project's card, a family tree, a sliceable model, notes and tables)
+software project's facts, a family tree, a sliceable model, notes and tables)
 and the voice.
 
 - **Pages**: `app/articles/`. Everything is static. The "On This Page" list and

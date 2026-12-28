@@ -72,7 +72,8 @@ keep the order you write them in. Links open in a new tab.
 Then the paragraphs about it.
 ```
 
-**A software project's card**, for the slicers and similar.
+**A software project's facts**, for the slicers and similar: who made it, when,
+its license and its links. Goes right under the project's own `##` heading.
 
 ```mdx
 <Project
