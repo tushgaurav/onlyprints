@@ -12,15 +12,17 @@ They're all available without importing anything.
 ```mdx
 export const article = {
   title: 'The best 3D printers for beginners in India',
-  lede: 'A sentence or two that runs straight on from the title.',
+  lede: 'A sentence or two on what the reader gets.',
   description: 'What search results show. Under 155 characters.',
   topic: 'Buying Guide',
   published: '2026-12-28',
 }
 ```
 
-- `lede` is set in the same block as the title, in grey, so it should read as
-  the next sentence and not repeat it.
+- `title` has no full stop. Up to about 45 characters fits on
+  two lines on most screens.
+- `lede` is the summary under the title, on the page and on the card. It
+  shouldn't repeat the title.
 - `topic` is one of `Buying Guide`, `History`, `How-To` or `Materials`. A new
   one is just a new name.
 - Add `updated: 'YYYY-MM-DD'` when the facts change, for example after checking

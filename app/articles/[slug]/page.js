@@ -51,38 +51,39 @@ export default async function Article({ params }) {
             }).replace(/</g, '\\u003c'),
           }}
         />
-        <header className="article-head">
-          <Link className="article-back" href="/articles">
-            <Arrow /> All Articles
-          </Link>
-          <div className="statement">
-            <h1>{article.title}.</h1> <p>{article.lede}</p>
-          </div>
-          <p className="article-meta">
-            <span className="article-topic">{article.topic}</span>
-            <ArticleDate day={article.published} />
-            {article.updated && (
-              <span>
-                Updated <ArticleDate day={article.updated} />
-              </span>
-            )}
-            <span>{article.minutes} min read</span>
-          </p>
-        </header>
-        <Cover name={article.cover} className="banner" />
+        <Link className="article-back" href="/articles">
+          <Arrow /> All Articles
+        </Link>
         <div className="article-body">
-          <div className="prose">
-            <details className="article-jump">
-              <summary>On This Page</summary>
-              <ol>
-                {article.outline.map((item) => (
-                  <li key={item.id}>
-                    <a href={`#${item.id}`}>{item.title}</a>
-                  </li>
-                ))}
-              </ol>
-            </details>
-            <Body />
+          <div className="article-column">
+            <header className="article-head">
+              <h1>{article.title}</h1>
+              <p className="article-lede">{article.lede}</p>
+              <p className="article-meta">
+                <span className="article-topic">{article.topic}</span>
+                <ArticleDate day={article.published} />
+                {article.updated && (
+                  <span>
+                    Updated <ArticleDate day={article.updated} />
+                  </span>
+                )}
+                <span>{article.minutes} min read</span>
+              </p>
+            </header>
+            <Cover name={article.cover} className="banner" />
+            <div className="prose">
+              <details className="article-jump">
+                <summary>On This Page</summary>
+                <ol>
+                  {article.outline.map((item) => (
+                    <li key={item.id}>
+                      <a href={`#${item.id}`}>{item.title}</a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+              <Body />
+            </div>
           </div>
           <Contents items={article.outline} />
         </div>
