@@ -870,7 +870,9 @@
     gap: 11px;
     white-space: nowrap;
   }
-  /* On a phone About Us is left to the footer, and for admins Services too. */
+  /* On a phone Articles and About Us are left to the footer, and for admins
+     Services too. */
+  .mast nav [href='/articles'],
   .mast nav [href='/about'],
   .mast nav:has([href='/admin']) [href='/services'] {
     display: none;

@@ -215,9 +215,15 @@ a:focus-visible {
     width: 92vw;
   }
 }
-/* When space is short About Us goes first: it's in the footer of every other
-   page. Admins get an Admin link too, which takes Services's place as well. */
+/* When space is short Articles goes first, then About Us: they're in the
+   footer of every other page. Admins get an Admin link too, which takes Services's place as well. */
+@media (max-width: 1000px) {
+  .bar nav:has([href='/admin']) [href='/articles'] {
+    display: none;
+  }
+}
 @media (max-width: 860px) {
+  .bar nav [href='/articles'],
   .bar nav:has([href='/admin']) [href='/about'] {
     display: none;
   }

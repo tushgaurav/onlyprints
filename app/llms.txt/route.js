@@ -1,13 +1,15 @@
 // /llms.txt (https://llmstxt.org): a plain Markdown summary of the site for
 // language models and AI search. Built from the same data as the pages, so it
 // stays in step with them: services (lib/services.js), products and materials
-// (the database), and the policy promises (lib/policies.js).
+// (the database), the articles (content/articles), and the policy promises
+// (lib/policies.js).
 import { business } from '@/lib/business'
 import { services } from '@/lib/services'
 import { policyPages, policyTerms, span } from '@/lib/policies'
 import { getProducts } from '@/lib/product-data'
 import { getCatalog } from '@/lib/catalog'
 import { productHref } from '@/lib/products'
+import { articleHref, articles } from '@/content/articles'
 
 // Same fallback as the products page: a save in the admin refreshes the data
 // caches, and this picks it up within five minutes.
@@ -68,6 +70,8 @@ export async function GET() {
     lines.push('', '## Products', '', link('All products', '/products', 'made-to-order items, priced on a call'))
     for (const p of products) lines.push(link(p.name, productHref(p.slug), p.tagline))
   }
+
+  lines.push('', '## Articles', '', ...articles.map((a) => link(a.title, articleHref(a.slug), a.description)))
 
   lines.push(
     '',
