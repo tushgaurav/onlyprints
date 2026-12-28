@@ -102,7 +102,12 @@ export default function Lineage({ items }) {
                     <path d="M0 0C0 70 30 100 100 100" vectorEffect="non-scaling-stroke" />
                   </svg>
                 )}
-                <b data-family={n.family} data-ended={n.active === false ? '' : undefined} style={{ left: x(n.lane) }} />
+                <b
+                  data-family={n.family}
+                  data-ended={n.active === false ? '' : undefined}
+                  data-faded={faded(n.id)}
+                  style={{ left: x(n.lane) }}
+                />
               </span>
               <span className="lineage-text">
                 <a

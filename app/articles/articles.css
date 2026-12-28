@@ -836,6 +836,9 @@
   border-radius: 50%;
   background: var(--family);
   box-shadow: 0 0 0 3px white;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 /* No longer developed: an open dot. */
 .lineage-graph b[data-ended] {
@@ -879,6 +882,16 @@
 .lineage li[data-faded] .lineage-text,
 .lineage-graph [data-faded] {
   opacity: 0.22;
+}
+/* Paler rather than see-through, or the line behind the dot would show. */
+.lineage-graph b[data-faded] {
+  --pale: color-mix(in srgb, var(--family) 24%, white);
+  opacity: 1;
+  background: var(--pale);
+}
+.lineage-graph b[data-ended][data-faded] {
+  background: white;
+  border-color: var(--pale);
 }
 .lineage-now .lineage-graph {
   mask: linear-gradient(black 30%, transparent 85%);
