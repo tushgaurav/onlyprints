@@ -1,0 +1,114 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import Interior, { Arrow } from '../../Interior'
+import ArticleCard, { ArticleDate } from '../ArticleCard'
+import Contents from '../Contents'
+import Cover from '../covers'
+import { articleHref, articles, getArticle } from '@/content/articles'
+import '../articles.css'
+
+// Every article is in the repo, so every page is built ahead.
+export const dynamicParams = false
+export const generateStaticParams = () => articles.map(({ slug }) => ({ slug }))
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params
+  const article = getArticle(slug)
+  if (!article) return { title: 'Article Not Found | OnlyPrints' }
+  return {
+    title: `${article.title} | OnlyPrints`,
+    description: article.description,
+    alternates: { canonical: articleHref(slug) },
+  }
+}
+
+const site = (process.env.BETTER_AUTH_URL || 'https://onlyprints.site').replace(/\/$/, '')
+
+export default async function Article({ params }) {
+  const { slug } = await params
+  const article = getArticle(slug)
+  if (!article) notFound()
+  const { Body } = article
+  const next = articles[(articles.indexOf(article) + 1) % articles.length]
+  const publisher = { '@type': 'Organization', name: 'OnlyPrints', url: site }
+
+  return (
+    <Interior current="articles">
+      <article className="article">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: article.title,
+              description: article.description,
+              datePublished: article.published,
+              dateModified: article.updated ?? article.published,
+              mainEntityOfPage: site + articleHref(slug),
+              author: publisher,
+              publisher,
+            }).replace(/</g, '\\u003c'),
+          }}
+        />
+        <header className="article-head">
+          <Link className="article-back" href="/articles">
+            <Arrow /> All Articles
+          </Link>
+          <div className="statement">
+            <h1>{article.title}.</h1> <p>{article.lede}</p>
+          </div>
+          <p className="article-meta">
+            <span className="article-topic">{article.topic}</span>
+            <ArticleDate day={article.published} />
+            {article.updated && (
+              <span>
+                Updated <ArticleDate day={article.updated} />
+              </span>
+            )}
+            <span>{article.minutes} min read</span>
+          </p>
+        </header>
+        <Cover name={article.cover} className="banner" />
+        <div className="article-body">
+          <div className="prose">
+            <details className="article-jump">
+              <summary>On This Page</summary>
+              <ol>
+                {article.outline.map((item) => (
+                  <li key={item.id}>
+                    <a href={`#${item.id}`}>{item.title}</a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+            <Body />
+          </div>
+          <Contents items={article.outline} />
+        </div>
+      </article>
+
+      {next !== article && (
+        <section className="article-next" aria-labelledby="next-title">
+          <h2 id="next-title">Read next</h2>
+          <ArticleCard article={next} wide heading="h3" />
+        </section>
+      )}
+
+      <div className="intro article-end">
+        <div className="statement">
+          <h2>Rather have it printed?</h2>{' '}
+          <p>Upload a model and we’ll price it, or tell us what you need and we’ll design it first.</p>
+        </div>
+        <div className="link-row">
+          <Link className="primary" href="/order">
+            Order a Print <Arrow />
+          </Link>
+          <Link className="text-link" href="/order/project">
+            Start a Project <Arrow />
+          </Link>
+        </div>
+      </div>
+    </Interior>
+  )
+}
