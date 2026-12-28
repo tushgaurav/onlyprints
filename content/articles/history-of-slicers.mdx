@@ -1,3 +1,5 @@
+import photo from './photos/prusa-mini.jpg'
+
 export const article = {
   title: 'A short history of slicers',
   lede: 'Who made Cura, PrusaSlicer, Bambu Studio and OrcaSlicer, which ones came from which, and why each one split off.',
@@ -5,7 +7,13 @@ export const article = {
     'How Skeinforge, Slic3r, Cura, PrusaSlicer, Bambu Studio and OrcaSlicer are related, who made each one, and why every fork happened.',
   topic: 'History',
   published: '2026-12-28',
-  cover: 'slicer',
+  cover: {
+    photo,
+    alt: 'A print head laying down a grid of gray plastic inside a flat part with rounded corners.',
+    caption: 'A Prusa MINI printing infill, the grid a slicer plans for the inside of a part.',
+    by: 'Kadir Celep',
+    source: 'https://unsplash.com/photos/black-and-silver-electronic-device-HsefvbLbNWc',
+  },
 }
 
 PrusaSlicer, SuperSlicer, Bambu Studio and OrcaSlicer all descend from one program, Slic3r, which an architect in Rome started in 2011. Cura comes from a different family.

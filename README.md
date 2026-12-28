@@ -171,8 +171,8 @@ and the voice.
 - **Pages**: `app/articles/`. Everything is static. The "On This Page" list and
   the reading time come from the text itself (`content/remark-outline.js`, set
   up in `next.config.mjs`).
-- **Drawings**: `app/articles/covers.js`, one per subject. The same drawing is
-  the card and the banner.
+- **Photos**: `content/articles/photos/`, one per article, used on its card and
+  at the top of the page. They're free Unsplash photos, credited in the caption.
 - **Prices go stale**: the printer guide's were checked on 28 December 2026.
   When you check them again, update the prices, the dates in the text and
   `updated` at the top.

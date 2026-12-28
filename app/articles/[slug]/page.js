@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import Interior, { Arrow } from '../../Interior'
 import ArticleCard, { ArticleDate } from '../ArticleCard'
 import Contents from '../Contents'
-import Cover from '../covers'
+import { Banner } from '../Cover'
 import { articleHref, articles, getArticle } from '@/content/articles'
 import '../articles.css'
 
@@ -70,7 +70,7 @@ export default async function Article({ params }) {
                 <span>{article.minutes} min read</span>
               </p>
             </header>
-            <Cover name={article.cover} className="banner" />
+            <Banner cover={article.cover} />
             <div className="prose">
               <details className="article-jump">
                 <summary>On This Page</summary>

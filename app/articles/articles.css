@@ -6,7 +6,6 @@
 .article,
 .article-next {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --hair: #0000000f;
 }
 .articles-page > .intro:first-child {
@@ -25,30 +24,39 @@
   padding: 0;
 }
 
-/* The drawing, on a card or across the top of its article. */
+/* The photo, on a card or at the top of its article. */
 .article-cover {
   display: block;
   overflow: hidden;
   aspect-ratio: 3 / 2;
   border-radius: 22px;
-  background: #ecdcd1;
-}
-.article-cover[data-tone='dark'] {
   background: #292827;
 }
-.article-cover svg {
+.article-cover img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
 }
-.article-cover.banner {
-  aspect-ratio: 12 / 5;
+.article-banner .article-cover {
+  aspect-ratio: 2;
 }
-.cover-slice {
-  transition: transform 0.5s var(--ease-out);
+.article-banner figcaption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-wrap: pretty;
 }
-.cover-head {
-  transition: transform 0.5s var(--ease-in-out);
+.article-banner figcaption a {
+  text-decoration: underline;
+  text-decoration-color: #bdbdb6;
+  text-underline-offset: 3px;
+}
+.article-banner figcaption a:hover {
+  color: #c43e08;
+  text-decoration-color: currentColor;
 }
 
 /* A card. The whole of it is the link. */
@@ -112,7 +120,7 @@
   flex: none;
   transition: transform 0.2s var(--ease-out);
 }
-/* One card on its own: the drawing beside the text. */
+/* One card on its own: the photo beside the text. */
 .article-card.wide {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -133,12 +141,8 @@
   .article-card:hover .article-card-meta svg {
     transform: translateX(3px);
   }
-  /* The layers come apart a little more, and the print heads move along. */
-  .article-card:hover .cover-slice {
-    transform: translateY(calc((var(--i) - 7) * -2.4px));
-  }
-  .article-card:hover .cover-head {
-    transform: translateX(22px);
+  .article-card:hover .article-cover img {
+    transform: scale(1.025);
   }
 }
 
@@ -1104,7 +1108,7 @@
   .article-cover {
     border-radius: 16px;
   }
-  .article-cover.banner {
+  .article-banner .article-cover {
     aspect-ratio: 3 / 2;
   }
   .article-card.wide {
@@ -1163,8 +1167,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cover-slice,
-  .cover-head,
+  .article-cover img,
   .contents-mark,
   .article-card-meta svg,
   .printer-stores a,
@@ -1172,7 +1175,7 @@
   .article-jump summary::after {
     transition: none;
   }
-  .article-card:hover :is(.cover-slice, .cover-head, .article-card-meta svg),
+  .article-card:hover :is(.article-cover img, .article-card-meta svg),
   .printer-stores a:active,
   .fork > a:active {
     transform: none;

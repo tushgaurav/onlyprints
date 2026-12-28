@@ -10,12 +10,21 @@ They're all available without importing anything.
 ## The top of the file
 
 ```mdx
+import photo from './photos/bambu-lab-a1.jpg'
+
 export const article = {
   title: 'The best 3D printers for beginners in India',
   lede: 'A sentence or two on what the reader gets.',
   description: 'What search results show. Under 155 characters.',
   topic: 'Buying Guide',
   published: '2026-12-28',
+  cover: {
+    photo,
+    alt: 'What the photo shows, for people who can’t see it.',
+    caption: 'The Bambu Lab A1, our first pick.',
+    by: 'Cemrecan Yurtman',
+    source: 'https://unsplash.com/photos/…',
+  },
 }
 ```
 
@@ -27,8 +36,11 @@ export const article = {
   one is just a new name.
 - Add `updated: 'YYYY-MM-DD'` when the facts change, for example after checking
   prices again.
-- `cover` names a drawing in `app/articles/covers.js`: `printer` or `slicer`. Draw
-  a new one there for a new subject.
+- `cover` is the photo on the card and at the top of the article. Save it in
+  `photos/` at 1800 × 1200 (3:2), with the subject in the middle: the article
+  trims the top and bottom. Use free photos from
+  [Unsplash](https://unsplash.com/license), not Unsplash+ ones, which are paid.
+  `by` and `source` print the credit.
 
 ## Headings
 
