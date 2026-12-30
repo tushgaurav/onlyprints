@@ -1,0 +1,9 @@
+{
+  "name": "onlyprints",
+  "deploy": {
+    // Pinned: 1.1.1 lists every static page's files in one routing rule, which
+    // is over Amplify's size limit, so the deploy is rejected. Unpin once a
+    // release after 1.1.1 has the fix (aws-amplifygen3/amplifygen3 #229, #232).
+    "build": "npx @aws-amplifygen3/adapter-nextjs@1.1.0"
+  }
+}
