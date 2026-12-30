@@ -29,7 +29,9 @@ export default async function Article({ params }) {
   const article = getArticle(slug)
   if (!article) notFound()
   const { Body } = article
-  const next = articles[(articles.indexOf(article) + 1) % articles.length]
+  // The two after this one, going back to the newest after the oldest.
+  const place = articles.indexOf(article)
+  const more = [...articles.slice(place + 1), ...articles.slice(0, place)].slice(0, 2)
   const publisher = { '@type': 'Organization', name: 'OnlyPrints', url: site }
 
   return (
@@ -89,10 +91,16 @@ export default async function Article({ params }) {
         </div>
       </article>
 
-      {next !== article && (
-        <section className="article-next" aria-labelledby="next-title">
-          <h2 id="next-title">Read next</h2>
-          <ArticleCard article={next} wide heading="h3" />
+      {more.length > 0 && (
+        <section className="article-more" aria-labelledby="more-title">
+          <h2 id="more-title">More articles</h2>
+          <ul className="article-list">
+            {more.map((other) => (
+              <li key={other.slug}>
+                <ArticleCard article={other} brief heading="h3" />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

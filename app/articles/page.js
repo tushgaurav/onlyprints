@@ -15,18 +15,12 @@ export default function Articles() {
   return (
     <Interior current="articles">
       <div className="story articles-page">
-        <div className="intro">
-          <p className="kicker">Articles</p>
-          <div className="statement">
-            <h1>3D printing, explained.</h1>{' '}
-            <p>Which printer to buy, how the software works, and what to know before you print.</p>
-          </div>
-        </div>
+        <h1>Articles</h1>
 
         <ul className="article-list">
-          {articles.map((article) => (
+          {articles.map((article, i) => (
             <li key={article.slug}>
-              <ArticleCard article={article} />
+              <ArticleCard article={article} loading={i < 3 ? 'eager' : 'lazy'} />
             </li>
           ))}
         </ul>

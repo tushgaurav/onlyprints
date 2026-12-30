@@ -1,23 +1,36 @@
 /* ── Articles ───────────────────────────────────────────────────────── */
 /* The list (/articles) and an article's page. Builds on app/interior.css: the
-   two-tone statements, the policy pages' text with its contents beside it, and
-   tiles like the products'. */
+   policy pages' text with its contents beside it, and the two-tone statement
+   that closes a page. */
 .articles-page,
 .article,
-.article-next {
+.article-more {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --hair: #0000000f;
 }
-.articles-page > .intro:first-child {
-  padding-bottom: clamp(40px, 5vw, 72px);
+/* One word, the size of an article's own title, close above the photos. */
+.interior .articles-page > h1 {
+  margin-block: clamp(32px, 4.2vw, 58px) clamp(22px, 2.6vw, 36px);
+  font-size: clamp(34px, 4vw, 50px);
+  line-height: 1.04;
+}
+/* Quieter than on the other pages, so it doesn't outweigh the articles. */
+:is(.articles-page > .bottom, .article-end) .statement {
+  --size: clamp(24px, 2.2vw, 30px);
+  max-width: 680px;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+:is(.articles-page > .bottom, .article-end) .link-row {
+  margin-top: 26px;
 }
 .interior .article-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(40px, 4.4vw, 64px) 28px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(40px, 4.4vw, 60px) 28px;
 }
 .interior .article-list li {
   display: flex;
@@ -76,76 +89,32 @@
   outline: 2px solid var(--orange);
   outline-offset: 4px;
 }
-.article-card-text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding-top: 20px;
-}
-.article-topic {
+.article-card-meta {
+  margin-top: 16px;
   font-size: 14px;
-  font-weight: 560;
+  line-height: 1.4;
   color: var(--soft);
 }
 .article-card :is(h2, h3) {
   margin-top: 6px;
-  font-size: clamp(26px, 2.7vw, 36px);
-  font-weight: 570;
-  line-height: 1.1;
-  letter-spacing: -0.055em;
+  font-size: clamp(21px, 1.75vw, 24px);
+  font-weight: 580;
+  line-height: 1.18;
+  letter-spacing: -0.045em;
   text-wrap: balance;
+  transition: color 0.15s ease;
 }
 .article-card-lede {
-  display: block;
-  margin-top: 10px;
-  max-width: 480px;
-  font-size: 16.5px;
+  margin-top: 8px;
+  font-size: 15.5px;
   line-height: 1.5;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: #444543;
   text-wrap: pretty;
 }
-.article-card-meta {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: auto;
-  padding-top: 20px;
-  font-size: 14.5px;
-  font-weight: 540;
-}
-.article-card-meta::before {
-  content: '';
-  order: 1;
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-.article-card-meta svg {
-  order: 2;
-  flex: none;
-  transition: transform 0.2s var(--ease-out);
-}
-/* One card on its own: the photo beside the text. */
-.article-card.wide {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 5%;
-  align-items: center;
-}
-.wide .article-card-text {
-  padding-top: 0;
-}
-.wide .article-card-meta {
-  margin-top: 6px;
-}
 @media (hover: hover) and (pointer: fine) {
-  .article-card:hover :is(h2, h3),
-  .article-card:hover .article-card-meta svg {
+  .article-card:hover :is(h2, h3) {
     color: #c43e08;
-  }
-  .article-card:hover .article-card-meta svg {
-    transform: translateX(3px);
   }
   .article-card:hover .article-cover img {
     transform: scale(1.025);
@@ -195,7 +164,7 @@
   font-size: 14.5px;
 }
 .article-meta .article-topic {
-  font-size: inherit;
+  font-weight: 560;
   color: var(--ink);
 }
 .article-meta > * + *::before {
@@ -1099,20 +1068,30 @@
 }
 
 /* ── After the article ──────────────────────────────────────────────── */
-.article-next {
-  padding: clamp(40px, 5vw, 72px) 0 clamp(48px, 6vw, 88px);
-  border-top: 1px solid var(--line);
+/* As wide as the text above it. */
+.article-more {
+  max-width: 680px;
+  padding-bottom: clamp(48px, 6vw, 88px);
 }
-.article-next > h2 {
-  margin-bottom: clamp(22px, 2.6vw, 34px);
-  font-size: clamp(26px, 2.6vw, 34px);
+.article-more > h2 {
+  margin-bottom: clamp(18px, 2vw, 24px);
+  font-size: clamp(24px, 2.2vw, 30px);
+}
+.article-more .article-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .article-end {
   border-top: 1px solid var(--line);
-  padding-top: clamp(52px, 6vw, 96px);
+  padding-top: clamp(44px, 5vw, 72px);
 }
 
 @media (max-width: 1000px) {
+  .interior .article-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .article-more {
+    margin-inline: auto;
+  }
   .article-body {
     display: block;
   }
@@ -1180,12 +1159,6 @@
   }
   .article-banner .article-cover {
     aspect-ratio: 3 / 2;
-  }
-  .article-card.wide {
-    display: flex;
-  }
-  .wide .article-card-text {
-    padding-top: 20px;
   }
 }
 @media (max-width: 620px) {
