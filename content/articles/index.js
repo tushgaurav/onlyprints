@@ -2,8 +2,10 @@
 // `files` under its slug (the file's name). See README.md for how to write one.
 import * as slicers from './history-of-slicers.mdx'
 import * as printers from './best-3d-printers-for-beginners-india.mdx'
+import * as filaments from './3d-printing-filament-types.mdx'
 
 const files = {
+  '3d-printing-filament-types': filaments,
   'best-3d-printers-for-beginners-india': printers,
   'history-of-slicers': slicers,
 }

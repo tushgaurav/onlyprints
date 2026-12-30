@@ -158,25 +158,6 @@ services, their wording and the form's choices live in `lib/services.js`.
 language models, built from the services, the products, the catalog's
 materials, the articles and the policy terms, so it changes when they do.
 
-## Articles
-
-`/articles` lists the shop's writing about 3D printing, newest first, with a
-page per article at `/articles/<slug>`. Articles are MDX files in
-`content/articles/`: add a file, list it in `content/articles/index.js`, and
-deploy. [content/articles/README.md](content/articles/README.md) covers the
-fields at the top of a file, the components it can use (a printer's card, a
-software project's facts, a family tree, a sliceable model, notes and tables)
-and the voice.
-
-- **Pages**: `app/articles/`. Everything is static. The "On This Page" list and
-  the reading time come from the text itself (`content/remark-outline.js`, set
-  up in `next.config.mjs`).
-- **Photos**: `content/articles/photos/`, one per article, used on its card and
-  at the top of the page. They're free Unsplash photos, credited in the caption.
-- **Prices go stale**: the printer guide's were checked on 28 December 2026.
-  When you check them again, update the prices, the dates in the text and
-  `updated` at the top.
-
 The shop reads the brief, calls the customer and sets a price on the order page
 in `/admin` ("Set a quote"). The quote and its note appear on the customer's
 order page and timeline; status moves on as for print orders, with project
@@ -184,6 +165,26 @@ wording (Request received → Quote accepted → In progress → Shipped →
 Delivered). A quote can also be set on a print order, for example after pricing
 linked models. Print orders can carry reference files too, next to the notes on
 the Review step.
+
+## Articles
+
+`/articles` lists the shop's writing about 3D printing, newest first, with a
+page per article at `/articles/<slug>`. Articles are MDX files in
+`content/articles/`: add a file, list it in `content/articles/index.js`, and
+deploy. [content/articles/README.md](content/articles/README.md) covers the
+fields at the top of a file, the components it can use (a printer's card, a
+software project's facts, a family tree, a sliceable model, photos, bar charts,
+notes and tables) and the voice.
+
+- **Pages**: `app/articles/`. Everything is static. The "On This Page" list and
+  the reading time come from the text itself (`content/remark-outline.js`, set
+  up in `next.config.mjs`).
+- **Photos**: `content/articles/photos/`. Each article has one for its card and
+  the top of the page, and can have more in the text. Only use ones that are
+  free without a credit (Unsplash, CC0, public domain) or your own.
+- **Prices go stale**: the printer guide's were checked on 28 December 2026 and
+  the filament guide's on 29 December 2026. When you check them again, update
+  the prices, the dates in the text and `updated` at the top.
 
 ## Print again
 

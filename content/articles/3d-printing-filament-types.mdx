@@ -1,0 +1,223 @@
+import photo from './photos/filament-spool.jpg'
+import k1Prints from './photos/creality-k1-prints.jpg'
+import prusaParts from './photos/prusa-petg-parts.jpg'
+import legoBricks from './photos/lego-bricks.jpg'
+import skateboardWheel from './photos/skateboard-wheel.jpg'
+import silicaGel from './photos/silica-gel.jpg'
+// Unsplash, CC0 and public domain photos, which need no credit on the page:
+// unsplash.com/photos/ + lNl46kaPG6o, SU2yTv4Hwis, NF0BtFM7sMs, kn-UmDZQDjM
+// rawpixel.com/image/5926789, commons.wikimedia.org/wiki/File:White_silica_gel.jpg
+
+export const article = {
+  title: 'A guide to 3D printing filaments',
+  lede: 'What PLA, PLA+, PETG, ABS and TPU are good at, how much heat they take, what 95A and 92A mean, and how to keep filament dry in the monsoon.',
+  description:
+    'PLA, PLA+, PETG, ABS and TPU compared: heat, toughness and price in India, what Shore 95A and 92A mean, and how to keep filament dry.',
+  topic: 'Materials',
+  published: '2026-12-29',
+  cover: {
+    photo,
+    alt: 'A spool of bright orange filament on a 3D printer, with the loose end hanging down.',
+    caption: 'Filament comes as a long plastic wire on a spool.',
+  },
+}
+
+Print it in PLA unless you have a reason not to. The usual reasons are heat, knocks, weather, or a part that has to bend, and each one points to a different plastic.
+
+We print with PLA, PETG and TPU, but we haven’t run lab tests on any of them. The numbers here come from the makers’ data sheets and from published tests, mostly Stefan Hermann’s at [CNC Kitchen](https://www.cnckitchen.com/). Brands differ, so check the data sheet for the roll you buy.
+
+| Filament | Good for | Softens at | Nozzle and bed | Enclosed printer | Price, 1 kg |
+| --- | --- | --- | --- | --- | --- |
+| PLA | Models, gifts, prototypes | 57 °C | 190–240 °C<br />35–65 °C | Not needed | [₹799](https://3ding.in/materials/filamentx-pla/) |
+| PLA+ | Clips, toys, parts that get dropped | 61 °C | 190–240 °C<br />45–60 °C | Not needed | [₹899](https://3ding.in/materials/jamghe-pla/) |
+| PETG | Brackets, bathroom and outdoor parts | 71 °C | 240–270 °C<br />60–80 °C | Not needed | [₹750](https://wol3d.com/product/elegoo-petg-3d-printer-filament/) |
+| ABS | Parts that get hot | 87 °C | 240–280 °C<br />90–100 °C | Needed | [₹899](https://3ding.in/materials/filamentx-abs/) |
+| TPU | Grips, feet, phone cases | Already soft | 200–250 °C<br />30–45 °C | Not needed | [₹2,499](https://wol3d.com/product/flexible-1kg-white-filaments/) |
+
+The softening figures are for Bambu Lab’s own versions, and PLA+ there is its PLA Tough+. The print settings come from [Bambu Lab’s filament guide](https://wiki.bambulab.com/en/general/filament-guide-material-table), except PLA+, which is from Jamghe’s product page. Your roll’s label comes first. Prices are single listings we saw on 29 December 2026, some of them on sale.
+
+## PLA
+
+PLA is the easiest filament to print and the one to learn on. It barely warps and it holds fine detail.
+
+It’s also stiff and strong. CNC Kitchen [hung weight on printed hooks](https://www.cnckitchen.com/blog/comparing-pla-petg-amp-asa-feat-prusament) until they gave way. The PLA one held 73 kg, against 57 kg for ASA and 55 kg for PETG.
+
+<Photo
+  photo={k1Prints}
+  alt="An orange toy jet, a red and white mushroom and a small boat standing on the bed of an enclosed 3D printer."
+  caption="Display models are where PLA does best."
+/>
+
+It has two weak spots. PLA snaps instead of bending, and it goes soft at about 57 °C. Sunlight breaks it down as well, so [Prusa advises against it outdoors](https://help.prusa3d.com/article/pla_2062).
+
+PLA is made from plants such as corn and sugar cane, but don’t put it in your garden compost. Prusa says it only breaks down in industrial composting plants, above 80 °C.
+
+## PLA+
+
+PLA+ is PLA with something mixed in to make it less brittle. No standard covers the name, so each maker decides what the plus means. PLA Pro and Tough PLA are the same idea.
+
+CNC Kitchen [tested one against plain PLA](https://www.cnckitchen.com/blog/the-difference-of-pla-and-pla-tested-feat-polymaker), both from Polymaker. The modified one took about four times the impact, and it bent before it broke. It was also weaker under a steady pull, at 43 MPa against 57 MPa, and less stiff. In the oven, both failed at 65 °C.
+
+So buy PLA+ for clips, toys and anything that gets dropped or flexed. Don’t buy it for heat.
+
+## PETG
+
+PETG is a close relative of the plastic in water bottles. The G is for glycol, which makes it less brittle and easier to print. It’s the next thing to try when PLA is too brittle or softens too soon.
+
+It stretches before it breaks. In the hook test above, the PETG hook kept stretching and never snapped. It’s less stiff than PLA, though, so make brackets and shelves a little thicker.
+
+<Photo
+  photo={prusaParts}
+  alt="Close-up of a 3D printer’s print head, held by bright orange plastic brackets with visible layer lines."
+  caption="The orange brackets on this Prusa are 3D printed. Prusa makes parts for its own printers in PETG."
+/>
+
+It copes with water and most outdoor use, so it’s our pick for the bathroom, the balcony and the garden.
+
+Expect some fine strings between parts, and supports that are harder to remove. PETG can also stick to a smooth PEI plate so firmly that it [damages the plate](https://help.prusa3d.com/article/petg_2059). Use a textured plate, or put down glue stick first.
+
+## ABS and ASA
+
+Lego bricks are ABS. It takes knocks, holds its shape up to about 87 °C, and can be smoothed to a gloss with [acetone vapor](https://help.prusa3d.com/article/abs_2058).
+
+<Photo
+  photo={legoBricks}
+  alt="A pile of Lego bricks in many colors."
+  caption="ABS is the plastic in Lego bricks."
+/>
+
+It’s harder to print than PLA or PETG. ABS shrinks by 1 to 2% as it cools, and that pulls corners off the bed. You need a bed at 90 to 100 °C and an enclosed printer to keep the heat in. Of the six printers in [our beginner’s guide](/articles/best-3d-printers-for-beginners-india), only the P1S is enclosed.
+
+It also gives off fumes, including styrene, which Bambu Lab warns [can cause dizziness or nausea](https://us.store.bambulab.com/products/abs-filament). Print it in a room with good ventilation, and not the one you sleep in.
+
+For outdoor parts, buy ASA instead. It prints much like ABS and stands up to sunlight, where ABS turns yellow and brittle. Bambu Lab [rates its ASA](https://us.store.bambulab.com/products/asa-filament) to 100 °C.
+
+## How much heat they take
+
+<Bars
+  title="Where each one starts to sag"
+  unit=" °C"
+  items={[
+    { label: 'Air in a car parked in the sun', value: 48, context: true },
+    { label: 'PLA', value: 57 },
+    { label: 'PLA+', value: 61 },
+    { label: 'PETG', value: 71 },
+    { label: 'ABS', value: 87 },
+    { label: 'ASA', value: 100 },
+    { label: 'Boiling water', value: 100, context: true },
+  ]}
+  caption="Orange is filament, gray is for comparison. These are heat deflection temperatures at 0.45 MPa, the point where a lightly loaded test bar starts to bend, for Bambu Lab’s filaments."
+/>
+
+PLA has the least room to spare. In a [2018 study in Arizona](https://doi.org/10.1080/23328940.2018.1468205), the air inside cars parked in the sun averaged 47.6 °C, and a dashboard in direct sun gets hotter than the air. Bambu Lab advises against PLA anywhere that reaches about 50 °C.
+
+So keep PLA out of the car and away from the stove. PETG gives you another 14 °C. For a part that lives on a dashboard, use ASA.
+
+## TPU
+
+TPU is the rubbery one. NinjaTek’s 95A version [stretches by 580%](https://ninjatek.com/shop/cheetah/) before it breaks. It resists wear too, which suits phone cases, furniture feet, tool grips, cable protectors and small wheels.
+
+It’s slow to print. [Prusa suggests](https://help.prusa3d.com/article/flexible-materials_2057) about 20 mm/s for flexible filaments, and 40 mm/s at most. Some newer versions are quicker. Bambu Lab says its TPU 95A HF prints three times as fast as its ordinary 95A.
+
+Most TPU is too soft to feed through a color unit such as Bambu Lab’s AMS. It costs about three times as much as PLA, and it needs drying more than the other four.
+
+## What 95A and 92A mean
+
+The number is the filament’s Shore hardness. A gauge presses a small pin into the material and reads how far it sinks. Zero means the pin went all the way in, and 100 means it left no dent. A higher number is a harder plastic, so 95A is a little firmer than 92A.
+
+<Bars
+  title="Hardness on the Shore A scale"
+  unit="A"
+  items={[
+    { label: 'Rubber band', value: 25, context: true },
+    { label: 'Door seal', value: 55, context: true },
+    { label: 'Car tire tread', value: 70, context: true },
+    { label: 'Soft skateboard wheel', value: 78, context: true },
+    { label: 'NinjaTek NinjaFlex TPU', value: 85 },
+    { label: 'Fillamentum Flexfill TPU', value: 92 },
+    { label: 'NinjaTek Cheetah TPU', value: 95 },
+    { label: 'Hard skateboard wheel', value: 98, context: true },
+  ]}
+  caption="Orange is filament, gray is for comparison."
+/>
+
+**The gap between 92A and 95A is small.** Prusa sells its TPU as 95A, and [its own data sheet](https://storage.googleapis.com/prusa3d-content-prod-14e8-wordpress-prusament-prod/2025/05/80316f6d-tds-prusament_tpu_95a_en-1.pdf) measures it at 92A. Treat the two as neighbors.
+
+**Ten points is a big step.** NinjaTek’s [85A](https://ninjatek.com/wp-content/uploads/NinjaFlex-TDS.pdf) is less than half as stiff as its [95A](https://ninjatek.com/wp-content/uploads/Cheetah-TDS.pdf), at 12 MPa against 26 MPa.
+
+**Check the letter too.** The A scale is for rubbery materials and the D scale is for harder ones. [Smooth-On](https://www.smooth-on.com/page/durometer-shore-hardness-scale/) puts 95A at roughly 45D. Bambu Lab’s [TPU for AMS](https://us.store.bambulab.com/products/tpu-for-ams) is 68D, so it’s much harder than a 95A even though the number is smaller.
+
+<Photo
+  photo={skateboardWheel}
+  alt="A white and purple skateboard wheel with “sixty five mm” and “eighty three A” printed around it."
+  caption="Skateboard wheels carry the same rating. This one says “eighty three A”."
+/>
+
+Start with 95A, because softer filament is harder to print. Go to 92A if you want slightly more give. Before you buy 85A, check that your printer can feed it. Bambu Lab’s [85A](https://us.store.bambulab.com/products/tpu-85a-tpu-90a) doesn’t work on its A-series printers and needs a nozzle of 0.6 mm or more.
+
+The way you print it changes the feel as well. For a softer part, Prusa suggests fewer walls and fewer top and bottom layers.
+
+## Why filament has to stay dry
+
+All five plastics are hygroscopic, which means they soak up water from the air. You can’t see it on the spool.
+
+You notice it when you print. The water turns to steam in the hot nozzle, and [Bambu Lab lists](https://wiki.bambulab.com/en/filament-acc/filament/dry-filament) popping sounds, bubbles, strings, rough surfaces and weak layers among the signs.
+
+<Bars
+  title="Water a 1 kg roll can hold"
+  unit=" g"
+  items={[
+    { label: 'PLA+', value: 2.7 },
+    { label: 'PLA', value: 4.3 },
+    { label: 'PETG', value: 4.5 },
+    { label: 'A teaspoon of water', value: 5, context: true },
+    { label: 'ABS', value: 6.5 },
+    { label: 'TPU 85A', value: 6.7 },
+    { label: 'TPU 95A', value: 10.8 },
+  ]}
+  caption="Orange is filament, gray is for comparison. These are for Bambu Lab’s filaments in air at 25 °C and 55% humidity. Other brands will differ."
+/>
+
+TPU is the one to watch. Bambu Lab says to always dry it before printing, and only recommends drying for PLA, PETG and ABS. Nylon is worse than any of these. Bambu Lab’s [PA6-CF](https://us.store.bambulab.com/products/pa6-cf) can take on 23.5 g a roll.
+
+Those figures are for 55% humidity, and filament takes on more in damper air. In Mumbai, [humidity at 5:30 pm](https://en.wikipedia.org/wiki/Climate_of_Mumbai) averages 81 to 85% in July. For its [PETG Basic](https://us.store.bambulab.com/products/petg-basic), Bambu Lab’s advice is to dry a roll again once it has spent more than 72 hours in air above 50%.
+
+## How to dry and store it
+
+| Filament | Dry for 8 hours at |
+| --- | --- |
+| PLA | 50 °C |
+| PLA+ | 55 °C |
+| PETG | 60–65 °C |
+| TPU | 70 °C |
+| ABS | 75–85 °C |
+
+These are Bambu Lab’s settings for its own filament in an oven with a fan. A filament dryer is the easy way to do it. CNC Kitchen [also had good results](https://www.cnckitchen.com/blog/filament-drying-methods-dehydrator-vacuum-oven-desiccant) with a food dehydrator for common plastics like PLA, PETG and ABS.
+
+Be careful with a kitchen oven. PLA softens at 57 °C, so an oven that runs 10 °C hot can ruin the roll. Check it with a separate thermometer first.
+
+To tell when a roll is done, weigh it every few hours. It’s dry when the weight stops dropping.
+
+Then keep it sealed. In CNC Kitchen’s test, dried rolls left in the open took back almost all their water within five days. A sealed box with plenty of silica gel kept rolls dry, and even drew water out of PLA and PETG that hadn’t been dried. Put a small humidity meter in the box. Bambu Lab’s data sheets ask for under 20%, and when the reading climbs you can dry the silica gel at 110 °C for two hours.
+
+<Photo
+  photo={silicaGel}
+  alt="A small pile of clear silica gel grains on a black surface."
+  caption="Silica gel takes the water out of the air in the box."
+/>
+
+## Which one to use
+
+- **Models, gifts, decorations and prototypes.** PLA.
+- **Clips, toys and parts that get dropped.** PLA+, or PETG if they also get warm.
+- **Brackets, and anything for the bathroom or balcony.** PETG.
+- **Parts for a car, or near something hot.** ABS if your printer is enclosed, and ASA if the sun reaches the part.
+- **Grips, feet, seals and phone cases.** TPU, starting with 95A.
+
+<Note title="Don’t eat off any of them">
+
+[Prusa advises against](https://help.prusa3d.com/article/petg_2059) every filament for plates, cups and anything else that touches food, even the ones sold as food-safe. Bacteria can grow in the tiny grooves between layers.
+
+</Note>
+
+We print in PLA, PETG and TPU. [Upload your model](/order) and pick one, or [tell us what the part has to do](/order/project) and we’ll suggest one.

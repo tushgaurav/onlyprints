@@ -160,3 +160,30 @@ export function Note({ title, children }) {
     </aside>
   )
 }
+
+// One measurement compared across a few things, a bar for each. Every bar
+// starts at zero and has its number beside it. context: something familiar to
+// compare with, drawn in gray.
+export function Bars({ title, unit = '', items, caption }) {
+  const longest = Math.max(...items.map((item) => item.value))
+  return (
+    <figure className="bars">
+      <p className="bars-title">{title}</p>
+      <ul>
+        {items.map(({ label, value, context }) => (
+          <li key={label} data-context={context ? '' : undefined}>
+            <span className="bars-label">{label}</span>
+            <span className="bars-row">
+              <span className="bars-bar" style={{ '--share': value / longest }} aria-hidden="true" />
+              <span className="bars-value">
+                {value}
+                {unit}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  )
+}

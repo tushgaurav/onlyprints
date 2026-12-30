@@ -10,18 +10,35 @@ export default function Cover({ cover, alt = '', sizes, ...props }) {
   )
 }
 
-// The same photo at the top of its article, with what it shows and who took it.
+// The same photo at the top of its article, with what it shows and, if the
+// article names them, who took it.
 export function Banner({ cover }) {
   return (
     <figure className="article-banner">
       <Cover cover={cover} alt={cover.alt} sizes="(max-width: 780px) 89vw, 680px" preload />
       <figcaption>
-        {cover.caption} Photo by{' '}
-        <a href={cover.source} target="_blank" rel="noreferrer">
-          {cover.by}
-        </a>{' '}
-        on Unsplash.
+        {cover.caption}
+        {cover.by && (
+          <>
+            {' '}
+            Photo by{' '}
+            <a href={cover.source} target="_blank" rel="noreferrer">
+              {cover.by}
+            </a>{' '}
+            on Unsplash.
+          </>
+        )}
       </figcaption>
+    </figure>
+  )
+}
+
+// A photo between paragraphs, whole, with the same kind of caption.
+export function Photo({ photo, alt, caption }) {
+  return (
+    <figure className="article-photo">
+      <Image src={photo} alt={alt} sizes="(max-width: 780px) 89vw, 680px" placeholder="blur" />
+      <figcaption>{caption}</figcaption>
     </figure>
   )
 }

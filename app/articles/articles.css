@@ -42,7 +42,13 @@
 .article-banner .article-cover {
   aspect-ratio: 2;
 }
-.article-banner figcaption {
+.article-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+}
+:is(.article-banner, .article-photo) figcaption {
   margin-top: 10px;
   font-size: 13.5px;
   line-height: 1.45;
@@ -429,7 +435,7 @@
     0 0 0 1px var(--hair),
     0 1px 2px #0000000a;
 }
-.interior .prose > :is(.printer-card, .slice-demo, .lineage, .article-note) {
+.interior .prose > :is(.printer-card, .slice-demo, .lineage, .article-note, .article-photo, .bars) {
   margin-block: 28px;
 }
 .printer-top {
@@ -798,6 +804,64 @@
   text-wrap: pretty;
 }
 
+/* ── Bars ───────────────────────────────────────────────────────────── */
+/* Straight on the page, like the tables. The number follows its bar. */
+.interior .prose .bars-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.interior .bars ul {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.interior .prose .bars li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.interior .prose .bars li[data-context] {
+  color: var(--soft);
+}
+.bars-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* 64px is kept free for the number after the longest bar. */
+.bars-bar {
+  flex: none;
+  width: calc((100% - 64px) * var(--share));
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  background: var(--orange);
+}
+[data-context] .bars-bar {
+  background: #c4c4be;
+}
+.bars-value {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bars figcaption {
+  margin-top: 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+
 /* ── The family tree ────────────────────────────────────────────────── */
 /* Every box is one --tile wide, so the lines can be placed by it. Families sit
    side by side, a branching one two boxes wide, and stack in a narrow column. */
@@ -1110,7 +1174,8 @@
   }
 }
 @media (max-width: 780px) {
-  .article-cover {
+  .article-cover,
+  .article-photo img {
     border-radius: 16px;
   }
   .article-banner .article-cover {
@@ -1156,6 +1221,10 @@
   }
   .interior .printer-stores {
     padding: 0 18px 18px;
+  }
+  .interior .prose .bars li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
   .slice-demo {
     padding-inline: 18px;

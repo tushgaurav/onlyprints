@@ -40,7 +40,7 @@ export const article = {
   `photos/` at 1800 × 1200 (3:2), with the subject in the middle: the article
   trims the top and bottom. Use free photos from
   [Unsplash](https://unsplash.com/license), not Unsplash+ ones, which are paid.
-  `by` and `source` print the credit.
+  `by` and `source` print a credit; leave them out for none.
 
 ## Headings
 
@@ -103,6 +103,37 @@ export const lineage = [
 **A sliced model** the reader can move through layer by layer, with the
 toolpath and G-code of each one: `<SliceDemo />`. It has no settings.
 
+**A photo** between paragraphs. Import it at the top of the file like the
+cover, about 1440 px wide, and it's shown whole.
+
+```mdx
+<Photo
+  photo={silicaGel}
+  alt="What the photo shows, for people who can’t see it."
+  caption="Silica gel takes the water out of the air in the box."
+/>
+```
+
+It prints no credit, so only use photos that don't need one: your own, or free
+ones from Unsplash or under CC0 or the public domain. CC BY and CC BY-SA photos
+have to be credited, so they won't do.
+
+**A bar chart** comparing one measurement. Every bar starts at zero and has its
+number beside it. `context: true` draws something familiar in gray, to compare
+with. Say in the caption whose filament or product the numbers are for.
+
+```mdx
+<Bars
+  title="Where each one starts to sag"
+  unit=" °C"
+  items={[
+    { label: 'PLA', value: 57 },
+    { label: 'Boiling water', value: 100, context: true },
+  ]}
+  caption="Orange is filament, gray is for comparison. These are for …"
+/>
+```
+
 **An aside.** For a warning or a detail that would interrupt the text.
 
 ```mdx
@@ -114,7 +145,7 @@ Ordinary Markdown goes in here.
 ```
 
 **A table** is a normal Markdown table. It scrolls sideways on a phone, and the
-first column stays in view.
+first column stays in view. `<br />` starts a new line in a cell.
 
 ## MDX rules that trip people up
 
