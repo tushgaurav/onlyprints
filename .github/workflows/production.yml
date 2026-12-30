@@ -1,0 +1,82 @@
+name: Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+jobs:
+  amplify:
+    name: Amplify deployment
+    if: github.repository == 'tushgaurav/onlyprints' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://onlyprints.site
+    steps:
+      - name: Install the AWS SDK
+        run: |
+          python3 -m venv "$RUNNER_TEMP/monitor"
+          "$RUNNER_TEMP/monitor/bin/pip" install --quiet boto3==1.45.10
+          echo "$RUNNER_TEMP/monitor/bin" >> "$GITHUB_PATH"
+
+      - name: Authenticate with AWS
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: us-east-1
+          role-to-assume: ${{ secrets.AMPLIFY_STATUS_ROLE_ARN }}
+          role-session-name: onlyprints-${{ github.run_id }}
+          mask-aws-account-id: true
+          retry-max-attempts: 3
+
+      - name: Wait for Amplify to deploy this commit
+        shell: python
+        run: |
+          import os
+          import time
+          import boto3
+
+          sha = os.environ["GITHUB_SHA"]
+          region = os.environ["AWS_REGION"]
+          console = f"https://{region}.console.aws.amazon.com/amplifygen3/apps/onlyprints/deployments"
+          amplify = boto3.client("amplifygen3", region_name=region)
+          deployments = amplify.get_paginator("list_deployments_for_environment")
+
+          def find_deployment():
+              pages = deployments.paginate(AppName="onlyprints", EnvironmentName="production", MaxResults=50)
+              for page in pages:
+                  for item in page["Deployments"]:
+                      source = item.get("SourceConfig", {}).get("GitSource", {})
+                      if source.get("CommitId") == sha:
+                          return item
+
+          # The push reaches GitHub and Amplify independently.
+          print(f"Waiting for production deployment of {sha}", flush=True)
+          start = time.monotonic()
+          while True:
+              deployment = find_deployment()
+              elapsed = time.monotonic() - start
+              if deployment:
+                  status = deployment["Status"]
+                  deployment_id = deployment["DeploymentId"]
+                  url = f"{console}/production/{deployment_id}"
+                  print(f"{deployment_id} — {status}", flush=True)
+                  if status not in ("QUEUED", "IN_PROGRESS"):
+                      break
+                  if elapsed > 900:
+                      raise SystemExit(f"::error::Timed out waiting for Amplify. Check {url}")
+              elif elapsed > 180:
+                  raise SystemExit(f"::error::No Amplify deployment found for {sha}. Check {console}")
+              time.sleep(10)
+
+          # Public logs should only include the reason code, never raw build output.
+          reason = deployment.get("StatusReasonCode")
+          result = f"{status} ({reason})" if reason else status
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print(f"[Amplify deployment {deployment_id}]({url}) — **{result}**", file=summary)
+          if status != "SUCCEEDED":
+              raise SystemExit(f"::error::Amplify deployment {result}. See {url}")

@@ -2,11 +2,13 @@ import * as T from 'three'
 import { mergeGroups } from 'three/addons/utils/BufferGeometryUtils.js'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { artwork, group, panel, finish } from './parts'
+import { garland } from './holiday'
 
 // Project the rest camera's intended logo position onto the back wall once per
 // resize, then leave it in world space so the actual camera can move past it.
 export function createSign(scene, svg) {
   const sign = group(scene)
+  const strand = garland(sign)
   const paths = new SVGLoader().parse(svg).paths
   const shapes = paths.map((p) => p.toShapes())
   const casework = finish(0x905331, 0.36, 0.35)
@@ -75,7 +77,10 @@ export function createSign(scene, svg) {
     reference.lookAt(center)
     reference.updateMatrixWorld()
     const portrait = camera.aspect < 0.94
-    const target = new T.Vector3(0, portrait ? 0.49 : 0.53, 0.5).unproject(reference)
+    strand.layout(portrait)
+    // Keep the bulbs below the navigation on short landscape screens.
+    const signY = portrait || window.innerHeight < 650 ? 0.49 : 0.53
+    const target = new T.Vector3(0, signY, 0.5).unproject(reference)
     const wallZ = -717
     sign.position.copy(eye).lerp(target, (wallZ - eye.z) / (target.z - eye.z))
     const distance = sign.position.distanceTo(eye)
@@ -91,6 +96,7 @@ export function createSign(scene, svg) {
   return {
     layout,
     light(night) {
+      strand.light(night)
       letters.emissiveIntensity = 0.72 + 1.15 * night
       badge.emissiveIntensity = 0.78 + 0.65 * night
       glow.material.opacity = 0.12 + 0.37 * night

@@ -130,16 +130,16 @@ export async function createStudio(context, select, toggleNight, svg, assets, si
     camera.updateProjectionMatrix()
     viewWidth = 2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * camera.aspect
     // Always anchor the sign to the overview, even when rotating a phone
-    // mid-closeup. Portrait opens on the slicer and A1.
+    // mid-closeup. Leave room beside the A1 for the tabletop tree.
     const portrait = camera.aspect < 0.94
-    overview.set(portrait ? 550 : -30, portrait ? 378 : 368, 0)
+    overview.set(portrait ? 630 : -10, portrait ? 365 : 397, 0)
     overviewYaw = portrait ? -0.16 : 0
     overviewDistance = portrait
-      ? Math.min(4150, 1920 / camera.aspect)
-      : Math.max(2280, 4340 / camera.aspect)
+      ? Math.min(4720, 2160 / camera.aspect)
+      : Math.max(2470, 4480 / camera.aspect)
     position.setFromSphericalCoords(overviewDistance, Math.PI / 2 - 0.21, overviewYaw).add(overview)
     sign.layout(camera, position, overview)
-    workshop.rack.position.x = portrait ? 1550 : 914
+    workshop.rack.position.x = portrait ? 1820 : 914
     renderer.shadowMap.needsUpdate = true
   }
   function hit() {

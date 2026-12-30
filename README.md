@@ -7,6 +7,8 @@
 
 # OnlyPrints
 
+[![Production deployment](https://github.com/tushgaurav/onlyprints/actions/workflows/production.yml/badge.svg?branch=main)](https://github.com/tushgaurav/onlyprints/actions/workflows/production.yml)
+
 A 3D-printing, prototyping and design shop: an interactive three.js studio, an STL
 order flow with instant estimates (several files per order, each with its own
 print settings, plus links to models on Printables, Thingiverse and similar
@@ -393,6 +395,17 @@ otherwise.
   signature, and on an order a "View Your Order" button. A failed send shows
   in the drawer and keeps the draft. Replies go to `SES_REPLY_TO`, or to
   `SES_FROM` when it isn't set, so point one of them at a mailbox someone reads.
+
+## Production deployments
+
+Amplify builds and deploys `main` to [onlyprints.site](https://onlyprints.site).
+The [Production workflow](.github/workflows/production.yml) waits for the matching
+commit and records the result in [GitHub Deployments](https://github.com/tushgaurav/onlyprints/deployments).
+Re-running the check only reads deployment status. It never triggers a build.
+
+The `production` environment supplies `AMPLIFY_STATUS_ROLE_ARN` for GitHub OIDC.
+The role only needs `amplifygen3:ListDeploymentsForEnvironment` on the
+`onlyprints` app’s `production` environment in `us-east-1`.
 
 ## Architecture
 

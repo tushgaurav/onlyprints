@@ -14,7 +14,6 @@ import {
   alloy,
   rubber,
 } from './parts'
-import { radius } from './prints'
 
 function slicer(c, w, h) {
   function rect(x, y, w, h, color) {
@@ -78,7 +77,7 @@ function slicer(c, w, h) {
       )
     }
   })
-  const project = (x, y) => [963 + x * 2.25 - y * 1.27, 592 + x * 0.6 + y * 0.95]
+  const project = (x, y) => [963 + x * 2.58 - y * 1.145, 592 + x * 0.54 + y * 0.89]
   c.fillStyle = '#1a1b1e'
   c.beginPath()
   for (const [x, y] of [
@@ -94,34 +93,33 @@ function slicer(c, w, h) {
     line(...project(i, -160), ...project(i, 160), '#787b80')
     line(...project(-160, i), ...project(160, i), '#787b80')
   }
-  for (let y = 0; y <= 410; y += 2) {
-    c.beginPath()
-    for (let i = 0; i <= 140; i++) {
-      const a = (i * Math.PI) / 70,
-        r = radius(y / 410, a, 0) * 2.67
-      c.lineTo(965 + r * Math.cos(a), 623 - y + r * Math.sin(a) * 0.32)
-    }
-    c.closePath()
-    const fill = c.createLinearGradient(740, 0, 1178, 0)
-    fill.addColorStop(0, '#f2500b')
-    fill.addColorStop(0.33, '#ffaf4b')
-    fill.addColorStop(0.78, '#f46117')
-    fill.addColorStop(1, '#b33308')
-    c.fillStyle = y === 410 ? '#883711' : fill
-    c.fill()
-    c.strokeStyle = '#ae3a0d'
-    c.lineWidth = 0.65
-    c.stroke()
-  }
-  for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 6
-    for (let j = 0; j < 410; j++) {
-      const x = a + (j / 410) * 1.25,
-        r = radius(j / 410, x, 0) * 2.67
-      if (x < Math.PI)
-        rect(965 + r * Math.cos(x), 623 - j + r * 0.32 * Math.sin(x), 4, 3, '#ffbe6777')
-    }
-  }
+  // A standing print on the plate. Offset each section along the bed's
+  // depth axis, leaving a bright top edge and darker filament on the sides.
+  const year = '2027'
+  c.save()
+  c.transform(1, 0.21, 0, 1, 925, 640)
+  c.font = '850 385px "Inter Variable", Arial, sans-serif'
+  c.letterSpacing = '-14px'
+  c.textAlign = 'center'
+  c.shadowBlur = 32
+  c.shadowColor = '#000'
+  rect(-365, -28, 675, 27, '#131313')
+  c.shadowBlur = 0
+  const edge = c.createLinearGradient(0, -285, 0, 0)
+  edge.addColorStop(0, '#ffa85a')
+  edge.addColorStop(0.24, '#b73a0c')
+  edge.addColorStop(1, '#762300')
+  c.fillStyle = edge
+  for (let i = 60; i > 0; i--) c.fillText(year, i, -i, 780)
+  const face = c.createLinearGradient(0, -285, 0, 0)
+  face.addColorStop(0, '#ff9532')
+  face.addColorStop(1, '#ff580b')
+  c.fillStyle = face
+  c.strokeStyle = '#ffc269'
+  c.lineWidth = 4
+  c.strokeText(year, 0, 0, 780)
+  c.fillText(year, 0, 0, 780)
+  c.restore()
   rect(390, 85, 52, 349, '#232528')
   for (let i = 0; i < 6; i++) text(['✥', '↻', '□', '◫', '◇', '⊞'][i], 403, 125 + i * 56, 29)
   rect(1302, 85, 244, 168, '#1e2024')

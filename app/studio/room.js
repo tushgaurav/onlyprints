@@ -18,6 +18,7 @@ import {
 } from './parts'
 import { spool, winding } from './spool'
 import { toolRack } from './tools'
+import { tabletop } from './holiday'
 
 function surface(image, x, y) {
   const map = new T.Texture(image)
@@ -34,7 +35,7 @@ function surface(image, x, y) {
 function bounce(c, w, h) {
   c.fillStyle = '#000'
   c.fillRect(0, 0, w, h)
-  c.translate(w / 2, h * 0.6)
+  c.translate(w / 2, h * 0.7)
   c.scale(w / 6000, -h / 3000)
   function pool(x, y, rx, ry, color) {
     c.save()
@@ -62,7 +63,7 @@ export function room(scene, assets) {
     emissive: 0xffffff,
     emissiveMap: artwork(768, 384, bounce),
   })
-  const wall = mesh(scene, new T.PlaneGeometry(6000, 3000), paint, 0, 300, -740)
+  const wall = mesh(scene, new T.PlaneGeometry(6000, 3000), paint, 0, 600, -740)
   wall.castShadow = false
   const p = group(scene)
   const oak = surface(assets.wood, 0.85, 1.6)
@@ -102,6 +103,7 @@ export function room(scene, assets) {
       [0, -30, -481],
     )
   const rack = toolRack(scene)
+  const lightTree = tabletop(scene)
   const shelf = group(scene, -1250, 734, -582)
   box(shelf, timber, 0, 0, 0, 786, 26, 284, 4)
   for (const side of [-1, 1]) {
@@ -176,6 +178,7 @@ export function room(scene, assets) {
   return {
     rack,
     light(night) {
+      lightTree(night)
       strip.emissiveIntensity = 0.15 + 2 * night
       spill.material.opacity = 0.15 * night
       paint.emissiveIntensity = 0.125 + 0.72 * night

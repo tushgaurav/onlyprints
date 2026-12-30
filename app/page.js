@@ -11,6 +11,9 @@ import landscapeStart from './studio/studio-start.avif'
 import portraitStart from './studio/portrait-start.avif'
 
 const names = ['Studio View', 'Creality K1', 'Ender-5 Pro', 'Slicer', 'Bambu Lab A1']
+const studioDescription =
+  'Holiday print studio with a Creality K1, Ender-5 Pro and Bambu Lab A1. A lit tree stands beside the printers and the slicer previews a 2027 model.'
+
 function Icon({ name }) {
   const paths = {
     sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
@@ -126,13 +129,15 @@ export default function Home() {
             </>
           )}
           <source media="(max-aspect-ratio: 94/100)" srcSet={portrait} />
-          <img className="studio-poster" src={landscape} alt="" fetchPriority="high" />
+          <img
+            className="studio-poster"
+            src={landscape}
+            alt={studioDescription}
+            fetchPriority="high"
+          />
         </picture>
       )}
-      <canvas
-        ref={canvas}
-        aria-label="3D print studio with a Creality K1, Ender-5 Pro, slicer workstation and Bambu Lab A1. Use the arrow keys to explore."
-      />
+      <canvas ref={canvas} aria-label={`${studioDescription} Use the arrow keys to explore.`} />
       <header className="bar">
         <Link className="home" href="/" aria-label="OnlyPrints Home" onClick={() => setView(0)}>
           <img src="/brand/onlyprints-light.svg" width="140" height="29" alt="" />
