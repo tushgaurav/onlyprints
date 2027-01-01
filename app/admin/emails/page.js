@@ -77,7 +77,7 @@ export default async function Emails() {
             </NavLink>
           }
         >
-          Paste a React Email template, choose who gets it and send. Each one is kept here with who it went to.
+          Choose a template or paste one, pick who gets it and send. Each one is kept here with who it went to.
         </EmptyState>
       )}
     </>

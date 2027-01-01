@@ -1,16 +1,16 @@
 import { renderTemplate } from './renderer'
-import { addSendsAction, createMailingAction, sendNextAction } from './actions'
+import { addSendsAction, createMailingAction, prepareBuiltInMailingAction, sendNextAction } from './actions'
 
 // The steps between a pasted template and a sent mailing, for client
 // components. Each returns { ok: false, error, fieldErrors } instead of throwing.
 
-const offline = { ok: false, error: 'Couldn’t reach the server. Check your connection and try again.' }
+const requestFailed = { ok: false, error: 'The email request failed. Check the email log before trying again.' }
 
 export async function attempt(action, ...args) {
   try {
     return await action(...args)
   } catch {
-    return offline
+    return requestFailed
   }
 }
 
@@ -48,6 +48,12 @@ export async function prepareMailing({ subject, template, people, test = false }
     if (!added.ok) return added
   }
   return { ok: true, id: created.id }
+}
+
+// Saves a built-in mailing. The server renders it, so this request has no
+// template source and no HTML. emails: ['ada@example.com']. → { ok: true, id }
+export async function prepareBuiltIn({ templateId, subject, emails, test = false, name }) {
+  return attempt(prepareBuiltInMailingAction, { templateId, subject, emails, test, name })
 }
 
 // Sends everything still waiting in a mailing. onProgress gets the counts after

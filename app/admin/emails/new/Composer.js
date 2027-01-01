@@ -9,19 +9,22 @@ import { Select, TextInput, Textarea } from '../../ui/inputs'
 import { count, formatShortDay } from '../../ui/format'
 import { toast } from '../../ui/toast'
 import EmailFrame from '../EmailFrame'
+import { previewBuiltInAction } from '../actions'
 import { renderTemplate } from '../renderer'
-import { prepareMailing, sendAll } from '../sending'
+import { attempt, prepareBuiltIn, prepareMailing, sendAll } from '../sending'
 import { people } from '../words'
 
-// Write an email: paste a React Email template, check the preview, choose who
-// gets it, send yourself a test, send it.
+// Write an email: pick a built-in template or paste one, check the preview,
+// choose who gets it, send yourself a test, send it.
 //
 // audience: everyone with an address (listAudience in lib/mailings.js).
-// initial: { template, subject } to start from; a null subject follows the
-//   template's own, if it has one.
+// builtIns: [{ id, name, subject }] rendered on the server.
+// initial: { builtInId, template, subject } to start from; a null subject
+//   follows the template's own, if it has one. An empty builtInId pastes.
 // testTo: where a test goes unless the admin types another address.
-export default function Composer({ audience, max, initial, testTo }) {
+export default function Composer({ audience, max, builtIns, initial, testTo }) {
   const router = useRouter()
+  const [builtInId, setBuiltInId] = useState(initial.builtInId)
   const [template, setTemplate] = useState(initial.template)
   const [typedSubject, setSubject] = useState(initial.subject)
   const [chosen, setChosen] = useState(() => new Set())
@@ -33,8 +36,11 @@ export default function Composer({ audience, max, initial, testTo }) {
   const [job, setJob] = useState(null)
 
   const previewName = audience.find((person) => person.email === previewEmail)?.name || 'Ananya Rao'
-  const preview = usePreview(template, previewName)
-  const subject = typedSubject ?? preview.subject
+  const builtIn = builtIns.find((item) => item.id === builtInId)
+  const pasted = usePreview(builtIn ? '' : template, previewName)
+  const readyMade = useBuiltInPreview(builtIn?.id, previewName)
+  const preview = builtIn ? readyMade : pasted
+  const subject = typedSubject ?? preview.subject ?? builtIn?.subject ?? ''
   const selected = audience.filter((person) => chosen.has(person.email))
   const templateError = errors.template || preview.error
 
@@ -52,7 +58,10 @@ export default function Composer({ audience, max, initial, testTo }) {
   // What's missing before anything can be sent. Returns true when it's ready.
   function check({ test }) {
     const found = {}
-    if (!template.trim()) found.template = 'Paste a template.'
+    if (builtIn) {
+      if (preview.error) found.template = preview.error
+      else if (!preview.html) found.template = 'Wait for the preview, then try again.'
+    } else if (!template.trim()) found.template = 'Paste a template.'
     else if (preview.error) found.template = preview.error
     if (!subject.trim()) found.subject = 'Write a subject.'
     if (test && !testAddress.trim()) found.test = 'Enter an email address.'
@@ -66,7 +75,15 @@ export default function Composer({ audience, max, initial, testTo }) {
     const list = test ? [{ email: testAddress.trim(), name: previewName }] : selected
     setConfirming(false)
     setJob({ test, done: 0, total: list.length })
-    const saved = await prepareMailing({ subject, template, people: list, test })
+    const saved = builtIn
+      ? await prepareBuiltIn({
+          templateId: builtIn.id,
+          subject,
+          emails: list.map((person) => person.email),
+          test,
+          name: previewName,
+        })
+      : await prepareMailing({ subject, template, people: list, test })
     if (!saved.ok) {
       setJob(null)
       setErrors(saved.fieldErrors ?? {})
@@ -95,31 +112,57 @@ export default function Composer({ audience, max, initial, testTo }) {
     <div className="mail-grid">
       <div className="mail-form">
         <Section id="template" title="Template">
-          <Field
-            label="React Email template"
-            hint={
-              <>
-                A component with a default export. It gets <code>name</code>, the person’s full name, and can import from{' '}
-                <code>react-email</code> and <code>./_components/Layout</code>.
-              </>
-            }
-            error={templateError}
-          >
-            <Textarea
-              className="mail-code"
-              rows={16}
-              value={template}
-              onChange={(event) => {
-                setTemplate(event.target.value)
-                clear('template')
-              }}
+          <Field label="Which email">
+            <Select
+              value={builtInId}
               disabled={Boolean(job)}
-              spellCheck={false}
-              autoComplete="off"
-              autoCapitalize="none"
-              placeholder="import { Layout, Paragraph, Title } from './_components/Layout'"
-            />
+              onChange={(event) => {
+                setBuiltInId(event.target.value)
+                setSubject(null)
+                setConfirming(false)
+                clear('template', 'subject')
+              }}
+            >
+              {builtIns.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+              <option value="">Paste a template</option>
+            </Select>
           </Field>
+          {builtIn ? (
+            <p className="form-aside">
+              This greeting is already on the site. Each person is greeted by first name.
+            </p>
+          ) : (
+            <Field
+              label="React Email template"
+              hint={
+                <>
+                  A component with a default export. It gets <code>name</code>, the person’s full name, and can import from{' '}
+                  <code>react-email</code> and <code>./_components/Layout</code>.
+                </>
+              }
+              error={templateError}
+            >
+              <Textarea
+                className="mail-code"
+                rows={16}
+                value={template}
+                onChange={(event) => {
+                  setTemplate(event.target.value)
+                  clear('template')
+                }}
+                disabled={Boolean(job)}
+                spellCheck={false}
+                autoComplete="off"
+                autoCapitalize="none"
+                placeholder="import { Layout, Paragraph, Title } from './_components/Layout'"
+              />
+            </Field>
+          )}
+          {builtIn && templateError && <p className="field-err">{templateError}</p>}
           <Field label="Subject" error={subject.trim() ? undefined : errors.subject}>
             <TextInput
               value={subject}
@@ -365,7 +408,7 @@ function Preview({ preview, audience, value, onChange }) {
         <EmailFrame html={preview.html} title="Email preview" phone={phone} />
       ) : (
         <div className="mail-frame mail-frame-empty">
-          <p>{preview.pending ? 'Rendering…' : preview.error ? 'Fix the template to see it here.' : 'Paste a template to see it here.'}</p>
+          <p>{preview.pending ? 'Rendering…' : preview.error ? 'Fix the template to see it here.' : 'Choose a template to see it here.'}</p>
         </div>
       )}
     </Section>
@@ -395,5 +438,26 @@ function usePreview(template, name) {
       clearTimeout(timer)
     }
   }, [template, name])
+  return state
+}
+
+function useBuiltInPreview(id, name) {
+  const [state, setState] = useState({ html: '', subject: '', error: null, pending: Boolean(id) })
+  useEffect(() => {
+    let stale = false
+    if (!id) return setState({ html: '', subject: '', error: null, pending: false })
+    setState((current) => ({ ...current, pending: true }))
+    attempt(previewBuiltInAction, { templateId: id, name }).then((result) => {
+      if (stale) return
+      setState(
+        result.ok
+          ? { html: result.html, subject: result.subject, error: null, pending: false }
+          : { html: '', subject: '', error: result.error, pending: false },
+      )
+    })
+    return () => {
+      stale = true
+    }
+  }, [id, name])
   return state
 }
