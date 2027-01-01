@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="public/brand/onlyprints-light.svg">
-    <img src="public/brand/onlyprints.svg" alt="OnlyPrints" width="234" height="48">
+    <img src="public/brand/onlyprints.svg" alt="OnlyPrints" width="290" height="44">
   </picture>
 </p>
 
@@ -373,7 +373,10 @@ function of its props or order).
 Images are PNGs in `public/email/` (Gmail and Outlook don't show SVG), linked
 absolutely from `BETTER_AUTH_URL` (or `EMAIL_ASSET_URL`), so they only load in
 an inbox once the site serving them is live. `emails/static` links to the same
-folder for the preview server.
+folder for the preview server. Emails already sent keep loading their images
+from there, so replace an image under a new name and keep the old file:
+`onlyprints-mark.png` (the monogram in a 30 × 30 square) is what emails sent
+before the 2027 logo show; `onlyprints-op.png` is the current one.
 
 On a phone the fact panels stack, the header label shrinks, and the status
 track is a list (one step a row) instead of a line. One `<style>` block in
@@ -564,7 +567,12 @@ When changing the original files, update the corresponding copies too.
   images in `app/studio/` (Sharp quality 48). These show the reduced-motion
   still. Capture the matching `studio-start.avif` and `portrait-start.avif`
   at time zero of the time-lapse. Hide the navigation, controls and CSS
-  vignette for both captures.
+  vignette for both captures. The stills are the page at 1680 × 1050 and
+  683 × 1477 CSS pixels at device pixel ratio 1 with reduced motion on. For
+  time zero, leave motion on and make `performance.now()` and every
+  `requestAnimationFrame` timestamp return 0 before the page loads, so the
+  clock never advances. Redo all four when the logo changes: the sign on the
+  wall is `public/brand/onlyprints.svg`.
 - If you move equipment on the desk, update `app/studio/bench-ao.avif`.
   This grayscale ambient occlusion map covers the 2640 × 884 mm worktop
   from above, with the wall at the top. The current bake uses a 440 mm

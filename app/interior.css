@@ -802,7 +802,7 @@
     height: 72px;
   }
   .mast img {
-    width: 116px;
+    width: 126px;
     height: auto;
   }
   .mast nav {
@@ -931,11 +931,11 @@
     gap: 6px;
   }
 }
-/* Keep only the logo's mark (the left 48 of its 234 units) so every link fits. */
+/* Keep only the logo's mark (the left 94 of its 436 units) so every link fits. */
 @media (max-width: 440px) {
   .mast img {
-    width: 30px;
-    height: 30px;
+    width: 41px;
+    height: 28px;
     object-fit: cover;
     object-position: left;
   }

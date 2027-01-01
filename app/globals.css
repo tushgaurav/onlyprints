@@ -97,7 +97,7 @@ button:hover {
   padding: 0 9px;
 }
 .bar .home img {
-  width: clamp(100px, 27vw, 140px);
+  width: clamp(113px, 30vw, 158px);
   height: auto;
 }
 .controls {
@@ -250,7 +250,7 @@ a:focus-visible {
   }
 }
 /* Four links and the logo share a phone's width: tighten, then keep only the
-   logo's mark (the left 48 of its 234 units). */
+   logo's mark (the left 94 of its 436 units). */
 @media (max-width: 560px) {
   .bar nav {
     gap: 2px;
@@ -267,8 +267,8 @@ a:focus-visible {
 }
 @media (max-width: 460px) {
   .bar .home img {
-    width: 29px;
-    height: 29px;
+    width: 39px;
+    height: 27px;
     object-fit: cover;
     object-position: left;
   }

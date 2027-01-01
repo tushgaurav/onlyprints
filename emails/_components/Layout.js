@@ -33,7 +33,7 @@ export const brand = {
   quiet: '#8a8b85', // large text and decoration only
   rule: '#e4e3dd',
   ruleStrong: '#d3d2cb',
-  signal: '#f45b22', // the logo orange: shapes, never small text
+  signal: '#f45b22', // the storefront orange: shapes, never small text
   signalHalo: '#fcdccd',
   signalText: '#b8400c', // orange for text on white
   font: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
@@ -86,7 +86,7 @@ function Logo() {
         <tbody>
           <tr>
             <td style={{ verticalAlign: 'middle', paddingRight: '9px' }}>
-              <Img src={asset('onlyprints-mark.png')} width="30" height="30" alt="" style={{ display: 'block' }} />
+              <Img src={asset('onlyprints-op.png')} width="40" height="28" alt="" style={{ display: 'block' }} />
             </td>
             <td style={{ verticalAlign: 'middle' }}>
               <span style={wordmark}>OnlyPrints</span>
@@ -143,9 +143,9 @@ function Footer({ reason }) {
     <Section style={footer}>
       <Hr style={{ ...rule, margin: '0 0 28px' }} />
       <Img
-        src={asset('onlyprints-mark.png')}
-        width="22"
-        height="22"
+        src={asset('onlyprints-op.png')}
+        width="30"
+        height="21"
         alt="OnlyPrints"
         style={{ display: 'block', margin: '0 auto' }}
       />

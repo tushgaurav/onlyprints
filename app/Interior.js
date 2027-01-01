@@ -26,7 +26,7 @@ export default function Interior({ current, role, children }) {
     <div className="interior">
       <header className="mast">
         <Link href="/" aria-label="OnlyPrints Home">
-          <img src="/brand/onlyprints.svg" alt="OnlyPrints" width="145" height="30" />
+          <img src="/brand/onlyprints.svg" alt="OnlyPrints" width="158" height="24" />
         </Link>
         <nav aria-label="Main">
           <Link href="/products" aria-current={current === 'products' ? 'page' : undefined}>
@@ -55,7 +55,7 @@ export default function Interior({ current, role, children }) {
         <div className="foot-top">
           <div className="foot-brand">
             <Link href="/" aria-label="OnlyPrints Home">
-              <img src="/brand/onlyprints.svg" alt="OnlyPrints" width="116" height="24" />
+              <img src="/brand/onlyprints.svg" alt="OnlyPrints" width="132" height="20" />
             </Link>
             <p>
               A 3D printing and design studio for one-off parts, prototypes, engineering samples
