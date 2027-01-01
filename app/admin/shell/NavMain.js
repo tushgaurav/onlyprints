@@ -35,6 +35,7 @@ const groups = [
       { href: '/admin/customers', label: 'Customers', icon: 'customers' },
       { href: '/admin/products', label: 'Products', icon: 'products' },
       { href: '/admin/reviews', label: 'Reviews', icon: 'star' },
+      { href: '/admin/emails', label: 'Emails', icon: 'send' },
       {
         href: '/admin/catalog',
         label: 'Catalog',
@@ -44,7 +45,7 @@ const groups = [
         // The first tab is the bare URL; the editor drops ?tab= for it too.
         views: tabs.map((t, i) => ({ label: t.label, query: i === 0 ? {} : { tab: t.id } })),
       },
-      { href: '/admin/notifications', label: 'Notifications', icon: 'mail' },
+      { href: '/admin/notifications', label: 'Notifications', icon: 'bell' },
     ],
   },
 ]

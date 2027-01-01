@@ -39,10 +39,14 @@ export const brand = {
   font: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
 }
 
+// Templates pasted at /admin/emails render in the browser, where there is no
+// environment: app/email-sandbox/Sandbox.js sets globalThis.emailEnv first.
+const env = globalThis.emailEnv ?? process.env
+
 // Links in emails must be absolute. BETTER_AUTH_URL is the site's address in
 // the app; the preview server doesn't load .env.local, so it links to the live
 // site.
-export const siteUrl = (process.env.BETTER_AUTH_URL || 'https://onlyprints.site').replace(/\/$/, '')
+export const siteUrl = (env.BETTER_AUTH_URL || 'https://onlyprints.site').replace(/\/$/, '')
 
 // Images live in public/email/, which the site serves at /email/. The preview
 // server (npm run email:dev) serves emails/static, a link to public/email, at
@@ -50,7 +54,7 @@ export const siteUrl = (process.env.BETTER_AUTH_URL || 'https://onlyprints.site'
 // Inboxes can't load localhost: images sent from local development only show
 // once the same files are live.
 export function asset(name) {
-  const base = process.env.EMAIL_ASSET_URL || (process.env.BETTER_AUTH_URL && `${siteUrl}/email`)
+  const base = env.EMAIL_ASSET_URL || (env.BETTER_AUTH_URL && `${siteUrl}/email`)
   return base ? `${base.replace(/\/$/, '')}/${name}` : `/static/${name}`
 }
 

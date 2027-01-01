@@ -2652,6 +2652,210 @@
   }
 }
 
+/* ── Emails ────────────────────────────────────────────────────────────── */
+/* Compose and the log's detail page share a layout: the work on the left, the
+   email beside it, sticky so it stays in view while the list scrolls. */
+.admin .mail-grid {
+  display: grid;
+  gap: 32px;
+  align-items: start;
+}
+.admin .mail-form {
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+}
+@media (min-width: 1180px) {
+  .admin .mail-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 40px;
+  }
+  .admin .mail-preview {
+    position: sticky;
+    top: 16px;
+  }
+}
+/* Level with the preview's heading, which has a control beside it. */
+.admin .mail-form > .section:first-child > .section-header,
+.admin .mail-preview > .section-header {
+  min-height: 46px;
+}
+.admin .mail-code {
+  min-height: 220px;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+.admin .mail-attention {
+  color: var(--signal-text);
+  font-weight: 520;
+}
+
+.admin .mail-count {
+  flex: none;
+  color: var(--graphite);
+}
+.admin .mail-people {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.admin .mail-people-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.admin .mail-people-bar .input {
+  flex: 1 1 160px;
+  width: auto;
+}
+.admin .mail-people-list {
+  max-height: 372px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  list-style: none;
+}
+.admin .mail-people-list[data-error] {
+  border-color: var(--danger);
+}
+.admin .mail-people-list li + li {
+  border-top: 1px solid var(--rule);
+}
+.admin .mail-people-none {
+  padding: 14px 12px;
+  color: var(--graphite);
+}
+.admin .mail-person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.admin .mail-person input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: inherit;
+}
+.admin .mail-person .cell-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--graphite);
+  overflow-wrap: anywhere;
+}
+.admin .mail-person-name {
+  font-weight: 540;
+  overflow-wrap: anywhere;
+}
+.admin .mail-person-about {
+  font-size: 13px;
+  text-align: right;
+}
+.admin .mail-person:has(input:checked) {
+  background: var(--wash);
+}
+.admin .mail-person:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--signal);
+}
+.admin .mail-person input:focus-visible {
+  outline: none;
+}
+
+.admin .mail-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.admin .mail-confirm {
+  display: grid;
+  gap: 8px;
+}
+.admin .mail-confirm:focus {
+  outline: none;
+}
+.admin .mail-confirm-title {
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+.admin .mail-confirm .form-buttons {
+  margin-top: 6px;
+}
+.admin .mail-unfinished {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+/* An email is a white page in either theme: most inboxes show it that way. */
+.admin .mail-frame {
+  height: min(720px, 76vh);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-panel);
+  background: #fff;
+  overflow: hidden;
+}
+.admin .mail-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  color-scheme: light;
+}
+.admin .mail-frame[data-phone] {
+  width: 362px;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.admin .mail-frame-empty {
+  display: grid;
+  place-items: center;
+  height: 280px;
+  background: var(--paper);
+  color: var(--graphite);
+}
+.admin .mail-open {
+  background: var(--wash);
+}
+.admin .mail-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.admin .mail-source summary {
+  width: fit-content;
+  color: var(--graphite);
+  font-weight: 520;
+  cursor: pointer;
+}
+.admin .mail-source pre {
+  max-height: 420px;
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  font: 12.5px/1.55 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  tab-size: 2;
+}
+
 /* ── Kit page ──────────────────────────────────────────────────────────── */
 .admin .kit-row {
   display: flex;

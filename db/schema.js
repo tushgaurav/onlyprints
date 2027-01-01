@@ -477,6 +477,55 @@ export const notificationRecipients = sqliteTable('notification_recipients', {
   updatedAt: updatedAt(),
 })
 
+// ── Mailings ────────────────────────────────────────────────────────────────
+// Emails the shop writes itself and sends to many people at /admin/emails
+// (lib/mailings.js): a pasted React Email template, one row per email, kept as
+// the log. Order and account emails aren't recorded here.
+
+export const mailings = sqliteTable(
+  'mailings',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    subject: text('subject').notNull(),
+    template: text('template').notNull(), // the source as pasted, for using it again
+    test: flag('test', false), // one copy to an address the admin typed
+    // How many people it is for. Nothing is sent until that many rows are in
+    // mailing_sends, so a mailing cut off while it was being saved stays unsent.
+    recipients: integer('recipients').notNull(),
+    sentById: text('sent_by_id'),
+    sentByName: text('sent_by_name').notNull().default(''),
+    createdAt: createdAt(),
+  },
+  (t) => [index('mailings_created_idx').on(t.createdAt)],
+)
+
+// One email to one person, with exactly what they were sent.
+export const mailingSends = sqliteTable(
+  'mailing_sends',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    mailingId: integer('mailing_id')
+      .notNull()
+      .references(() => mailings.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(), // lowercase
+    name: text('name').notNull().default(''),
+    html: text('html').notNull(),
+    // queued → sending → sent | failed. 'logged' is a send without SES set up
+    // (local development). A row left in 'sending' was cut off mid-send, so
+    // nobody knows whether it went: it is never sent again by itself.
+    status: text('status', { enum: ['queued', 'sending', 'sent', 'logged', 'failed'] })
+      .notNull()
+      .default('queued'),
+    error: text('error').notNull().default(''),
+    messageId: text('message_id'), // from SES
+    attemptedAt: integer('attempted_at', { mode: 'timestamp_ms' }),
+  },
+  (t) => [
+    uniqueIndex('mailing_sends_address_idx').on(t.mailingId, t.email),
+    index('mailing_sends_status_idx').on(t.mailingId, t.status),
+  ],
+)
+
 export const reviewRelations = relations(reviews, ({ one, many }) => ({
   order: one(orders, { fields: [reviews.orderId], references: [orders.id] }),
   photos: many(reviewPhotos),

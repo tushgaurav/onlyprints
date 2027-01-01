@@ -57,6 +57,13 @@
       "when": 1798280301036,
       "tag": "0007_notification_recipients",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798810493579,
+      "tag": "0008_mailings",
+      "breakpoints": true
     }
   ]
 }

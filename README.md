@@ -286,6 +286,41 @@ The list needs migration `0007_notification_recipients` (`npm run db:migrate`).
 Until it runs, orders go through as before, nobody is notified and the page
 says what's missing.
 
+## Emailing customers
+
+`/admin/emails` sends one email to many people: paste a
+[React Email](https://react.email) template, tick who gets it, send a test to
+yourself, then send. Everyone with an account or an order is on the list, once
+per address (blocked accounts are left out), and each person gets their own
+copy, so nobody sees the other addresses.
+
+- **The template** is a component with a default export. It is only given
+  `name`, the person's full name. It can import from `react`, `react-email`
+  (or `@react-email/components`) and the shop's `./_components/Layout` and
+  `./_components/Order`, so a file from `emails/` such as `new-year.js` works as
+  it is. A `subject` on the component fills in the subject. TypeScript works too.
+- **Where it runs.** Never on the server: the browser renders it in a sandboxed
+  frame (`app/email-sandbox`) with no access to the admin's session or the
+  network, and sends the finished HTML. The policy is in `next.config.mjs`.
+  `next dev` can't load a page with no origin, so there the frame keeps the
+  site's origin and only the network rules apply.
+- **The log** keeps every email and test: the subject, the template, who sent
+  it, and for each person the result, the error if it failed, and exactly what
+  they got. "Use Again" starts a new email from an old one. Order and account
+  emails aren't in it.
+- **Sending** goes one by one, in steps of a few seconds, while the page is
+  open. Everything is saved before the first one goes, so if the page is closed
+  the log offers "Send the Rest", and "Try Again" for the ones that failed.
+  Nobody is sent the same email twice. Up to 500 people per email.
+- **"Sent" means SES accepted it.** In the SES sandbox, unverified addresses
+  fail and the log says so.
+
+There is no unsubscribe link or list of people who asked not to be emailed yet,
+so leave them unticked by hand.
+
+The log needs migration `0008_mailings` (`npm run db:migrate`). Until it runs,
+the page says what's missing; nothing else is affected.
+
 ## Policy pages
 
 Payment providers (Razorpay and others) review a site's policies before they
@@ -324,6 +359,7 @@ project brief) and `OrderUpdate.js` (the body of every status email).
 | `shop-order-cancelled.js` | A customer cancels their own order or request. Goes to the shop, next to the customer's `order-cancelled.js` | `{ order, adminUrl }` |
 | `shop-order-received.js` | An order or project request comes in. Goes to each address switched on at `/admin/notifications` (`shop-request-received.js` only previews a request) | `{ order, adminUrl }` |
 | `shop-notification-test.js` | "Send Test" at `/admin/notifications` | `{ adminUrl }` |
+| `new-year.js` | By hand: paste it at `/admin/emails` (see [Emailing customers](#emailing-customers)) | `{ name?, sender? }` |
 | `message.js` | The admin adds a note alone, or writes from "Email Customer" | `{ subject, body, name?, heading?, order?, action?, sender? }` |
 
 `order` is what `toCustomerView` in `lib/orders.js` returns, plus the

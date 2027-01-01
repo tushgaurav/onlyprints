@@ -97,7 +97,7 @@ system's tokens rather than its Tailwind classes:
 - **Header:** the switcher (brand tile, OnlyPrints / Workshop) opens a menu to cross over
   to the storefront.
 - **Navigation** in two labelled groups, Production (Overview, Orders) and Shop (Customers,
-  Products, Reviews, Catalog, Notifications). Each section is a link; sections with views (order filters by status, catalog
+  Products, Reviews, Emails, Catalog, Notifications). Each section is a link; sections with views (order filters by status, catalog
   tabs) get a chevron that folds them open under the link, and the section you're in
   opens by itself. The waiting count sits on Orders.
 - **Footer:** the signed-in admin, with a menu for the theme (Light, Dark or
@@ -413,3 +413,29 @@ a row per address (`.recipient`).
 ### Toast vocabulary
 
 Address added, Notifications on / Notifications off, Test sent, Address removed.
+
+## 9. Emails
+
+`/admin/emails` is where the shop writes to many customers at once, and the log
+of what it sent. Three pages: the log (a table), New Email, and one email.
+
+- **Compose** is two columns from 1180px: the template, subject, recipients and
+  Send on the left, the preview on the right, sticky, so the email is in view
+  while picking people. The detail page uses the same grid (`.mail-grid`).
+- **The preview is the real thing.** It renders for a person on the list, never
+  for sample data, and errors name the line or say what's missing under the
+  template field. While a change doesn't compile, the last good version stays.
+- **Nobody is picked to start with.** "Select All Customers" leaves out the
+  shop's own admin accounts; those are ticked one at a time.
+- **Sending asks first**, in place (`.mail-confirm`), with the subject and the
+  names. Unlike Delete it isn't two presses on one button: this can't be undone,
+  so it has to be read.
+- **Result words** (`emails/words.js`): Sent, Failed, Not sent yet, Sending, and
+  Unknown for a send cut off halfway. "Sent" means SES accepted it, and the page
+  says so. An email that didn't reach everyone offers Send the Rest or Try Again
+  above the list, which never email the same person twice.
+- An email is white in both themes (`.mail-frame`), as most inboxes show it.
+
+### Toast vocabulary
+
+Test sent, Email sent, Email not sent, Sending stopped, Couldn’t send the test.
