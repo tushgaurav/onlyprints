@@ -8,6 +8,7 @@ const sections = {
   customers: 'Customers',
   products: 'Products',
   reviews: 'Reviews',
+  emails: 'Emails',
   catalog: 'Catalog',
   notifications: 'Notifications',
   kit: 'Component Kit',
@@ -30,6 +31,7 @@ function crumbsFor(pathname) {
   if (id) {
     // Customer ids mean nothing to read; the page title right below has the name.
     if (section === 'customers') crumbs.push({ label: 'Customer' })
+    else if (section === 'emails') crumbs.push({ label: id === 'new' ? 'New Email' : 'Email' })
     else crumbs.push({ label: decode(id), ref: section === 'orders' })
   }
   return crumbs

@@ -8,8 +8,33 @@ const devOrigins = (process.env.DEV_ORIGINS || '')
   .map((s) => s.trim())
   .filter(Boolean)
 
+// Templates pasted at /admin/emails run in app/email-sandbox. The sandbox rule
+// gives that page an origin of its own, and the rest stops the code in it from
+// calling anything or sending anything to another site. `next dev` refuses its
+// scripts to a page with no origin and needs its own socket, so there the page
+// keeps the site's origin.
+const emailSandboxPolicy = [
+  process.env.NODE_ENV === 'development' ? 'connect-src ws:' : 'sandbox allow-scripts',
+  "default-src 'none'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'self'",
+].join('; ')
+
 const config = {
   devIndicators: false,
+  async headers() {
+    return [
+      {
+        source: '/email-sandbox',
+        headers: [{ key: 'Content-Security-Policy', value: emailSandboxPolicy }],
+      },
+    ]
+  },
   allowedDevOrigins: devOrigins,
   // Full link prefetches include live order data. Keep them in the browser
   // for at most 30 seconds instead of the default five minutes.
