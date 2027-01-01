@@ -131,7 +131,7 @@ export default function ReviewCard({ review, subject = true, as: Tag = 'article'
       {review.reply && (
         <div className="review-reply">
           <p className="review-reply-head">
-            <img src="/brand/onlyprints-mark.svg" alt="" width="18" height="18" />
+            <img src="/brand/onlyprints-mark.svg" alt="" width="20" height="14" />
             <strong>Reply from OnlyPrints</strong>
             {review.repliedAt && (
               <time dateTime={new Date(review.repliedAt).toISOString()}>{formatReviewDay(review.repliedAt)}</time>

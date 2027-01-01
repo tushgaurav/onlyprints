@@ -140,7 +140,7 @@ export default function Home() {
       <canvas ref={canvas} aria-label={`${studioDescription} Use the arrow keys to explore.`} />
       <header className="bar">
         <Link className="home" href="/" aria-label="OnlyPrints Home" onClick={() => setView(0)}>
-          <img src="/brand/onlyprints-light.svg" width="140" height="29" alt="" />
+          <img src="/brand/onlyprints-light.svg" width="158" height="24" alt="" />
         </Link>
         <nav aria-label="Main">
           <Link className="about-link" href="/products">

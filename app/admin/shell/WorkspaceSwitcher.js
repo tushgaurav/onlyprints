@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Icon from '../ui/Icon'
 import useMenu from './useMenu'
 
-const mark = <img src="/brand/onlyprints-mark.svg" alt="" width="18" height="18" />
+const mark = <img src="/brand/onlyprints-mark.svg" alt="" width="20" height="14" />
 
 // Sidebar header: which side of OnlyPrints you're in, and the way across to the
 // storefront. Collapses to the brand tile with the sidebar.
